@@ -3,7 +3,7 @@ import { usePathname } from 'next/navigation';
 import Jukebox from '@/app/components/Jukebox';
 import { useEngine } from '@/app/context/EngineContext';
 
-const HIDDEN_ROUTES = ['/login', '/admin'];
+const HIDDEN_ROUTES = ['/', '/login', '/admin'];
 
 export default function DJBooth() {
     const pathname = usePathname();

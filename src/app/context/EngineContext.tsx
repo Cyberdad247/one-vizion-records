@@ -8,6 +8,7 @@ export type Track = {
     cover_url: string;
     audio_url: string;
     bpm?: number;
+    video_url?: string;
 };
 
 type EngineContextType = {

@@ -4,15 +4,16 @@ import { Canvas, useFrame } from '@react-three/fiber';
 import { PerspectiveCamera, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { useEngine } from '../context/EngineContext';
+import { useScoreStore } from '../stores/scoreStore';
 
-const LANE_COUNT = 4;
-const LANE_WIDTH = 2;
+const LANE_COUNT = 5;
+const LANE_WIDTH = 1.8;
 const FALL_SPEED = 20;
 const VISIBLE_RANGE = 50;
 const HIT_Z = 0;
 
-const COLORS = ['#06b6d4', '#d946ef', '#eab308', '#22c55e'];
-const KEYS = ['A', 'S', 'D', 'F'];
+const COLORS = ['#06b6d4', '#d946ef', '#eab308', '#22c55e', '#f97316'];
+const KEYS = ['A', 'S', 'D', 'F', 'J'];
 const WINDOW_PERFECT = 0.08;
 const WINDOW_GREAT = 0.15;
 const WINDOW_GOOD = 0.25;
@@ -55,8 +56,8 @@ function Note({ lane, time, duration = 0, songTimeRef, hitNotesRef, noteId }: No
     const noteLength = duration > 0 ? duration * FALL_SPEED : 0.6;
 
     return (
-        <mesh ref={mesh} position={[(lane - 1.5) * LANE_WIDTH, 0, 0]} visible={false}>
-            <boxGeometry args={[1.5, 0.2, noteLength]} />
+        <mesh ref={mesh} position={[(lane - 2) * LANE_WIDTH, 0, 0]} visible={false}>
+            <boxGeometry args={[1.4, 0.2, noteLength]} />
             <meshStandardMaterial ref={materialRef} color={COLORS[lane]} emissive={COLORS[lane]} emissiveIntensity={3} transparent />
         </mesh>
     );
@@ -97,13 +98,13 @@ function HitZone({ activeLanes }: { activeLanes: boolean[] }) {
     return (
         <group position={[0, -0.5, HIT_Z]}>
             {KEYS.map((key, i) => (
-                <group key={key} position={[(i - 1.5) * LANE_WIDTH, 0, 0]}>
+                <group key={key} position={[(i - 2) * LANE_WIDTH, 0, 0]}>
                     <mesh position={[0, 0.4, -VISIBLE_RANGE / 4]} rotation={[-Math.PI / 2, 0, 0]}>
                         <planeGeometry args={[LANE_WIDTH, VISIBLE_RANGE / 2]} />
                         <meshStandardMaterial color={COLORS[i]} transparent opacity={activeLanes[i] ? 0.3 : 0} />
                     </mesh>
                     <mesh>
-                        <boxGeometry args={[1.7, 0.05, 1.2]} />
+                        <boxGeometry args={[1.6, 0.05, 1.2]} />
                         <meshStandardMaterial color={activeLanes[i] ? 'white' : COLORS[i]} transparent opacity={activeLanes[i] ? 0.8 : 0.15} />
                     </mesh>
                     <Text position={[0, 0.4, 0]} fontSize={0.4} color={activeLanes[i] ? 'white' : COLORS[i]} font="/fonts/font.woff">
@@ -143,9 +144,10 @@ function EngineTimer({ songTimeRef, isPlaying, notes, hitNotesRef, onRating }: E
 }
 
 export default function RhythmEngine() {
-    const { isPlaying, bpm, score, streak, addScore, resetStreak } = useEngine();
+    const { isPlaying, bpm } = useEngine();
+    const { score, combo, increment, weighted_score } = useScoreStore();
     const songTimeRef = useRef(0);
-    const [activeLanes, setActiveLanes] = useState([false, false, false, false]);
+    const [activeLanes, setActiveLanes] = useState([false, false, false, false, false]);
     const [rating, setRating] = useState<string | null>(null);
     const hitNotesRef = useRef<Set<string | number>>(new Set());
 
@@ -160,10 +162,10 @@ export default function RhythmEngine() {
             const seed = Math.abs(Math.sin(i * 1.58 + bpm));
             const spawnChance = isQuarterBeat ? 0.9 : (isDownBeat ? 0.4 : 0.2);
             if (seed < spawnChance) {
-                const lane = Math.abs(Math.floor(Math.sin(i * 13.5) * 4)) % 4;
+                const lane = Math.abs(Math.floor(Math.sin(i * 13.5) * 5)) % LANE_COUNT;
                 list.push({ id: `note-${i}`, lane, time, duration: (i % 32 === 0) ? beatDuration : 0 });
                 if (isQuarterBeat && seed < 0.3) {
-                    list.push({ id: `note-${i}-alt`, lane: (lane + 2) % 4, time, duration: 0 });
+                    list.push({ id: `note-${i}-alt`, lane: (lane + 2) % LANE_COUNT, time, duration: 0 });
                 }
             }
         }
@@ -172,9 +174,9 @@ export default function RhythmEngine() {
 
     const handleRating = useCallback((r: string) => {
         setRating(r);
-        if (r === 'MISS') { resetStreak(); } else { addScore(r === 'PERFECT' ? 100 : r === 'GREAT' ? 50 : 25); }
+        increment(r as 'PERFECT' | 'GREAT' | 'GOOD' | 'MISS');
         setTimeout(() => setRating(null), 800);
-    }, [addScore, resetStreak]);
+    }, [increment]);
 
     const processInput = useCallback((laneIndex: number) => {
         if (!isPlaying) return;
@@ -212,9 +214,11 @@ export default function RhythmEngine() {
     return (
         <div className="w-full h-full relative bg-[#020202] overflow-hidden">
             <Canvas>
-                <PerspectiveCamera makeDefault position={[0, 4.5, 7]} rotation={[-0.45, 0, 0]} />
+                <PerspectiveCamera makeDefault position={[0, 5, 9]} rotation={[-0.42, 0, 0]} />
                 <ambientLight intensity={0.15} />
                 <pointLight position={[0, 10, -5]} intensity={0.8} color="#06b6d4" />
+                <pointLight position={[-4, 5, 0]} intensity={0.4} color="#d946ef" />
+                <pointLight position={[4, 5, 0]} intensity={0.4} color="#f97316" />
                 <ScrollingGrid />
                 <HitZone activeLanes={activeLanes} />
                 <EngineTimer
@@ -235,29 +239,51 @@ export default function RhythmEngine() {
                         hitNotesRef={hitNotesRef}
                     />
                 ))}
-                <fog attach="fog" args={['#000', 10, VISIBLE_RANGE]} />
+                <fog attach="fog" args={['#000', 12, VISIBLE_RANGE]} />
             </Canvas>
 
             {/* HUD */}
-            <div className="absolute top-8 left-8 flex flex-col gap-1 pointer-events-none">
-                <span className="text-[10px] font-mono text-cyan-500/50 uppercase tracking-[0.3em]">ENGINE_CORE</span>
+            <div className="absolute top-6 left-6 flex flex-col gap-1 pointer-events-none">
+                <span className="text-[10px] font-mono text-cyan-500/50 uppercase tracking-[0.3em]">ENGINE_CORE · 5-LANE</span>
                 <div className="flex items-center gap-3">
                     <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#06b6d4]" />
-                    <span className="text-xl font-black text-white italic tracking-tighter">ONYX_SENSITIVITY</span>
+                    <span className="text-xl font-black text-white italic tracking-tighter">ONYX SENSITIVITY</span>
                 </div>
-                <div className="mt-4">
-                    <div className="text-[10px] font-mono text-zinc-600 uppercase">SCORE_TRANSFERENCE</div>
+                <div className="mt-3">
+                    <div className="text-[10px] font-mono text-zinc-600 uppercase">Score</div>
                     <div className="text-3xl font-black text-white tabular-nums tracking-tighter">{score.toLocaleString()}</div>
+                    <div className="text-[9px] font-mono" style={{ color: '#7A6230' }}>
+                        WEIGHTED: {weighted_score().toFixed(1)}
+                    </div>
                 </div>
             </div>
 
-            {streak > 1 && (
-                <div className="absolute top-8 right-8 text-right pointer-events-none">
-                    <div className="text-[10px] font-mono text-zinc-600 uppercase mb-1">STREAK</div>
-                    <div className="text-3xl font-black text-cyan-400 tabular-nums">{streak}×</div>
+            {combo > 1 && (
+                <div className="absolute top-6 right-6 text-right pointer-events-none">
+                    <div className="text-[10px] font-mono text-zinc-600 uppercase mb-1">Combo</div>
+                    <div className="text-3xl font-black text-cyan-400 tabular-nums">{combo}×</div>
                 </div>
             )}
 
+            {/* Key hint strip */}
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 pointer-events-none">
+                {KEYS.map((key, i) => (
+                    <div
+                        key={key}
+                        className="w-6 h-6 flex items-center justify-center font-mono text-[0.5rem] font-bold transition-all"
+                        style={{
+                            background: activeLanes[i] ? COLORS[i] : 'rgba(0,0,0,0.6)',
+                            border: `1px solid ${COLORS[i]}`,
+                            color: activeLanes[i] ? '#000' : COLORS[i],
+                            boxShadow: activeLanes[i] ? `0 0 8px ${COLORS[i]}` : 'none',
+                        }}
+                    >
+                        {key}
+                    </div>
+                ))}
+            </div>
+
+            {/* Rating pop */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none text-center">
                 {rating && (
                     <div className={`text-4xl font-black italic tracking-widest animate-bounce ${

@@ -19,7 +19,7 @@ type Track = {
 const formatTime = (s: number) =>
     `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export default function Jukebox() {
+export default function Jukebox({ compact = false }: { compact?: boolean }) {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [currentIdx, setCurrentIdx] = useState(0);
     const [isPlayingLocal, setIsPlayingLocal] = useState(false);
@@ -144,6 +144,151 @@ export default function Jukebox() {
         );
     }
 
+    // ── Compact / strip mode ─────────────────────────────────────────────────
+    if (compact) {
+        return (
+            <div
+                className="w-full h-full flex items-center gap-3 px-4 relative overflow-hidden"
+                style={{
+                    background: 'linear-gradient(90deg, #040408 0%, #060610 50%, #040408 100%)',
+                    borderTop: '1px solid #3D2F10',
+                }}
+            >
+                {/* BPM pulse line */}
+                {isPlayingLocal && (
+                    <div
+                        className="absolute inset-x-0 top-0 h-px pointer-events-none"
+                        style={{
+                            background: 'linear-gradient(90deg, transparent 0%, #C9A84C 30%, #FFD275 50%, #C9A84C 70%, transparent 100%)',
+                            opacity: 0.5,
+                            animation: `gold-pulse ${(60 / Math.max(current.bpm ?? 120, 1)).toFixed(2)}s ease-in-out infinite`,
+                        }}
+                    />
+                )}
+
+                {/* Cover */}
+                <div className="shrink-0 w-12 h-12 relative overflow-hidden" style={{ border: '1px solid rgba(201,168,76,0.2)' }}>
+                    {current.cover_url ? (
+                        <Image src={current.cover_url} alt="" fill className="object-cover" sizes="48px" />
+                    ) : (
+                        <div className="w-full h-full" style={{ background: '#0a0a14' }} />
+                    )}
+                </div>
+
+                {/* Track info */}
+                <div className="flex-1 min-w-0">
+                    <p
+                        className="text-sm truncate leading-tight"
+                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 500 }}
+                    >
+                        {current.id !== 'loading' ? current.title : 'Loading...'}
+                    </p>
+                    <p className="font-mono text-[0.4rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
+                        {current.id !== 'loading' ? current.artist : '···'}
+                    </p>
+                </div>
+
+                {/* Controls */}
+                <div className="flex items-center gap-2 shrink-0">
+                    <button onClick={prevTrack} className="transition-colors" style={{ color: '#7A6230' }}>
+                        <SkipBack size={14} />
+                    </button>
+                    <button
+                        onClick={togglePlay}
+                        className="w-8 h-8 flex items-center justify-center rounded-full transition-all"
+                        style={{ background: '#C9A84C', color: '#000' }}
+                    >
+                        {isPlayingLocal ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" className="ml-0.5" />}
+                    </button>
+                    <button onClick={nextTrack} className="transition-colors" style={{ color: '#7A6230' }}>
+                        <SkipForward size={14} />
+                    </button>
+                </div>
+
+                {/* Progress + time */}
+                <div className="flex items-center gap-2 flex-1 min-w-0 max-w-[180px]">
+                    <span className="font-mono text-[0.4rem] text-zinc-600 shrink-0">{formatTime(currentTime)}</span>
+                    <div className="flex-1 h-[2px] bg-white/5 rounded-full overflow-hidden">
+                        <div
+                            className="h-full transition-all duration-100"
+                            style={{
+                                width: `${progress * 100}%`,
+                                background: 'linear-gradient(90deg, #C9A84C, #FFD275)',
+                                boxShadow: '0 0 6px rgba(201,168,76,0.6)',
+                            }}
+                        />
+                    </div>
+                </div>
+
+                {/* BPM */}
+                <div className="shrink-0 px-2 py-0.5" style={{ border: '1px solid rgba(201,168,76,0.15)' }}>
+                    <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                        {current.bpm ?? 120} BPM
+                    </span>
+                </div>
+
+                {/* Library toggle */}
+                <button
+                    onClick={() => setIsLibraryOpen(v => !v)}
+                    className="shrink-0 transition-colors"
+                    style={{ color: isLibraryOpen ? '#C9A84C' : '#7A6230' }}
+                >
+                    <ListMusic size={14} />
+                </button>
+
+                {/* Volume */}
+                <div className="relative shrink-0">
+                    <button onClick={() => setShowVolume(v => !v)} style={{ color: '#7A6230' }}>
+                        <Volume2 size={14} />
+                    </button>
+                    {showVolume && (
+                        <div className="absolute bottom-10 right-0 p-3 flex flex-col items-center gap-2 z-20" style={{ background: 'rgba(4,4,8,0.98)', border: '1px solid #3D2F10' }}>
+                            <input
+                                type="range" min={0} max={1} step={0.05} value={volume}
+                                onChange={e => setVolume(Number(e.target.value))}
+                                className="cursor-pointer"
+                                style={{ writingMode: 'vertical-lr', direction: 'rtl', height: '70px', width: '16px', accentColor: '#C9A84C' }}
+                            />
+                            <span className="text-[9px] font-mono" style={{ color: '#7A6230' }}>{Math.round(volume * 100)}%</span>
+                        </div>
+                    )}
+                </div>
+
+                {/* Track library panel */}
+                {isLibraryOpen && (
+                    <div className="absolute bottom-full left-0 right-0 z-30 p-4 flex flex-col gap-2" style={{ background: 'rgba(4,4,8,0.99)', border: '1px solid #3D2F10', borderBottom: 'none', maxHeight: '240px', overflowY: 'auto' }}>
+                        <div className="flex items-center justify-between mb-1">
+                            <span className="font-mono text-[0.4rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>Track Archive</span>
+                            <button onClick={() => setIsLibraryOpen(false)} style={{ color: '#7A6230' }}><X size={12} /></button>
+                        </div>
+                        {tracks.map((track, i) => (
+                            <button
+                                key={track.id}
+                                onClick={() => selectTrack(i)}
+                                className="flex items-center gap-3 p-2 text-left transition-all"
+                                style={{
+                                    background: currentIdx === i ? 'rgba(201,168,76,0.08)' : 'transparent',
+                                    border: `1px solid ${currentIdx === i ? 'rgba(201,168,76,0.2)' : 'transparent'}`,
+                                }}
+                            >
+                                <div className="w-8 h-8 relative shrink-0 overflow-hidden" style={{ border: '1px solid rgba(201,168,76,0.1)' }}>
+                                    {track.cover_url && <Image src={track.cover_url} alt="" fill className="object-cover" sizes="32px" />}
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs truncate" style={{ color: currentIdx === i ? '#C9A84C' : '#F5F0E8' }}>{track.title}</p>
+                                    <p className="font-mono text-[0.4rem] truncate" style={{ color: '#7A6230' }}>{track.artist}</p>
+                                </div>
+                            </button>
+                        ))}
+                    </div>
+                )}
+
+                <audio ref={audioRef} crossOrigin="anonymous" onTimeUpdate={handleTimeUpdate} onEnded={nextTrack} />
+            </div>
+        );
+    }
+
+    // ── Full mode ─────────────────────────────────────────────────────────────
     return (
         <div className="h-full flex flex-col justify-between">
             <div className="flex items-center justify-between w-full">

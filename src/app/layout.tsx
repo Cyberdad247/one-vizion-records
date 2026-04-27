@@ -7,7 +7,7 @@ import SirConstantine from "./components/governance/SirConstantine";
 import DoorSequence from "./components/entrance/DoorSequence";
 import DJBooth from "./components/lobby/DJBooth";
 import SpotlightCursor from "./components/cursor/SpotlightCursor";
-import ModeWidget from "./components/dashboard/ModeWidget";
+import GlobalNav from "./components/GlobalNav";
 import PageTransition from "./components/PageTransition";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -33,8 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                         <SirConstantine>
                             <SpotlightCursor />
                             <DoorSequence />
-                            <ModeWidget />
-                            <main className="pb-28">
+                            <GlobalNav />
+                            <main className="pt-14 pb-28">
                                 <PageTransition>
                                     {children}
                                 </PageTransition>

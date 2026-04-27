@@ -25,8 +25,15 @@ export default function Titantron() {
                 </div>
             )}
 
-            {/* Cover art / branding */}
-            {currentTrack?.cover_url ? (
+            {/* Video or cover art or branding */}
+            {currentTrack?.video_url ? (
+                <video
+                    src={currentTrack.video_url}
+                    autoPlay muted loop playsInline
+                    className="absolute inset-0 w-full h-full object-cover"
+                    style={{ opacity: 0.8 }}
+                />
+            ) : currentTrack?.cover_url ? (
                 <Image
                     src={currentTrack.cover_url}
                     alt={currentTrack.title}
