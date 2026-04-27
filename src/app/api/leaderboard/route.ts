@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
     }
 
     const body = await req.json();
-    const { user_id, score, combo, perfect, upvote_ratio = 0, track_id } = body;
+    const { user_id, display_name, score, combo, perfect, upvote_ratio = 0, track_id } = body;
 
     if (!user_id || score === undefined) {
         return NextResponse.json({ error: 'user_id and score required' }, { status: 400 });
@@ -62,6 +62,7 @@ export async function POST(req: NextRequest) {
         .from('user_scores')
         .upsert({
             user_id,
+            display_name: display_name ?? null,
             score,
             combo: combo ?? 0,
             perfect: perfect ?? 0,

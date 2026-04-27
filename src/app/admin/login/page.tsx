@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
-import { Lock, LogIn, AlertCircle } from 'lucide-react';
+import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
 export default function AdminLogin() {
@@ -16,83 +16,103 @@ export default function AdminLogin() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-
-        const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
-
-        if (error) {
-            setError(error.message);
-            setLoading(false);
-        } else {
-            router.push('/admin');
-        }
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) { setError(error.message); setLoading(false); }
+        else router.push('/admin');
     };
 
     return (
-        <div className="min-h-screen bg-black text-white flex items-center justify-center p-8">
-            <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-2xl">
-                <div className="flex flex-col items-center mb-10">
-                    <div className="w-16 h-16 bg-cyan-500/10 rounded-2xl flex items-center justify-center mb-4">
-                        <Lock className="text-cyan-400" size={32} />
-                    </div>
-                    <h1 className="text-3xl font-bold tracking-tighter">VAULT ACCESS</h1>
-                    <p className="text-zinc-500 text-sm mt-2">Enter credentials to unlock the DJ Booth.</p>
-                </div>
+        <div
+            className="min-h-screen flex items-center justify-center p-4"
+            style={{ background: 'var(--void)' }}
+        >
+            {/* Ambient glow */}
+            <div
+                className="absolute pointer-events-none"
+                style={{ top: '15%', left: '50%', transform: 'translateX(-50%)', width: '500px', height: '250px', background: 'radial-gradient(ellipse, rgba(201,168,76,0.05) 0%, transparent 70%)', filter: 'blur(40px)' }}
+            />
 
-                {error && (
-                    <div className="mb-6 p-4 bg-red-500/10 border border-red-500/50 rounded-xl flex items-center gap-3 text-red-400 text-sm">
-                        <AlertCircle size={18} />
-                        {error}
-                    </div>
-                )}
+            <div className="w-full max-w-sm relative">
+                <div className="gold-shimmer-border" style={{ padding: '1px' }}>
+                    <div className="relative p-8" style={{ background: 'linear-gradient(160deg, #080810 0%, #0a060c 100%)' }}>
 
-                <form onSubmit={handleLogin} className="space-y-6">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest ml-1">ADMIN_EMAIL</label>
-                        <input
-                            required
-                            type="email"
-                            className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 focus:border-cyan-500 outline-none transition-colors"
-                            placeholder="vizion@records.com"
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                        />
-                    </div>
+                        {/* Header */}
+                        <div className="text-center mb-8">
+                            <div className="flex items-center gap-3 justify-center mb-5">
+                                <div className="h-px w-8" style={{ background: 'linear-gradient(to right, transparent, #C9A84C)' }} />
+                                <span className="text-[#C9A84C] text-xs font-mono tracking-[0.4em]">⬡</span>
+                                <div className="h-px w-8" style={{ background: 'linear-gradient(to left, transparent, #C9A84C)' }} />
+                            </div>
+                            <h1
+                                className="text-3xl tracking-[0.2em] uppercase mb-1 text-gold"
+                                style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 600 }}
+                            >
+                                Vault Access
+                            </h1>
+                            <p className="font-mono text-[0.45rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
+                                Admin · One Vizion Records
+                            </p>
+                        </div>
 
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-mono text-zinc-500 uppercase tracking-widest ml-1">SECURE_KEY</label>
-                        <input
-                            required
-                            type="password"
-                            className="w-full bg-black border border-zinc-800 rounded-xl px-4 py-3 focus:border-cyan-500 outline-none transition-colors"
-                            placeholder="••••••••"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                        />
-                    </div>
-
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        className="w-full h-14 bg-cyan-500 text-black font-black rounded-xl hover:scale-[1.02] transition-transform flex items-center justify-center gap-2 group"
-                    >
-                        {loading ? (
-                            <span className="w-6 h-6 border-2 border-black border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                            <>
-                                <LogIn size={20} />
-                                AUTHORIZE ACCESS
-                            </>
+                        {error && (
+                            <div className="flex items-start gap-2 p-3 mb-5" style={{ background: 'rgba(139,0,48,0.1)', border: '1px solid rgba(139,0,48,0.3)', color: '#ff6b6b' }}>
+                                <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                                <p className="text-xs font-mono">{error}</p>
+                            </div>
                         )}
-                    </button>
-                </form>
 
-                <div className="mt-8 text-center">
-                    <Link href="/" className="text-zinc-600 hover:text-white transition-colors text-xs font-mono uppercase tracking-widest">
-                        Return to Dashboard
-                    </Link>
+                        <form onSubmit={handleLogin} className="space-y-5">
+                            <div className="space-y-1.5">
+                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Email</label>
+                                <div className="relative">
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                    <input
+                                        type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                                        className="w-full pl-10 pr-3 py-3 outline-none text-sm"
+                                        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #3D2F10', color: '#F5F0E8', fontFamily: 'var(--font-geist-mono, monospace)' }}
+                                        placeholder="vizion@one-vizion.com"
+                                        onFocus={e => (e.currentTarget.style.borderColor = '#C9A84C')}
+                                        onBlur={e => (e.currentTarget.style.borderColor = '#3D2F10')}
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Password</label>
+                                <div className="relative">
+                                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                    <input
+                                        type="password" required value={password} onChange={e => setPassword(e.target.value)}
+                                        className="w-full pl-10 pr-3 py-3 outline-none text-sm"
+                                        style={{ background: 'rgba(0,0,0,0.5)', border: '1px solid #3D2F10', color: '#F5F0E8', fontFamily: 'var(--font-geist-mono, monospace)' }}
+                                        placeholder="••••••••"
+                                        onFocus={e => (e.currentTarget.style.borderColor = '#C9A84C')}
+                                        onBlur={e => (e.currentTarget.style.borderColor = '#3D2F10')}
+                                    />
+                                </div>
+                            </div>
+
+                            <button
+                                type="submit" disabled={loading}
+                                className="w-full py-3.5 font-mono text-[0.55rem] tracking-[0.5em] uppercase transition-all hover:scale-[1.01] active:scale-[0.99] disabled:opacity-50 flex items-center justify-center gap-2"
+                                style={{ background: '#C9A84C', color: '#000', border: '1px solid #C9A84C' }}
+                            >
+                                {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Verifying</> : 'Authorize Access'}
+                            </button>
+                        </form>
+
+                        <div className="mt-6 text-center">
+                            <Link
+                                href="/"
+                                className="font-mono text-[0.4rem] tracking-[0.4em] uppercase transition-colors"
+                                style={{ color: '#3D2F10' }}
+                                onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = '#7A6230')}
+                                onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = '#3D2F10')}
+                            >
+                                ← Return to Venue
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
