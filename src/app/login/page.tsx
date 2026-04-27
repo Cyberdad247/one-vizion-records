@@ -20,7 +20,7 @@ export default function LoginPage() {
         try {
             const { error } = await supabase.auth.signInWithPassword({ email, password });
             if (error) throw error;
-            router.push('/admin');
+            router.push('/');
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Authentication failed.');
         } finally {

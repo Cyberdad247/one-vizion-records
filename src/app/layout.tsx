@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { EngineProvider } from "./context/EngineContext";
+import { ModeProvider } from "./context/ModeContext";
 import SirConstantine from "./components/governance/SirConstantine";
 import DoorSequence from "./components/entrance/DoorSequence";
 import DJBooth from "./components/lobby/DJBooth";
 import SpotlightCursor from "./components/cursor/SpotlightCursor";
+import ModeWidget from "./components/dashboard/ModeWidget";
 import PageTransition from "./components/PageTransition";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -27,16 +29,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <html lang="en">
             <body className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} antialiased`}>
                 <EngineProvider>
-                    <SirConstantine>
-                        <SpotlightCursor />
-                        <DoorSequence />
-                        <main className="pb-28">
-                            <PageTransition>
-                                {children}
-                            </PageTransition>
-                        </main>
-                        <DJBooth />
-                    </SirConstantine>
+                    <ModeProvider>
+                        <SirConstantine>
+                            <SpotlightCursor />
+                            <DoorSequence />
+                            <ModeWidget />
+                            <main className="pb-28">
+                                <PageTransition>
+                                    {children}
+                                </PageTransition>
+                            </main>
+                            <DJBooth />
+                        </SirConstantine>
+                    </ModeProvider>
                 </EngineProvider>
             </body>
         </html>

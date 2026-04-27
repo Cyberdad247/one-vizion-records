@@ -28,7 +28,7 @@ export default function Jukebox() {
     const [currentTime, setCurrentTime] = useState(0);
     const [volume, setVolume] = useState(1);
     const [showVolume, setShowVolume] = useState(false);
-    const { setIsPlaying, setBpm } = useEngine();
+    const { setIsPlaying, setBpm, setCurrentTrack } = useEngine();
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const audioCtxRef = useRef<AudioContext | null>(null);
     const isPlayingRef = useRef(false);
@@ -54,10 +54,10 @@ export default function Jukebox() {
                 setTracks([
                     {
                         id: 'dev-1',
-                        title: 'Phoenix Rising (Instrumental)',
-                        artist: 'Vizion Wealth',
+                        title: 'Ransom Note',
+                        artist: 'The Gilded Fuse · Sovereign Strike',
                         audio_url: 'https://v-o-h-audio.pages.dev/tracks/track-1.mp3',
-                        cover_url: 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?q=80&w=200&auto=format&fit=crop',
+                        cover_url: '/covers/ransom-note.png',
                         bpm: 128,
                     },
                     {
@@ -79,7 +79,10 @@ export default function Jukebox() {
         [tracks, currentIdx]
     );
 
-    useEffect(() => { setBpm(current?.bpm ?? 120); }, [current, setBpm]);
+    useEffect(() => {
+        setBpm(current?.bpm ?? 120);
+        if (current.id !== 'loading') setCurrentTrack(current);
+    }, [current, setBpm, setCurrentTrack]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
         if (!audioRef.current || !current.audio_url) return;
