@@ -5,17 +5,16 @@ import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 export default function VenueGate() {
-    const [visible, setVisible] = useState(false);
+    const [visible, setVisible] = useState(true);
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [checking, setChecking] = useState(true);
 
+    // Silently auto-dismiss if a valid session already exists
     useEffect(() => {
         supabase.auth.getSession().then(({ data: { session } }) => {
-            if (!session) setVisible(true);
-            setChecking(false);
+            if (session) setVisible(false);
         });
     }, []);
 
@@ -33,8 +32,6 @@ export default function VenueGate() {
             setLoading(false);
         }
     };
-
-    if (checking) return null;
 
     return (
         <AnimatePresence>

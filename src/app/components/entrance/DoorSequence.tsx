@@ -1,10 +1,15 @@
 "use client";
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function DoorSequence() {
     const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>('closed');
     const [mounted, setMounted] = useState(false);
+
+    const skip = useCallback(() => {
+        setPhase('done');
+        sessionStorage.setItem('ovr_entered', 'true');
+    }, []);
 
     useEffect(() => {
         setMounted(true);
@@ -12,15 +17,15 @@ export default function DoorSequence() {
             setPhase('done');
             return;
         }
-        const t1 = setTimeout(() => setPhase('opening'), 1200);
+        const t1 = setTimeout(() => setPhase('opening'), 800);
         const t2 = setTimeout(() => {
             setPhase('done');
             sessionStorage.setItem('ovr_entered', 'true');
-        }, 3600);
+        }, 2400);
         return () => { clearTimeout(t1); clearTimeout(t2); };
     }, []);
 
-    if (!mounted) return null;
+    if (!mounted || phase === 'done') return null;
 
     return (
         <AnimatePresence>
@@ -29,14 +34,15 @@ export default function DoorSequence() {
                     className="fixed inset-0 z-[9999] flex"
                     initial={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.6, ease: 'easeInOut' }}
-                    style={{ perspective: '1200px' }}
+                    transition={{ duration: 0.5, ease: 'easeInOut' }}
+                    style={{ perspective: '1200px', cursor: 'pointer' }}
+                    onClick={skip}
                 >
                     <motion.div
                         className="relative w-1/2 h-full overflow-hidden"
                         style={{ transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
                         animate={phase === 'opening' ? { rotateY: -110 } : { rotateY: 0 }}
-                        transition={{ duration: 2, ease: [0.76, 0, 0.24, 1], delay: 0.1 }}
+                        transition={{ duration: 1.6, ease: [0.76, 0, 0.24, 1], delay: 0.05 }}
                     >
                         <DoorPanel side="left" />
                     </motion.div>
@@ -44,15 +50,16 @@ export default function DoorSequence() {
                         className="relative w-1/2 h-full overflow-hidden"
                         style={{ transformOrigin: 'right center', transformStyle: 'preserve-3d' }}
                         animate={phase === 'opening' ? { rotateY: 110 } : { rotateY: 0 }}
-                        transition={{ duration: 2, ease: [0.76, 0, 0.24, 1], delay: 0.1 }}
+                        transition={{ duration: 1.6, ease: [0.76, 0, 0.24, 1], delay: 0.05 }}
                     >
                         <DoorPanel side="right" />
                     </motion.div>
 
+                    {/* Center logo */}
                     <motion.div
                         className="absolute inset-0 flex items-center justify-center z-10 pointer-events-none"
-                        animate={phase === 'opening' ? { opacity: 0, scale: 1.08 } : { opacity: 1, scale: 1 }}
-                        transition={{ duration: 1.2, ease: 'easeOut', delay: 0.3 }}
+                        animate={phase === 'opening' ? { opacity: 0, scale: 1.06 } : { opacity: 1, scale: 1 }}
+                        transition={{ duration: 1, ease: 'easeOut', delay: 0.2 }}
                     >
                         <div className="text-center select-none">
                             <div className="flex items-center gap-4 mb-4 justify-center">
@@ -74,13 +81,17 @@ export default function DoorSequence() {
                             <p className="text-[#7A6230] font-mono text-[0.6rem] tracking-[0.5em] mt-3 uppercase">
                                 One Vizion Records
                             </p>
+                            {/* Click hint */}
+                            <p className="text-[#3D2F10] font-mono text-[0.45rem] tracking-[0.4em] mt-8 uppercase animate-pulse">
+                                Click to enter
+                            </p>
                         </div>
                     </motion.div>
 
                     <motion.div
                         className="absolute inset-0 pointer-events-none z-0"
-                        animate={phase === 'opening' ? { opacity: 0.18 } : { opacity: 0 }}
-                        transition={{ duration: 1.5, ease: 'easeOut', delay: 0.8 }}
+                        animate={phase === 'opening' ? { opacity: 0.15 } : { opacity: 0 }}
+                        transition={{ duration: 1.2, ease: 'easeOut', delay: 0.6 }}
                         style={{ background: 'radial-gradient(ellipse 60% 60% at 50% 50%, #C9A84C 0%, transparent 70%)' }}
                     />
                 </motion.div>

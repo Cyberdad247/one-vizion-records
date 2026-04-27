@@ -35,14 +35,17 @@
   --font-serif:           var(--font-cormorant);
 }
 
-*,
-*::before,
-*::after {
+/* cursor:none applied only after SpotlightCursor mounts via data-cursor-ready */
+body[data-cursor-ready] *,
+body[data-cursor-ready] *::before,
+body[data-cursor-ready] *::after {
   cursor: none;
 }
 
 @media (pointer: coarse) {
-  *, *::before, *::after {
+  body[data-cursor-ready] *,
+  body[data-cursor-ready] *::before,
+  body[data-cursor-ready] *::after {
     cursor: auto;
   }
 }

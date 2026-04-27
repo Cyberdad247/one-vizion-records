@@ -14,6 +14,8 @@ export default function SpotlightCursor() {
     const size = useSpring(sizeMotion, { damping: 18, stiffness: 280 });
 
     useEffect(() => {
+        document.body.setAttribute('data-cursor-ready', 'true');
+
         const move = (e: MouseEvent) => { mouseX.set(e.clientX); mouseY.set(e.clientY); };
         const enter = (e: MouseEvent) => {
             const target = e.target as HTMLElement;
@@ -27,6 +29,7 @@ export default function SpotlightCursor() {
         window.addEventListener('mouseover', enter);
         window.addEventListener('mouseleave', leave);
         return () => {
+            document.body.removeAttribute('data-cursor-ready');
             window.removeEventListener('mousemove', move);
             window.removeEventListener('mouseover', enter);
             window.removeEventListener('mouseleave', leave);
