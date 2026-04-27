@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+/* ── ONE VIZION RECORDS — OBSIDIAN GOLD DESIGN SYSTEM ────────────────────── */
+:root {
+  --void:            #000000;
+  --obsidian:        #0A0A0F;
+  --velvet:          #0D0810;
+  --smoke:           #1A1A28;
+
+  --gold-sovereign:  #C9A84C;
+  --gold-shine:      #FFD275;
+  --gold-muted:      #7A6230;
+  --gold-rim:        #3D2F10;
+
+  --crimson:         #8B0030;
+  --fuchsia-pulse:   #d946ef;
+  --cyan-stage:      #06b6d4;
+
+  --pearl:           #F5F0E8;
+  --zinc-low:        #2A2A35;
+  --zinc-mid:        #3D3D50;
+
+  --background:      var(--void);
+  --foreground:      var(--pearl);
+  --surface:         var(--obsidian);
+  --border:          var(--gold-rim);
+  --accent:          var(--gold-sovereign);
+}
+
+@theme inline {
+  --color-background:     var(--background);
+  --color-foreground:     var(--foreground);
+  --font-sans:            var(--font-geist-sans);
+  --font-mono:            var(--font-geist-mono);
+  --font-serif:           var(--font-cormorant);
+}
+
+*,
+*::before,
+*::after {
+  cursor: none;
+}
+
+@media (pointer: coarse) {
+  *, *::before, *::after {
+    cursor: auto;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--void);
+  color: var(--pearl);
+  font-family: var(--font-geist-sans, Arial, sans-serif);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--gold-sovereign);
+  color: var(--void);
+}
+
+.text-gold {
+  background: linear-gradient(135deg, var(--gold-sovereign) 0%, var(--gold-shine) 50%, var(--gold-sovereign) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.border-gold {
+  border-color: var(--gold-sovereign);
+}
+
+/* ── Keyframes ───────────────────────────────────────────────────────────── */
+
+@keyframes chandelier-fall {
+  0%   { transform: translateY(-20px) rotate(0deg);   opacity: 0; }
+  8%   { opacity: 1; }
+  85%  { opacity: 0.6; }
+  100% { transform: translateY(100vh) rotate(720deg);  opacity: 0; }
+}
+
+@keyframes gold-pulse {
+  0%, 100% { box-shadow: 0 0 8px 0px rgba(201,168,76,0.3); }
+  50%       { box-shadow: 0 0 24px 6px rgba(255,210,117,0.5); }
+}
+
+@keyframes marquee-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes spotlight-sweep {
+  0%, 100% { opacity: 0.08; transform: rotate(-5deg) translateX(-10%); }
+  50%       { opacity: 0.15; transform: rotate(5deg)  translateX(10%); }
+}
+
+@keyframes gold-shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+
+@keyframes door-glow {
+  0%, 100% { box-shadow: inset 0 0 40px rgba(201,168,76,0.05); }
+  50%       { box-shadow: inset 0 0 80px rgba(201,168,76,0.15); }
+}
+
+@keyframes float-gentle {
+  0%, 100% { transform: translateY(0px); }
+  50%       { transform: translateY(-6px); }
+}
+
+/* ── Gold shimmer border utility ─────────────────────────────────────────── */
+.gold-shimmer-border {
+  position: relative;
+  border: 1px solid var(--gold-rim);
+}
+.gold-shimmer-border::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--gold-shine) 40%,
+    var(--gold-sovereign) 50%,
+    var(--gold-shine) 60%,
+    transparent 100%
+  );
+  background-size: 200% auto;
+  animation: gold-shimmer 4s linear infinite;
+  opacity: 0.25;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* ── Proscenium (Stage Frame) ────────────────────────────────────────────── */
+.proscenium {
+  position: relative;
+  border: 2px solid var(--gold-sovereign);
+  box-shadow:
+    0 0 0 1px var(--gold-rim),
+    0 0 20px rgba(201,168,76,0.1),
+    inset 0 0 20px rgba(0,0,0,0.8);
+}
+.proscenium.playing {
+  animation: gold-pulse 2s ease-in-out infinite;
+}
+
+/* ── DJ Booth (fixed bottom bar) ─────────────────────────────────────────── */
+.dj-booth-rail {
+  background: linear-gradient(180deg,
+    rgba(0,0,0,0.95) 0%,
+    rgba(13,8,16,0.98) 100%
+  );
+  border-top: 1px solid var(--gold-rim);
+  box-shadow:
+    0 -4px 40px rgba(0,0,0,0.9),
+    0 -1px 0 var(--gold-sovereign),
+    inset 0 1px 0 rgba(201,168,76,0.15);
+}
+
+/* ── Reduced motion ──────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes chandelier-fall  { from { opacity: 0; } to { opacity: 0; } }
+  @keyframes gold-pulse       { from {} to {} }
+  @keyframes marquee-scroll   { from {} to {} }
+  @keyframes spotlight-sweep  { from {} to {} }
+  @keyframes gold-shimmer     { from {} to {} }
+  .gold-shimmer-border::after { animation: none; }
+}
