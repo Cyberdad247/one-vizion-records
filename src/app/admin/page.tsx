@@ -33,6 +33,30 @@ type ScoreRow = {
 
 type Tab = 'upload' | 'library' | 'leaderboard';
 
+// ── Admin API helpers ───────────────────────────────────────────────────────
+async function getAccessToken(): Promise<string> {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) throw new Error('Session expired. Sign in again.');
+    return session.access_token;
+}
+
+async function uploadViaSignedUrl(kind: 'audio' | 'cover', file: File, token: string): Promise<string> {
+    const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ kind, content_type: file.type, size: file.size }),
+    });
+    const data = await res.json().catch(() => ({})) as { path?: string; token?: string; publicUrl?: string; error?: string };
+    if (!res.ok || !data.path || !data.token || !data.publicUrl) {
+        throw new Error(data.error || 'Upload failed.');
+    }
+    const { error } = await supabase.storage
+        .from('one-vizion-assets')
+        .uploadToSignedUrl(data.path, data.token, file, { contentType: file.type });
+    if (error) throw new Error(error.message);
+    return data.publicUrl;
+}
+
 // ── Shared field ────────────────────────────────────────────────────────────
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
     return (
@@ -102,37 +126,32 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
         try {
             let audio_url = form.audio_url;
             let cover_url = form.cover_url;
+            const token = await getAccessToken();
 
             if (uploadMode === 'file') {
                 if (!audioFile) throw new Error('Audio file required.');
-                const audioExt = audioFile.name.split('.').pop();
-                const audioPath = `audio/${Date.now()}.${audioExt}`;
-                const { error: ae } = await supabase.storage.from('one-vizion-assets').upload(audioPath, audioFile);
-                if (ae) throw ae;
-                const { data: au } = supabase.storage.from('one-vizion-assets').getPublicUrl(audioPath);
-                audio_url = au.publicUrl;
-
+                audio_url = await uploadViaSignedUrl('audio', audioFile, token);
                 if (coverFile) {
-                    const coverExt = coverFile.name.split('.').pop();
-                    const coverPath = `covers/${Date.now()}.${coverExt}`;
-                    const { error: ce } = await supabase.storage.from('one-vizion-assets').upload(coverPath, coverFile);
-                    if (ce) throw ce;
-                    const { data: cu } = supabase.storage.from('one-vizion-assets').getPublicUrl(coverPath);
-                    cover_url = cu.publicUrl;
+                    cover_url = await uploadViaSignedUrl('cover', coverFile, token);
                 }
             }
 
             if (!audio_url) throw new Error('Audio URL or file required.');
 
-            const { error: dbError } = await supabase.from('tracks').insert({
-                title: form.title,
-                artist: form.artist,
-                bpm: form.bpm,
-                audio_url,
-                cover_url: cover_url || null,
-                video_url: form.video_url || null,
+            const res = await fetch('/api/admin/tracks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    title: form.title,
+                    artist: form.artist,
+                    bpm: form.bpm,
+                    audio_url,
+                    cover_url: cover_url || null,
+                    video_url: form.video_url || null,
+                }),
             });
-            if (dbError) throw dbError;
+            const data = await res.json().catch(() => ({})) as { error?: string };
+            if (!res.ok) throw new Error(data.error || 'Could not save track.');
             onSuccess(form.title);
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -257,6 +276,7 @@ function LibraryTab() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleting, setDeleting] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     const fetchTracks = useCallback(async () => {
         setLoading(true);
@@ -270,9 +290,23 @@ function LibraryTab() {
     const deleteTrack = async (id: string) => {
         if (!confirm('Delete this track from the vault?')) return;
         setDeleting(id);
-        await supabase.from('tracks').delete().eq('id', id);
-        setTracks(prev => prev.filter(t => t.id !== id));
-        setDeleting(null);
+        setError(null);
+        try {
+            const token = await getAccessToken();
+            const res = await fetch(`/api/admin/tracks?id=${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({})) as { error?: string };
+                throw new Error(data.error || 'Could not delete track.');
+            }
+            setTracks(prev => prev.filter(t => t.id !== id));
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Could not delete track.');
+        } finally {
+            setDeleting(null);
+        }
     };
 
     if (loading) {
@@ -308,6 +342,13 @@ function LibraryTab() {
                     <RefreshCw size={10} /> Refresh
                 </button>
             </div>
+
+            {error && (
+                <div className="mb-4 flex items-start gap-2 p-4" style={{ background: 'rgba(139,0,48,0.1)', border: '1px solid rgba(139,0,48,0.3)', color: '#ff6b6b' }}>
+                    <AlertCircle size={14} className="mt-0.5 shrink-0" />
+                    <p className="font-mono text-xs">{error}</p>
+                </div>
+            )}
 
             {tracks.length === 0 ? (
                 <div className="text-center py-16" style={{ border: '1px solid #1a0f00' }}>
@@ -474,31 +515,80 @@ function LeaderboardTab() {
 export default function AdminPage() {
     const [session, setSession] = useState<Session | null>(null);
     const [authChecking, setAuthChecking] = useState(true);
+    const [denied, setDenied] = useState(false);
     const [tab, setTab] = useState<Tab>('upload');
     const [successTitle, setSuccessTitle] = useState<string | null>(null);
     const router = useRouter();
 
     useEffect(() => {
+        let active = true;
+        const verify = async (accessToken: string) => {
+            try {
+                const res = await fetch('/api/admin/me', {
+                    headers: { Authorization: `Bearer ${accessToken}` },
+                });
+                if (!active) return;
+                setDenied(!res.ok);
+            } catch {
+                if (active) setDenied(true);
+            } finally {
+                if (active) setAuthChecking(false);
+            }
+        };
         supabase.auth.getSession().then(({ data: { session } }) => {
-            if (!session) router.push('/admin/login');
-            else { setSession(session); setAuthChecking(false); }
+            if (!active) return;
+            if (!session) { router.replace('/admin/login'); return; }
+            setSession(session);
+            verify(session.access_token);
         });
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-            if (!session) router.push('/admin/login');
-            else setSession(session);
+            if (!session) router.replace('/admin/login');
         });
-        return () => subscription.unsubscribe();
+        return () => { active = false; subscription.unsubscribe(); };
     }, [router]);
 
     const handleLogout = async () => {
         await supabase.auth.signOut();
-        router.push('/admin/login');
+        router.replace('/admin/login');
     };
 
     if (authChecking) {
         return (
             <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--void)' }}>
                 <div className="w-8 h-8 border-2 rounded-full animate-spin" style={{ borderColor: '#3D2F10', borderTopColor: '#C9A84C' }} />
+            </div>
+        );
+    }
+
+    if (denied) {
+        return (
+            <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--void)' }}>
+                <div className="w-full max-w-sm text-center p-8" style={{ border: '1px solid #3D2F10', background: 'rgba(0,0,0,0.5)' }}>
+                    <AlertCircle size={20} className="mx-auto mb-4" style={{ color: '#ef4444' }} />
+                    <h1
+                        className="text-2xl uppercase tracking-[0.2em] mb-2"
+                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 600 }}
+                    >
+                        Access Denied
+                    </h1>
+                    <p className="font-mono text-[0.5rem] tracking-widest uppercase mb-6" style={{ color: '#7A6230' }}>
+                        This account is not an admin
+                    </p>
+                    <button
+                        onClick={handleLogout}
+                        className="w-full py-3 font-mono text-[0.5rem] tracking-[0.5em] uppercase transition-all hover:scale-[1.01]"
+                        style={{ background: '#C9A84C', color: '#000', border: '1px solid #C9A84C' }}
+                    >
+                        Sign out
+                    </button>
+                    <Link
+                        href="/"
+                        className="inline-block mt-5 font-mono text-[0.4rem] tracking-[0.4em] uppercase"
+                        style={{ color: '#7A6230' }}
+                    >
+                        ← Return to Venue
+                    </Link>
+                </div>
             </div>
         );
     }

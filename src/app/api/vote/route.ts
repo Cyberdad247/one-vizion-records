@@ -1,35 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+import { getSupabaseAdmin, getSupabaseRead } from '@/lib/supabase-admin';
+import { isUuid, readJson } from '@/lib/validation';
 
 export async function POST(req: NextRequest) {
-    if (!supabaseUrl || supabaseUrl === 'https://placeholder.supabase.co') {
-        return NextResponse.json({ error: 'Supabase not configured' }, { status: 503 });
+    const admin = getSupabaseAdmin();
+    if (!admin) {
+        return NextResponse.json({ error: 'Voting is not available right now' }, { status: 503 });
     }
 
-    const { track_id, user_id, vote } = await req.json();
+    const body = await readJson(req);
+    if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
 
-    if (!track_id || !user_id || !['up', 'down'].includes(vote)) {
+    const { track_id, user_id, vote } = body;
+    if (!isUuid(track_id) || !isUuid(user_id) || (vote !== 'up' && vote !== 'down')) {
         return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { error: voteError } = await supabase
+    const { error: voteError } = await admin
         .from('track_votes')
         .upsert({ track_id, user_id, vote }, { onConflict: 'track_id,user_id' });
 
     if (voteError) {
-        return NextResponse.json({ error: voteError.message }, { status: 500 });
+        // 23503 = foreign key violation (unknown track)
+        if (voteError.code === '23503') {
+            return NextResponse.json({ error: 'Track not found' }, { status: 404 });
+        }
+        console.error('[api/vote] vote upsert failed:', voteError.message);
+        return NextResponse.json({ error: 'Could not save vote' }, { status: 500 });
     }
 
-    // Grant token for voting
+    // Grant a token for an upvote
     if (vote === 'up') {
-        await supabase
+        const { error: tokenError } = await admin
             .from('user_tokens')
             .upsert({ user_id, tokens: 1 }, { onConflict: 'user_id' });
+        if (tokenError) console.error('[api/vote] token upsert failed:', tokenError.message);
     }
 
     return NextResponse.json({ ok: true });
@@ -39,20 +44,22 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const track_id = searchParams.get('track_id');
 
-    if (!track_id) {
-        return NextResponse.json({ error: 'track_id required' }, { status: 400 });
+    if (!isUuid(track_id)) {
+        return NextResponse.json({ error: 'Valid track_id required' }, { status: 400 });
     }
 
-    if (!supabaseUrl || supabaseUrl === 'https://placeholder.supabase.co') {
-        return NextResponse.json({ upvotes: 0, downvotes: 0, ratio: 0 });
-    }
+    const read = getSupabaseRead();
+    if (!read) return NextResponse.json({ upvotes: 0, downvotes: 0, ratio: 0 });
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { data } = await supabase
+    const { data, error } = await read
         .from('track_votes')
         .select('vote')
         .eq('track_id', track_id);
+
+    if (error) {
+        console.error('[api/vote] vote read failed:', error.message);
+        return NextResponse.json({ error: 'Could not load votes' }, { status: 500 });
+    }
 
     const upvotes = data?.filter(v => v.vote === 'up').length ?? 0;
     const downvotes = data?.filter(v => v.vote === 'down').length ?? 0;

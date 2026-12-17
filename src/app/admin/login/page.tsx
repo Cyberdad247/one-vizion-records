@@ -16,9 +16,30 @@ export default function AdminLogin() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) { setError(error.message); setLoading(false); }
-        else router.push('/admin');
+        const { data: { session }, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error || !session) {
+            setError(error?.message ?? 'Sign in failed.');
+            setLoading(false);
+            return;
+        }
+        try {
+            const res = await fetch('/api/admin/me', {
+                headers: { Authorization: `Bearer ${session.access_token}` },
+            });
+            if (!res.ok) {
+                await supabase.auth.signOut();
+                setError(res.status === 403
+                    ? 'This account does not have admin access.'
+                    : 'Could not verify admin access. Try again.');
+                setLoading(false);
+                return;
+            }
+            router.replace('/admin');
+        } catch {
+            await supabase.auth.signOut();
+            setError('Could not verify admin access. Try again.');
+            setLoading(false);
+        }
     };
 
     return (

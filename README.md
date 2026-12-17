@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# One Vizion Records — The Grand Experience
 
-## Getting Started
+Interactive music venue and rhythm game for One Vizion Records. Built with Next.js 16, React 19, Three.js, Tailwind CSS v4 and Supabase.
 
-First, run the development server:
+## Architecture
+
+- **Browser (client components):** reads public data (tracks, votes, scores) from Supabase with the anon key. No client-side database writes.
+- **Next.js API routes (server):** every write goes through the server. Admin routes check the `admins` table after verifying the Supabase Auth token. Writes use the service-role key.
+- **Supabase:** Postgres with Row Level Security, plus the `one-vizion-assets` storage bucket (public read, signed uploads for admins).
+
+## Getting started
+
+1. Install dependencies:
+
+```bash
+npm ci
+```
+
+2. Copy `.env.example` to `.env.local` and fill in the values:
+
+| Variable | Where to find it | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | Public |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API | Public, read-only |
+| `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API | **Secret, server only** |
+
+3. Create the database:
+   - New project: run `src/db/schema.sql` in the Supabase SQL Editor.
+   - Existing project: run `src/db/migrations/20260427_tighten_rls.sql`.
+
+4. Promote your admin account in the Supabase SQL Editor (replace the email):
+
+```sql
+INSERT INTO admins (user_id)
+SELECT id FROM auth.users WHERE email = 'owner@example.com'
+ON CONFLICT DO NOTHING;
+```
+
+5. Disable public signups in Supabase → Authentication → Providers → Email (turn off "Allow new users to sign up"), unless the VIP login page needs them. Only accounts in `admins` can manage the catalog.
+
+6. Start the dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Scripts
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run dev        # development server
+npm run build      # production build
+npm run lint       # eslint
+npx tsc --noEmit   # typecheck
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## API routes
 
-## Learn More
+| Route | Method | Access | Purpose |
+|---|---|---|---|
+| `/api/vote` | `GET` | public | Vote counts for a track |
+| `/api/vote` | `POST` | public (server-validated) | Cast or change a vote |
+| `/api/leaderboard` | `GET` | public | Top scores |
+| `/api/leaderboard` | `POST` | public (server-validated) | Submit a score |
+| `/api/admin/me` | `GET` | admin token | Check admin access |
+| `/api/admin/tracks` | `POST`, `DELETE` | admin token | Create or delete a track |
+| `/api/admin/upload` | `POST` | admin token | Issue a signed upload URL |
+| `/api/onyx/albums` | `GET` | public | Album catalog |
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Admin routes require `Authorization: Bearer <Supabase access token>`.

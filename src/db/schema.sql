@@ -1,7 +1,24 @@
 -- ═══════════════════════════════════════════════════════════════════════════
--- ONE VIZION RECORDS — Supabase Schema
+-- ONE VIZION RECORDS — Supabase Schema (secure, full install)
 -- Run this in your Supabase SQL Editor (supabase.com → project → SQL Editor)
+-- Existing project: run src/db/migrations/20260427_tighten_rls.sql instead.
+--
+-- Security model:
+--   * Browser reads public data (tracks, votes, scores) with the anon key.
+--   * Every write goes through the Next.js server, which checks input and
+--     (for admin actions) checks the admins table. The server uses the
+--     service-role key, which bypasses Row Level Security.
+--   * No client role (anon or authenticated) can insert, update or delete.
 -- ═══════════════════════════════════════════════════════════════════════════
+
+-- ── Admins ───────────────────────────────────────────────────────────────────
+-- One row per Supabase Auth user that may manage the catalog.
+-- No public policies: only the service-role key can read or write this table.
+CREATE TABLE IF NOT EXISTS admins (
+    user_id     uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+    created_at  timestamptz DEFAULT now()
+);
+ALTER TABLE admins ENABLE ROW LEVEL SECURITY;
 
 -- ── Tracks ───────────────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS tracks (
@@ -56,25 +73,23 @@ ALTER TABLE track_votes  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_tokens  ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_scores  ENABLE ROW LEVEL SECURITY;
 
--- Public reads
-CREATE POLICY "Public read tracks"   ON tracks       FOR SELECT USING (true);
-CREATE POLICY "Public read votes"    ON track_votes   FOR SELECT USING (true);
-CREATE POLICY "Public read scores"   ON user_scores   FOR SELECT USING (true);
-CREATE POLICY "Public read tokens"   ON user_tokens   FOR SELECT USING (true);
+-- Public reads (catalog, votes, leaderboard). No public read on user_tokens.
+CREATE POLICY "Public read tracks"   ON tracks       FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Public read votes"    ON track_votes  FOR SELECT TO anon, authenticated USING (true);
+CREATE POLICY "Public read scores"   ON user_scores  FOR SELECT TO anon, authenticated USING (true);
 
--- Authenticated inserts for tracks
-CREATE POLICY "Auth insert tracks"   ON tracks        FOR INSERT TO authenticated WITH CHECK (true);
-CREATE POLICY "Auth update tracks"   ON tracks        FOR UPDATE TO authenticated USING (true);
-CREATE POLICY "Auth delete tracks"   ON tracks        FOR DELETE TO authenticated USING (true);
+-- No INSERT/UPDATE/DELETE policies exist for anon or authenticated.
+-- All writes are done by server routes with the service-role key.
 
--- Anyone can vote and score (guest UUID system)
-CREATE POLICY "Anyone vote"          ON track_votes   FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update vote"   ON track_votes   FOR UPDATE USING (true);
-CREATE POLICY "Anyone score"         ON user_scores   FOR INSERT WITH CHECK (true);
-CREATE POLICY "Anyone update score"  ON user_scores   FOR UPDATE USING (true);
-CREATE POLICY "Anyone token"         ON user_tokens   FOR ALL   USING (true);
+-- ── Promote an admin ──────────────────────────────────────────────────────────
+-- Run this once for the owner account (replace the email):
+--   INSERT INTO admins (user_id)
+--   SELECT id FROM auth.users WHERE email = 'owner@example.com'
+--   ON CONFLICT DO NOTHING;
 
 -- ── Storage Bucket ────────────────────────────────────────────────────────────
--- Create manually in Supabase Dashboard → Storage → New Bucket → "one-vizion-assets" (public)
+-- Create manually in Supabase Dashboard → Storage → New Bucket → "one-vizion-assets" (public read)
 -- Or run:
 -- INSERT INTO storage.buckets (id, name, public) VALUES ('one-vizion-assets', 'one-vizion-assets', true);
+-- Uploads go through /api/admin/upload with the service-role key. Remove any
+-- permissive storage write policies for anon/authenticated on this bucket.
