@@ -11,8 +11,10 @@ export default function CatalogPage() {
     const [genreFilter, setGenreFilter] = useState('');
 
     useEffect(() => {
+        const initial = new URLSearchParams(window.location.search).get('q');
         fetchOnyxAlbums().then(data => {
             setAlbums(data);
+            if (initial) setSearch(initial);
             setLoading(false);
         });
     }, []);
@@ -64,7 +66,7 @@ export default function CatalogPage() {
                     </h1>
 
                     <p className="font-mono text-[0.6rem] tracking-[0.4em] uppercase" style={{ color: '#7A6230' }}>
-                        {loading ? 'indexing...' : `${albums.length} customs archived`}
+                        {loading ? 'indexing...' : `${albums.length} releases archived`}
                     </p>
                 </div>
             </div>
@@ -74,6 +76,7 @@ export default function CatalogPage() {
                 <input
                     type="text"
                     placeholder="Search album or artist..."
+                    aria-label="Search album or artist"
                     value={search}
                     onChange={e => setSearch(e.target.value)}
                     className="flex-1 bg-transparent px-4 py-2.5 font-mono text-xs text-white placeholder:text-zinc-700 focus:outline-none transition-colors"
@@ -83,6 +86,7 @@ export default function CatalogPage() {
                     value={genreFilter}
                     onChange={e => setGenreFilter(e.target.value)}
                     className="bg-black font-mono text-xs text-zinc-400 px-4 py-2.5 focus:outline-none cursor-pointer appearance-none"
+                    aria-label="Filter by genre"
                     style={{ border: '1px solid rgba(255,255,255,0.08)', minWidth: '160px' }}
                 >
                     <option value="">All Genres</option>

@@ -1,6 +1,7 @@
 "use client";
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import SpotlightSearch from './SpotlightSearch';
 
 const NAV_LINKS = [
     { href: '/', label: 'Venue' },
@@ -15,7 +16,8 @@ function NavLink({ href, label }: { href: string; label: string }) {
     return (
         <Link
             href={href}
-            className="font-mono text-[0.5rem] tracking-[0.4em] uppercase transition-colors duration-200 hover:text-[#C9A84C]"
+            aria-current={active ? 'page' : undefined}
+            className="font-mono text-[0.5rem] tracking-[0.28em] sm:tracking-[0.4em] uppercase transition-colors duration-150 hover:text-[#C9A84C]"
             style={{ color: active ? '#C9A84C' : '#7A6230' }}
         >
             {label}
@@ -26,39 +28,39 @@ function NavLink({ href, label }: { href: string; label: string }) {
 export default function GlobalNav() {
     return (
         <nav
-            className="fixed top-0 inset-x-0 z-40 h-14 flex items-center px-6 gap-6"
-            style={{
-                background: 'rgba(4,4,8,0.97)',
-                borderBottom: '1px solid #3D2F10',
-                backdropFilter: 'blur(12px)',
-            }}
+            className="glass-nav fixed top-0 inset-x-0 z-40 h-14 flex items-center px-4 sm:px-6 gap-3 sm:gap-6"
+            aria-label="Primary"
+            style={{ borderBottom: '1px solid rgba(61,47,16,0.8)' }}
         >
             {/* OVR Brand */}
-            <Link href="/" className="flex items-center gap-3 mr-6 shrink-0">
-                <span className="text-[#C9A84C] text-xs font-mono tracking-[0.4em]">⬡</span>
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 mr-1 sm:mr-6 shrink-0" aria-label="One Vizion Records home">
+                <span className="text-[#C9A84C] text-xs font-mono tracking-[0.4em]" aria-hidden="true">⬡</span>
                 <span
-                    className="uppercase tracking-[0.25em] text-sm leading-none"
+                    className="uppercase tracking-[0.2em] sm:tracking-[0.25em] text-xs sm:text-sm leading-none whitespace-nowrap"
                     style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#C9A84C', fontWeight: 600 }}
                 >
                     One Vizion
                 </span>
-                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase hidden sm:block" style={{ color: '#7A6230' }}>
+                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase hidden lg:block" style={{ color: '#7A6230' }}>
                     Records
                 </span>
             </Link>
 
             {/* Divider */}
-            <div className="h-4 w-px shrink-0" style={{ background: '#3D2F10' }} />
+            <div className="h-4 w-px shrink-0 hidden sm:block" style={{ background: '#3D2F10' }} aria-hidden="true" />
 
             {/* Nav links */}
-            <div className="flex items-center gap-7">
+            <div className="flex items-center gap-3 sm:gap-7 min-w-0">
                 {NAV_LINKS.map(({ href, label }) => (
                     <NavLink key={href} href={href} label={label} />
                 ))}
             </div>
 
-            {/* Right: shimmer line */}
-            <div className="ml-auto h-px w-16 hidden lg:block" style={{ background: 'linear-gradient(to right, transparent, #3D2F10)' }} />
+            {/* Right: search */}
+            <div className="ml-auto flex items-center gap-3 shrink-0">
+                <div className="h-px w-16 hidden xl:block" style={{ background: 'linear-gradient(to right, transparent, #3D2F10)' }} aria-hidden="true" />
+                <SpotlightSearch />
+            </div>
         </nav>
     );
 }
