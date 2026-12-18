@@ -6,5 +6,9 @@ export async function GET(req: NextRequest) {
     if (!check.ok) {
         return NextResponse.json({ admin: false, error: check.error }, { status: check.status });
     }
-    return NextResponse.json({ admin: true, user_id: check.userId });
+    return NextResponse.json({
+        admin: true,
+        email: check.session.email,
+        expires_at: check.session.exp,
+    });
 }

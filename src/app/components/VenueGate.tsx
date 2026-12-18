@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { getAdminToken, setAdminToken } from '@/lib/admin-client';
 
 export default function VenueGate() {
     const [visible, setVisible] = useState(true);
@@ -11,11 +11,9 @@ export default function VenueGate() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    // Silently auto-dismiss if a valid session already exists
+    // Silently auto-dismiss if an admin session already exists
     useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (session) setVisible(false);
-        });
+        if (getAdminToken()) setVisible(false);
     }, []);
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -23,8 +21,14 @@ export default function VenueGate() {
         setLoading(true);
         setError(null);
         try {
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) throw error;
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json().catch(() => ({})) as { token?: string; error?: string };
+            if (!res.ok || !data.token) throw new Error(data.error || 'Authentication failed.');
+            setAdminToken(data.token);
             setVisible(false);
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Authentication failed.');

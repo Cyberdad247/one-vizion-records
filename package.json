@@ -12,7 +12,6 @@
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
-    "@supabase/supabase-js": "^2.97.0",
     "@tonejs/midi": "^2.0.28",
     "@types/three": "^0.183.1",
     "framer-motion": "^12.38.0",

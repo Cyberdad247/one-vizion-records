@@ -1,11 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
-import { cleanString, intInRange, isHttpsUrl, isUuid, readJson } from '@/lib/validation';
+import { addTrack, deleteTrack, isNotebookConfigured } from '@/lib/notebook';
+import { cleanString, intInRange, isHttpsUrl, readJson } from '@/lib/validation';
 
 export async function POST(req: NextRequest) {
+    if (!isNotebookConfigured()) {
+        return NextResponse.json({ error: 'Track storage is not configured' }, { status: 503 });
+    }
+
     const check = await requireAdmin(req);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
-    const admin = check.admin;
 
     const body = await readJson(req);
     if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
@@ -35,45 +39,46 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'title, artist and an https audio_url are required' }, { status: 400 });
     }
 
-    const { data, error } = await admin
-        .from('tracks')
-        .insert({ title, artist, bpm, audio_url: audioUrl, cover_url: coverUrl, video_url: videoUrl })
-        .select('id')
-        .single();
-
-    if (error) {
-        console.error('[api/admin/tracks] insert failed:', error.message);
+    try {
+        const track = await addTrack({
+            title,
+            artist,
+            bpm,
+            audio_url: audioUrl,
+            cover_url: coverUrl,
+            video_url: videoUrl,
+        });
+        return NextResponse.json({ ok: true, id: track.id }, { status: 201 });
+    } catch (err) {
+        console.error('[api/admin/tracks] create failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not save track' }, { status: 500 });
     }
-
-    return NextResponse.json({ ok: true, id: data.id }, { status: 201 });
 }
 
 export async function DELETE(req: NextRequest) {
+    if (!isNotebookConfigured()) {
+        return NextResponse.json({ error: 'Track storage is not configured' }, { status: 503 });
+    }
+
     const check = await requireAdmin(req);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
-    const admin = check.admin;
 
-    let id: unknown = req.nextUrl.searchParams.get('id');
+    const queryId = req.nextUrl.searchParams.get('id');
+    let id: unknown = queryId;
     if (!id) {
         const body = await readJson(req);
         id = body?.id;
     }
-    if (!isUuid(id)) return NextResponse.json({ error: 'Valid track id required' }, { status: 400 });
+    if (typeof id !== 'string' || !id) {
+        return NextResponse.json({ error: 'Valid track id required' }, { status: 400 });
+    }
 
-    const { data, error } = await admin
-        .from('tracks')
-        .delete()
-        .eq('id', id)
-        .select('id');
-
-    if (error) {
-        console.error('[api/admin/tracks] delete failed:', error.message);
+    try {
+        const removed = await deleteTrack(id);
+        if (!removed) return NextResponse.json({ error: 'Track not found' }, { status: 404 });
+        return NextResponse.json({ ok: true });
+    } catch (err) {
+        console.error('[api/admin/tracks] delete failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not delete track' }, { status: 500 });
     }
-    if (!data || data.length === 0) {
-        return NextResponse.json({ error: 'Track not found' }, { status: 404 });
-    }
-
-    return NextResponse.json({ ok: true });
 }

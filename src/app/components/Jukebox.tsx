@@ -1,6 +1,5 @@
 "use client";
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
 import { useEngine } from '../context/EngineContext';
 import WaveformVisualizer from './WaveformVisualizer';
 import { Play, Pause, SkipBack, SkipForward, Volume2, ListMusic, X } from 'lucide-react';
@@ -10,7 +9,7 @@ type Track = {
     id: string;
     title: string;
     artist: string;
-    cover_url: string;
+    cover_url?: string | null;
     audio_url: string;
     duration?: string;
     bpm?: number;
@@ -40,17 +39,15 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
     useEffect(() => {
         const fetchTracks = async () => {
             try {
-                const { data, error } = await supabase
-                    .from('tracks')
-                    .select('*')
-                    .order('created_at', { ascending: false });
-                if (data && data.length > 0 && !error) {
-                    setTracks(data);
+                const res = await fetch('/api/tracks');
+                const data = await res.json().catch(() => ({})) as { tracks?: Track[]; error?: string };
+                if (res.ok && data.tracks && data.tracks.length > 0) {
+                    setTracks(data.tracks);
                 } else {
-                    throw new Error(error?.message || 'No tracks found');
+                    throw new Error(data.error || 'No tracks found');
                 }
             } catch (err) {
-                console.warn('Supabase sync failed, using fallback:', err);
+                console.warn('Track sync failed, using fallback:', err);
                 setTracks([
                     {
                         id: 'dev-1',

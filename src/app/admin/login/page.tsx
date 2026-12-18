@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { setAdminToken } from '@/lib/admin-client';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -16,28 +16,22 @@ export default function AdminLogin() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-        const { data: { session }, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error || !session) {
-            setError(error?.message ?? 'Sign in failed.');
-            setLoading(false);
-            return;
-        }
         try {
-            const res = await fetch('/api/admin/me', {
-                headers: { Authorization: `Bearer ${session.access_token}` },
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
             });
-            if (!res.ok) {
-                await supabase.auth.signOut();
-                setError(res.status === 403
-                    ? 'This account does not have admin access.'
-                    : 'Could not verify admin access. Try again.');
+            const data = await res.json().catch(() => ({})) as { token?: string; error?: string };
+            if (!res.ok || !data.token) {
+                setError(data.error || 'Sign in failed.');
                 setLoading(false);
                 return;
             }
+            setAdminToken(data.token);
             router.replace('/admin');
         } catch {
-            await supabase.auth.signOut();
-            setError('Could not verify admin access. Try again.');
+            setError('Could not sign in. Try again.');
             setLoading(false);
         }
     };

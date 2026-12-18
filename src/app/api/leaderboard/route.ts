@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getSupabaseAdmin, getSupabaseRead } from '@/lib/supabase-admin';
+import { getScores, isNotebookConfigured, submitScore, TrackNotFoundError } from '@/lib/notebook';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { intInRange, isUuid, numberInRange, readJson } from '@/lib/validation';
 
@@ -19,39 +19,36 @@ export async function GET(req: NextRequest) {
     const requested = Number(searchParams.get('limit') ?? 50);
     const limit = Number.isFinite(requested) ? Math.min(Math.max(Math.trunc(requested), 1), 100) : 50;
 
-    const read = getSupabaseRead();
-    if (!read) return NextResponse.json({ leaderboard: [], total: 0 });
+    if (!isNotebookConfigured()) return NextResponse.json({ leaderboard: [], total: 0 });
 
-    const { data, error } = await read
-        .from('user_scores')
-        .select('user_id, display_name, score, combo, perfect, upvote_ratio, track_id, created_at')
-        .order('score', { ascending: false })
-        .limit(limit);
+    try {
+        const scores = await getScores();
+        const leaderboard = scores
+            .map(row => ({
+                rank: 0,
+                user_id: row.user_id,
+                display_name: row.display_name,
+                score: row.score,
+                combo: row.combo,
+                perfect: row.perfect,
+                upvote_ratio: row.upvote_ratio,
+                weighted_score: computeWeightedScore(row),
+                track_id: row.track_id,
+                created_at: row.created_at,
+            }))
+            .sort((a, b) => b.weighted_score - a.weighted_score)
+            .slice(0, limit)
+            .map((row, idx) => ({ ...row, rank: idx + 1 }));
 
-    if (error) {
-        console.error('[api/leaderboard] read failed:', error.message);
+        return NextResponse.json({ leaderboard, total: leaderboard.length });
+    } catch (err) {
+        console.error('[api/leaderboard] read failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not load leaderboard' }, { status: 500 });
     }
-
-    const leaderboard = (data ?? []).map((row, idx) => ({
-        rank: idx + 1,
-        user_id: row.user_id,
-        display_name: row.display_name,
-        score: row.score,
-        combo: row.combo,
-        perfect: row.perfect,
-        upvote_ratio: row.upvote_ratio,
-        weighted_score: computeWeightedScore(row),
-        track_id: row.track_id,
-        created_at: row.created_at,
-    })).sort((a, b) => b.weighted_score - a.weighted_score);
-
-    return NextResponse.json({ leaderboard, total: leaderboard.length });
 }
 
 export async function POST(req: NextRequest) {
-    const admin = getSupabaseAdmin();
-    if (!admin) {
+    if (!isNotebookConfigured()) {
         return NextResponse.json({ error: 'Score submission is not available right now' }, { status: 503 });
     }
 
@@ -89,9 +86,8 @@ export async function POST(req: NextRequest) {
         if (trimmed) name = trimmed;
     }
 
-    const { error } = await admin
-        .from('user_scores')
-        .upsert({
+    try {
+        await submitScore({
             user_id: cleanUserId,
             display_name: name,
             score: cleanScore,
@@ -99,13 +95,12 @@ export async function POST(req: NextRequest) {
             perfect: cleanPerfect,
             upvote_ratio: cleanRatio,
             track_id: cleanTrackId,
-        }, { onConflict: 'user_id,track_id' });
-
-    if (error) {
-        if (error.code === '23503') {
+        });
+    } catch (err) {
+        if (err instanceof TrackNotFoundError) {
             return NextResponse.json({ error: 'Track not found' }, { status: 404 });
         }
-        console.error('[api/leaderboard] score upsert failed:', error.message);
+        console.error('[api/leaderboard] score save failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not save score' }, { status: 500 });
     }
 
