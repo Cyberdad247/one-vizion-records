@@ -50,8 +50,15 @@ npm run dev
 npm run dev        # development server
 npm run build      # production build
 npm run lint       # eslint
-npx tsc --noEmit   # typecheck
+npm run typecheck  # tsc --noEmit
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck and build on every pull request with placeholder Supabase values. It needs no secrets.
+
+## Limits and headers
+
+- `/api/vote` POST: 30 writes per IP per minute. `/api/leaderboard` POST: 20 writes per IP per minute. Extra requests get HTTP 429 with `Retry-After`. Counters live in server memory (per instance).
+- All responses send `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers (`next.config.ts`).
 
 ## API routes
 

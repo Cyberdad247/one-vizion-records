@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin, getSupabaseRead } from '@/lib/supabase-admin';
+import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { intInRange, isUuid, numberInRange, readJson } from '@/lib/validation';
 
 // weighted_score = score + (combo * 0.1) + (perfect * 0.5) + upvote_ratio
@@ -8,6 +9,10 @@ function computeWeightedScore(row: { score: number; combo: number; perfect: numb
 }
 
 const MAX_SCORE = 10_000_000;
+
+// 20 score writes per IP per minute.
+const SCORE_LIMIT = 20;
+const SCORE_WINDOW_MS = 60_000;
 
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
@@ -48,6 +53,14 @@ export async function POST(req: NextRequest) {
     const admin = getSupabaseAdmin();
     if (!admin) {
         return NextResponse.json({ error: 'Score submission is not available right now' }, { status: 503 });
+    }
+
+    const limit = rateLimit(`score:${getClientIp(req)}`, SCORE_LIMIT, SCORE_WINDOW_MS);
+    if (!limit.ok) {
+        return NextResponse.json(
+            { error: 'Too many score submissions. Try again soon.' },
+            { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
+        );
     }
 
     const body = await readJson(req);

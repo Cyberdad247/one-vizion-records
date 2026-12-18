@@ -82,7 +82,7 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
     useEffect(() => {
         setBpm(current?.bpm ?? 120);
         if (current.id !== 'loading') setCurrentTrack(current);
-    }, [current, setBpm, setCurrentTrack]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [current, setBpm, setCurrentTrack]);
 
     useEffect(() => {
         if (!audioRef.current || !current.audio_url) return;
@@ -94,7 +94,7 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
         if (isPlayingRef.current) {
             audioRef.current.play().catch(e => console.warn('Auto-advance failed:', e));
         }
-    }, [current.audio_url]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [current.audio_url]);
 
     useEffect(() => { return () => { audioCtxRef.current?.close(); }; }, []);
 

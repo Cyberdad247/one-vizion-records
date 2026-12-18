@@ -1,10 +1,16 @@
 "use client";
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
+const noopSubscribe = () => () => {};
+
 export default function DoorSequence() {
-    const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>('closed');
-    const [mounted, setMounted] = useState(false);
+    // false on the server and during hydration, true on the client after mount.
+    const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
+    const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>(() => {
+        if (typeof window !== 'undefined' && sessionStorage.getItem('ovr_entered')) return 'done';
+        return 'closed';
+    });
 
     const skip = useCallback(() => {
         setPhase('done');
@@ -12,18 +18,14 @@ export default function DoorSequence() {
     }, []);
 
     useEffect(() => {
-        setMounted(true);
-        if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('ovr_entered')) {
-            setPhase('done');
-            return;
-        }
+        if (!mounted || sessionStorage.getItem('ovr_entered')) return;
         const t1 = setTimeout(() => setPhase('opening'), 800);
         const t2 = setTimeout(() => {
             setPhase('done');
             sessionStorage.setItem('ovr_entered', 'true');
         }, 2400);
         return () => { clearTimeout(t1); clearTimeout(t2); };
-    }, []);
+    }, [mounted]);
 
     if (!mounted || phase === 'done') return null;
 

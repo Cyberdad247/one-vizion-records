@@ -433,7 +433,19 @@ function LeaderboardTab() {
         setLoading(false);
     }, []);
 
-    useEffect(() => { fetchScores(); }, [fetchScores]);
+    useEffect(() => {
+        let cancelled = false;
+        async function load() {
+            try {
+                const res = await fetch('/api/leaderboard?limit=50');
+                const data = await res.json();
+                if (!cancelled) setScores(data.leaderboard || []);
+            } catch { /* silent */ }
+            if (!cancelled) setLoading(false);
+        }
+        void load();
+        return () => { cancelled = true; };
+    }, []);
 
     if (loading) {
         return (

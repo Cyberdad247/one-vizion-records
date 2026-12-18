@@ -1,11 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin, getSupabaseRead } from '@/lib/supabase-admin';
+import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { isUuid, readJson } from '@/lib/validation';
+
+// 30 vote writes per IP per minute.
+const VOTE_LIMIT = 30;
+const VOTE_WINDOW_MS = 60_000;
 
 export async function POST(req: NextRequest) {
     const admin = getSupabaseAdmin();
     if (!admin) {
         return NextResponse.json({ error: 'Voting is not available right now' }, { status: 503 });
+    }
+
+    const limit = rateLimit(`vote:${getClientIp(req)}`, VOTE_LIMIT, VOTE_WINDOW_MS);
+    if (!limit.ok) {
+        return NextResponse.json(
+            { error: 'Too many votes. Try again soon.' },
+            { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
+        );
     }
 
     const body = await readJson(req);
