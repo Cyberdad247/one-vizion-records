@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 import { findArtist, isArtistCredit } from '@/lib/artists';
 import { getTracks, type Track } from '@/lib/notebook';
+import ArtistTabs from '@/app/components/ArtistTabs';
 
 export const dynamic = 'force-dynamic';
 
@@ -80,106 +80,8 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                 <div className="absolute bottom-0 inset-x-0 h-px" style={{ background: `linear-gradient(90deg, transparent 0%, ${artist.accent} 30%, ${artist.accent} 70%, transparent 100%)` }} />
             </div>
 
-            {/* Live Christmas 26 tracks */}
-            <div className="px-8 lg:px-16 py-16">
-                <div className="flex items-center gap-4 mb-10">
-                    <div className="h-px flex-1 max-w-16" style={{ background: `linear-gradient(to right, transparent, ${artist.accent}55)` }} />
-                    <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
-                        On Christmas 26
-                    </span>
-                    <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${artist.accent}55)` }} />
-                </div>
-
-                {credits.length === 0 ? (
-                    <p className="font-mono text-[0.55rem] tracking-[0.5em] uppercase" style={{ color: '#3D2F10' }}>
-                        Live catalog offline
-                    </p>
-                ) : (
-                    <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                        {credits.map(track => (
-                            <div
-                                key={track.id}
-                                className="group transition-all duration-300 hover:scale-[1.02]"
-                                style={{
-                                    background: 'linear-gradient(135deg, #0A0A0F 0%, #0D0810 100%)',
-                                    border: `1px solid ${artist.accent}22`,
-                                }}
-                            >
-                                <div className="aspect-square relative overflow-hidden" style={{ background: '#0D0D12' }}>
-                                    {track.cover_url ? (
-                                        <Image
-                                            src={track.cover_url}
-                                            alt={track.title}
-                                            fill
-                                            className="object-cover group-hover:scale-105 transition-transform duration-500"
-                                            sizes="(max-width: 768px) 50vw, (max-width: 1200px) 25vw, 20vw"
-                                        />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center">
-                                            <div
-                                                className="w-16 h-16 rounded-full border-4 flex items-center justify-center group-hover:rotate-[360deg] transition-transform duration-[2s] ease-linear"
-                                                style={{ borderColor: `${artist.accent}33`, background: '#060504' }}
-                                            >
-                                                <div className="w-3 h-3 rounded-full" style={{ background: artist.accent, opacity: 0.5 }} />
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="p-4">
-                                    <h3
-                                        className="text-base tracking-wide mb-1"
-                                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 500 }}
-                                    >
-                                        {track.title}
-                                    </h3>
-                                    <p className="font-mono text-[0.5rem] tracking-widest mb-1 uppercase" style={{ color: '#7A6230' }}>
-                                        {track.artist}
-                                    </p>
-                                    <p className="font-mono text-[0.45rem] tracking-widest" style={{ color: '#3D2F10' }}>
-                                        {track.bpm} BPM
-                                    </p>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            {/* Archive */}
-            {artist.archive.length > 0 && (
-                <div className="px-8 lg:px-16 pb-20">
-                    <div className="flex items-center gap-4 mb-10">
-                        <div className="h-px flex-1 max-w-16" style={{ background: `linear-gradient(to right, transparent, ${artist.accent}55)` }} />
-                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
-                            Archive
-                        </span>
-                        <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${artist.accent}55)` }} />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                        {artist.archive.map(release => (
-                            <div
-                                key={release.title}
-                                className="p-5"
-                                style={{
-                                    background: 'linear-gradient(135deg, #0A0A0F 0%, #0D0810 100%)',
-                                    border: `1px solid ${artist.accent}22`,
-                                }}
-                            >
-                                <h3
-                                    className="text-base tracking-wide mb-1"
-                                    style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 500 }}
-                                >
-                                    {release.title}
-                                </h3>
-                                <p className="font-mono text-[0.5rem] tracking-widest" style={{ color: '#7A6230' }}>
-                                    {release.genre} · {release.year}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
+            {/* Tracks · Archive · About */}
+            <ArtistTabs artist={artist} tracks={credits} />
 
             {/* Back to venue */}
             <div className="text-center pb-20">
