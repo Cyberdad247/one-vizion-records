@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { setAdminToken } from '@/lib/admin-client';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -16,9 +16,24 @@ export default function AdminLogin() {
         e.preventDefault();
         setLoading(true);
         setError(null);
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) { setError(error.message); setLoading(false); }
-        else router.push('/admin');
+        try {
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json().catch(() => ({})) as { token?: string; error?: string };
+            if (!res.ok || !data.token) {
+                setError(data.error || 'Sign in failed.');
+                setLoading(false);
+                return;
+            }
+            setAdminToken(data.token);
+            router.replace('/admin');
+        } catch {
+            setError('Could not sign in. Try again.');
+            setLoading(false);
+        }
     };
 
     return (

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { setAdminToken } from '@/lib/admin-client';
 import { useRouter } from 'next/navigation';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import Link from 'next/link';
@@ -18,8 +18,14 @@ export default function LoginPage() {
         setLoading(true);
         setError(null);
         try {
-            const { error } = await supabase.auth.signInWithPassword({ email, password });
-            if (error) throw error;
+            const res = await fetch('/api/admin/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password }),
+            });
+            const data = await res.json().catch(() => ({})) as { token?: string; error?: string };
+            if (!res.ok || !data.token) throw new Error(data.error || 'Authentication failed.');
+            setAdminToken(data.token);
             router.push('/');
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Authentication failed.');

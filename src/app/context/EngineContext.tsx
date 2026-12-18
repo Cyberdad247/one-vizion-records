@@ -5,10 +5,10 @@ export type Track = {
     id: string;
     title: string;
     artist: string;
-    cover_url: string;
+    cover_url?: string | null;
     audio_url: string;
     bpm?: number;
-    video_url?: string;
+    video_url?: string | null;
 };
 
 type EngineContextType = {

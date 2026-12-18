@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      OPEN_NOTEBOOK_URL: "https://placeholder.invalid"
+      OPEN_NOTEBOOK_PASSWORD: "placeholder-notebook-password"
+      ADMIN_PASSWORD: "placeholder-admin-password"
+      ADMIN_SESSION_SECRET: "placeholder-session-secret-0123456789"
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build

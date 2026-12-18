@@ -1,14 +1,13 @@
 "use client";
 import React, { useState, useEffect, useCallback } from 'react';
-import { supabase } from '@/lib/supabase';
+import { clearAdminToken, getAdminToken } from '@/lib/admin-client';
 import {
-    Music, Image as ImageIcon, CheckCircle, AlertCircle, LogOut,
-    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, Link2,
+    Music, CheckCircle, AlertCircle, LogOut,
+    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Session } from '@supabase/supabase-js';
 
 type Track = {
     id: string;
@@ -32,6 +31,13 @@ type ScoreRow = {
 };
 
 type Tab = 'upload' | 'library' | 'leaderboard';
+
+// ── Admin API helpers ───────────────────────────────────────────────────────
+function getAccessToken(): string {
+    const token = getAdminToken();
+    if (!token) throw new Error('Session expired. Sign in again.');
+    return token;
+}
 
 // ── Shared field ────────────────────────────────────────────────────────────
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -85,13 +91,10 @@ function GoldSelect({ children, ...props }: React.SelectHTMLAttributes<HTMLSelec
 function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [uploadMode, setUploadMode] = useState<'file' | 'url'>('url');
     const [form, setForm] = useState({
         title: '', artist: 'Vizion Wealth', bpm: 120,
         audio_url: '', cover_url: '', video_url: '',
     });
-    const [audioFile, setAudioFile] = useState<File | null>(null);
-    const [coverFile, setCoverFile] = useState<File | null>(null);
 
     const f = (k: string, v: string | number) => setForm(prev => ({ ...prev, [k]: v }));
 
@@ -100,39 +103,22 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
         setLoading(true);
         setError(null);
         try {
-            let audio_url = form.audio_url;
-            let cover_url = form.cover_url;
+            const token = getAccessToken();
 
-            if (uploadMode === 'file') {
-                if (!audioFile) throw new Error('Audio file required.');
-                const audioExt = audioFile.name.split('.').pop();
-                const audioPath = `audio/${Date.now()}.${audioExt}`;
-                const { error: ae } = await supabase.storage.from('one-vizion-assets').upload(audioPath, audioFile);
-                if (ae) throw ae;
-                const { data: au } = supabase.storage.from('one-vizion-assets').getPublicUrl(audioPath);
-                audio_url = au.publicUrl;
-
-                if (coverFile) {
-                    const coverExt = coverFile.name.split('.').pop();
-                    const coverPath = `covers/${Date.now()}.${coverExt}`;
-                    const { error: ce } = await supabase.storage.from('one-vizion-assets').upload(coverPath, coverFile);
-                    if (ce) throw ce;
-                    const { data: cu } = supabase.storage.from('one-vizion-assets').getPublicUrl(coverPath);
-                    cover_url = cu.publicUrl;
-                }
-            }
-
-            if (!audio_url) throw new Error('Audio URL or file required.');
-
-            const { error: dbError } = await supabase.from('tracks').insert({
-                title: form.title,
-                artist: form.artist,
-                bpm: form.bpm,
-                audio_url,
-                cover_url: cover_url || null,
-                video_url: form.video_url || null,
+            const res = await fetch('/api/admin/tracks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                    title: form.title,
+                    artist: form.artist,
+                    bpm: form.bpm,
+                    audio_url: form.audio_url,
+                    cover_url: form.cover_url || null,
+                    video_url: form.video_url || null,
+                }),
             });
-            if (dbError) throw dbError;
+            const data = await res.json().catch(() => ({})) as { error?: string };
+            if (!res.ok) throw new Error(data.error || 'Could not save track.');
             onSuccess(form.title);
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Upload failed.');
@@ -160,26 +146,6 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
                 </div>
             )}
 
-            {/* Upload mode toggle */}
-            <div className="flex mb-8" style={{ border: '1px solid #3D2F10' }}>
-                {([['url', 'URL Links', Link2], ['file', 'File Upload', Upload]] as const).map(([mode, label, Icon]) => (
-                    <button
-                        key={mode}
-                        type="button"
-                        onClick={() => setUploadMode(mode)}
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 font-mono text-[0.45rem] tracking-[0.4em] uppercase transition-all"
-                        style={{
-                            background: uploadMode === mode ? 'rgba(201,168,76,0.1)' : 'transparent',
-                            borderRight: mode === 'url' ? '1px solid #3D2F10' : 'none',
-                            color: uploadMode === mode ? '#C9A84C' : '#7A6230',
-                        }}
-                    >
-                        <Icon size={11} />
-                        {label}
-                    </button>
-                ))}
-            </div>
-
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <Field label="Track Title">
@@ -199,45 +165,17 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
                     </Field>
                 </div>
 
-                {uploadMode === 'url' ? (
-                    <div className="space-y-5">
-                        <Field label="Audio URL (.mp3 / .wav)">
-                            <GoldInput required type="url" placeholder="https://cdn.example.com/track.mp3" value={form.audio_url} onChange={e => f('audio_url', e.target.value)} />
-                        </Field>
-                        <Field label="Cover Art URL (optional)">
-                            <GoldInput type="url" placeholder="https://cdn.example.com/cover.png" value={form.cover_url} onChange={e => f('cover_url', e.target.value)} />
-                        </Field>
-                        <Field label="Music Video URL (optional)">
-                            <GoldInput type="url" placeholder="https://cdn.example.com/video.mp4" value={form.video_url} onChange={e => f('video_url', e.target.value)} />
-                        </Field>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        {([
-                            ['Audio File (.mp3)', audioFile, setAudioFile, 'audio/mpeg', Music, '#06b6d4'],
-                            ['Cover Art (.jpg/.png)', coverFile, setCoverFile, 'image/*', ImageIcon, '#d946ef'],
-                        ] as const).map(([label, file, setFile, accept, Icon, color]) => (
-                            <Field key={label} label={label}>
-                                <label
-                                    className="flex flex-col items-center justify-center h-28 cursor-pointer transition-all"
-                                    style={{ border: `1px dashed ${color}44`, background: 'rgba(0,0,0,0.3)' }}
-                                    onMouseOver={e => ((e.currentTarget as HTMLElement).style.borderColor = color)}
-                                    onMouseOut={e => ((e.currentTarget as HTMLElement).style.borderColor = `${color}44`)}
-                                >
-                                    <Icon size={18} style={{ color: file ? color : '#3D2F10' }} className="mb-2" />
-                                    <span className="font-mono text-[0.4rem] text-center px-2" style={{ color: file ? color : '#3D2F10' }}>
-                                        {file ? file.name : 'Click to select'}
-                                    </span>
-                                    <input type="file" accept={accept} className="hidden"
-                                        onChange={e => setFile(e.target.files?.[0] || null)} />
-                                </label>
-                            </Field>
-                        ))}
-                        <Field label="Music Video URL (optional)">
-                            <GoldInput type="url" placeholder="https://..." value={form.video_url} onChange={e => f('video_url', e.target.value)} />
-                        </Field>
-                    </div>
-                )}
+                <div className="space-y-5">
+                    <Field label="Audio URL (.mp3 / .wav)">
+                        <GoldInput required type="url" placeholder="https://cdn.example.com/track.mp3" value={form.audio_url} onChange={e => f('audio_url', e.target.value)} />
+                    </Field>
+                    <Field label="Cover Art URL (optional)">
+                        <GoldInput type="url" placeholder="https://cdn.example.com/cover.png" value={form.cover_url} onChange={e => f('cover_url', e.target.value)} />
+                    </Field>
+                    <Field label="Music Video URL (optional)">
+                        <GoldInput type="url" placeholder="https://cdn.example.com/video.mp4" value={form.video_url} onChange={e => f('video_url', e.target.value)} />
+                    </Field>
+                </div>
 
                 <button
                     type="submit"
@@ -257,11 +195,18 @@ function LibraryTab() {
     const [tracks, setTracks] = useState<Track[]>([]);
     const [loading, setLoading] = useState(true);
     const [deleting, setDeleting] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     const fetchTracks = useCallback(async () => {
         setLoading(true);
-        const { data } = await supabase.from('tracks').select('*').order('created_at', { ascending: false });
-        setTracks(data || []);
+        try {
+            const res = await fetch('/api/tracks');
+            const data = await res.json().catch(() => ({})) as { tracks?: Track[]; error?: string };
+            setTracks(data.tracks || []);
+            if (!res.ok) setError(data.error || 'Could not load tracks.');
+        } catch {
+            setError('Could not load tracks.');
+        }
         setLoading(false);
     }, []);
 
@@ -270,9 +215,23 @@ function LibraryTab() {
     const deleteTrack = async (id: string) => {
         if (!confirm('Delete this track from the vault?')) return;
         setDeleting(id);
-        await supabase.from('tracks').delete().eq('id', id);
-        setTracks(prev => prev.filter(t => t.id !== id));
-        setDeleting(null);
+        setError(null);
+        try {
+            const token = getAccessToken();
+            const res = await fetch(`/api/admin/tracks?id=${encodeURIComponent(id)}`, {
+                method: 'DELETE',
+                headers: { Authorization: `Bearer ${token}` },
+            });
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({})) as { error?: string };
+                throw new Error(data.error || 'Could not delete track.');
+            }
+            setTracks(prev => prev.filter(t => t.id !== id));
+        } catch (err: unknown) {
+            setError(err instanceof Error ? err.message : 'Could not delete track.');
+        } finally {
+            setDeleting(null);
+        }
     };
 
     if (loading) {
@@ -308,6 +267,13 @@ function LibraryTab() {
                     <RefreshCw size={10} /> Refresh
                 </button>
             </div>
+
+            {error && (
+                <div className="mb-4 flex items-start gap-2 p-4" style={{ background: 'rgba(139,0,48,0.1)', border: '1px solid rgba(139,0,48,0.3)', color: '#ff6b6b' }}>
+                    <AlertCircle size={14} className="mt-0.5 shrink-0" />
+                    <p className="font-mono text-xs">{error}</p>
+                </div>
+            )}
 
             {tracks.length === 0 ? (
                 <div className="text-center py-16" style={{ border: '1px solid #1a0f00' }}>
@@ -392,7 +358,19 @@ function LeaderboardTab() {
         setLoading(false);
     }, []);
 
-    useEffect(() => { fetchScores(); }, [fetchScores]);
+    useEffect(() => {
+        let cancelled = false;
+        async function load() {
+            try {
+                const res = await fetch('/api/leaderboard?limit=50');
+                const data = await res.json();
+                if (!cancelled) setScores(data.leaderboard || []);
+            } catch { /* silent */ }
+            if (!cancelled) setLoading(false);
+        }
+        void load();
+        return () => { cancelled = true; };
+    }, []);
 
     if (loading) {
         return (
@@ -472,33 +450,88 @@ function LeaderboardTab() {
 
 // ── Main Admin Page ─────────────────────────────────────────────────────────
 export default function AdminPage() {
-    const [session, setSession] = useState<Session | null>(null);
+    const [email, setEmail] = useState<string | null>(null);
     const [authChecking, setAuthChecking] = useState(true);
+    const [denied, setDenied] = useState(false);
     const [tab, setTab] = useState<Tab>('upload');
     const [successTitle, setSuccessTitle] = useState<string | null>(null);
     const router = useRouter();
 
     useEffect(() => {
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (!session) router.push('/admin/login');
-            else { setSession(session); setAuthChecking(false); }
-        });
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, session) => {
-            if (!session) router.push('/admin/login');
-            else setSession(session);
-        });
-        return () => subscription.unsubscribe();
+        let active = true;
+        const token = getAdminToken();
+        if (!token) {
+            router.replace('/admin/login');
+            return;
+        }
+        (async () => {
+            try {
+                const res = await fetch('/api/admin/me', {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!active) return;
+                if (res.ok) {
+                    const data = await res.json().catch(() => ({})) as { email?: string };
+                    setEmail(data.email ?? null);
+                    setDenied(false);
+                } else if (res.status === 401) {
+                    clearAdminToken();
+                    router.replace('/admin/login');
+                    return;
+                } else {
+                    setDenied(true);
+                }
+            } catch {
+                if (active) setDenied(true);
+            } finally {
+                if (active) setAuthChecking(false);
+            }
+        })();
+        return () => { active = false; };
     }, [router]);
 
-    const handleLogout = async () => {
-        await supabase.auth.signOut();
-        router.push('/admin/login');
+    const handleLogout = () => {
+        clearAdminToken();
+        router.replace('/admin/login');
     };
 
     if (authChecking) {
         return (
             <div className="min-h-screen flex items-center justify-center" style={{ background: 'var(--void)' }}>
                 <div className="w-8 h-8 border-2 rounded-full animate-spin" style={{ borderColor: '#3D2F10', borderTopColor: '#C9A84C' }} />
+            </div>
+        );
+    }
+
+    if (denied) {
+        return (
+            <div className="min-h-screen flex items-center justify-center p-6" style={{ background: 'var(--void)' }}>
+                <div className="w-full max-w-sm text-center p-8" style={{ border: '1px solid #3D2F10', background: 'rgba(0,0,0,0.5)' }}>
+                    <AlertCircle size={20} className="mx-auto mb-4" style={{ color: '#ef4444' }} />
+                    <h1
+                        className="text-2xl uppercase tracking-[0.2em] mb-2"
+                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 600 }}
+                    >
+                        Access Denied
+                    </h1>
+                    <p className="font-mono text-[0.5rem] tracking-widest uppercase mb-6" style={{ color: '#7A6230' }}>
+                        Admin session could not be verified
+                    </p>
+                    <button
+                        onClick={handleLogout}
+                        className="w-full py-3 font-mono text-[0.5rem] tracking-[0.5em] uppercase transition-all hover:scale-[1.01]"
+                        style={{ background: '#C9A84C', color: '#000', border: '1px solid #C9A84C' }}
+                    >
+                        Sign in again
+                    </button>
+                    <Link
+                        href="/"
+                        className="inline-block mt-5 font-mono text-[0.4rem] tracking-[0.4em] uppercase"
+                        style={{ color: '#7A6230' }}
+                    >
+                        ← Return to Venue
+                    </Link>
+                </div>
             </div>
         );
     }
@@ -532,7 +565,7 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2 px-3 py-1.5" style={{ border: '1px solid #1a0f00', background: 'rgba(0,0,0,0.4)' }}>
                         <ShieldCheck size={11} style={{ color: '#C9A84C' }} />
                         <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
-                            {session?.user?.email}
+                            {email}
                         </span>
                     </div>
                     <button

@@ -27,8 +27,8 @@ const TECH_STACK = [
     { label: 'Rhythm Arena', value: '5-Lane WebGL · 60fps' },
     { label: 'Titantron', value: 'Live video + cover art sync' },
     { label: 'Stage System', value: 'React Three Fiber · 3D venue' },
-    { label: 'Music Library', value: 'Supabase · Global CDN' },
-    { label: 'Auth', value: 'Supabase Auth · VIP gating' },
+    { label: 'Music Library', value: 'Open Notebook · VPS Hub' },
+    { label: 'Auth', value: 'Signed admin sessions · VIP gating' },
 ];
 
 export default function AboutPage() {

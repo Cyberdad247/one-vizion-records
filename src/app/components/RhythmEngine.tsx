@@ -163,7 +163,24 @@ function GamePanel({
         } catch { /* silent */ }
     }, [trackId]);
 
-    useEffect(() => { fetchBoard(); fetchVotes(); }, [fetchBoard, fetchVotes]);
+    useEffect(() => {
+        let cancelled = false;
+        async function load() {
+            try {
+                const boardRes = await fetch('/api/leaderboard?limit=10');
+                const boardData = await boardRes.json();
+                if (!cancelled) setLeaderboard(boardData.leaderboard || []);
+            } catch { /* silent */ }
+            if (!trackId) return;
+            try {
+                const voteRes = await fetch(`/api/vote?track_id=${trackId}`);
+                const voteData = await voteRes.json();
+                if (!cancelled) setVoteState(voteData);
+            } catch { /* silent */ }
+        }
+        void load();
+        return () => { cancelled = true; };
+    }, [trackId]);
 
     const submitVote = async (vote: 'up' | 'down') => {
         if (!trackId || myVote) return;

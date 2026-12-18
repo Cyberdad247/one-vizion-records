@@ -1,35 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { castVote, getVoteCounts, isNotebookConfigured } from '@/lib/notebook';
+import { getClientIp, rateLimit } from '@/lib/rate-limit';
+import { isUuid, readJson } from '@/lib/validation';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+// 30 vote writes per IP per minute.
+const VOTE_LIMIT = 30;
+const VOTE_WINDOW_MS = 60_000;
 
 export async function POST(req: NextRequest) {
-    if (!supabaseUrl || supabaseUrl === 'https://placeholder.supabase.co') {
-        return NextResponse.json({ error: 'Supabase not configured' }, { status: 503 });
+    if (!isNotebookConfigured()) {
+        return NextResponse.json({ error: 'Voting is not available right now' }, { status: 503 });
     }
 
-    const { track_id, user_id, vote } = await req.json();
+    const limit = rateLimit(`vote:${getClientIp(req)}`, VOTE_LIMIT, VOTE_WINDOW_MS);
+    if (!limit.ok) {
+        return NextResponse.json(
+            { error: 'Too many votes. Try again soon.' },
+            { status: 429, headers: { 'Retry-After': String(limit.retryAfter) } },
+        );
+    }
 
-    if (!track_id || !user_id || !['up', 'down'].includes(vote)) {
+    const body = await readJson(req);
+    if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+
+    const { track_id, user_id, vote } = body;
+    if (!isUuid(track_id) || !isUuid(user_id) || (vote !== 'up' && vote !== 'down')) {
         return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { error: voteError } = await supabase
-        .from('track_votes')
-        .upsert({ track_id, user_id, vote }, { onConflict: 'track_id,user_id' });
-
-    if (voteError) {
-        return NextResponse.json({ error: voteError.message }, { status: 500 });
-    }
-
-    // Grant token for voting
-    if (vote === 'up') {
-        await supabase
-            .from('user_tokens')
-            .upsert({ user_id, tokens: 1 }, { onConflict: 'user_id' });
+    try {
+        const result = await castVote(track_id, user_id, vote);
+        if (result === 'not_found') {
+            return NextResponse.json({ error: 'Track not found' }, { status: 404 });
+        }
+    } catch (err) {
+        console.error('[api/vote] vote save failed:', err instanceof Error ? err.message : err);
+        return NextResponse.json({ error: 'Could not save vote' }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true });
@@ -39,25 +45,17 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const track_id = searchParams.get('track_id');
 
-    if (!track_id) {
-        return NextResponse.json({ error: 'track_id required' }, { status: 400 });
+    if (!isUuid(track_id)) {
+        return NextResponse.json({ error: 'Valid track_id required' }, { status: 400 });
     }
 
-    if (!supabaseUrl || supabaseUrl === 'https://placeholder.supabase.co') {
-        return NextResponse.json({ upvotes: 0, downvotes: 0, ratio: 0 });
+    if (!isNotebookConfigured()) return NextResponse.json({ upvotes: 0, downvotes: 0, ratio: 0 });
+
+    try {
+        const counts = await getVoteCounts(track_id);
+        return NextResponse.json(counts);
+    } catch (err) {
+        console.error('[api/vote] vote read failed:', err instanceof Error ? err.message : err);
+        return NextResponse.json({ error: 'Could not load votes' }, { status: 500 });
     }
-
-    const supabase = createClient(supabaseUrl, supabaseKey);
-
-    const { data } = await supabase
-        .from('track_votes')
-        .select('vote')
-        .eq('track_id', track_id);
-
-    const upvotes = data?.filter(v => v.vote === 'up').length ?? 0;
-    const downvotes = data?.filter(v => v.vote === 'down').length ?? 0;
-    const total = upvotes + downvotes;
-    const ratio = total > 0 ? upvotes / total : 0;
-
-    return NextResponse.json({ upvotes, downvotes, ratio });
 }
