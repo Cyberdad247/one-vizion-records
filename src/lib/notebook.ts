@@ -258,6 +258,25 @@ export async function addTrack(input: {
     });
 }
 
+export type TrackPatch = Partial<Pick<Track, 'title' | 'artist' | 'bpm' | 'audio_url' | 'cover_url' | 'video_url'>>;
+
+export async function updateTrack(id: string, patch: TrackPatch): Promise<Track | null> {
+    return withDataLock(async () => {
+        const tracks = await readTracks();
+        const idx = tracks.findIndex(t => t.id === id);
+        if (idx < 0) return null;
+        const updated: Track = {
+            ...tracks[idx],
+            ...patch,
+            id: tracks[idx].id,
+            created_at: tracks[idx].created_at,
+        };
+        tracks[idx] = updated;
+        await writeNoteRaw(NOTE_TRACKS, JSON.stringify(tracks));
+        return updated;
+    });
+}
+
 export async function deleteTrack(id: string): Promise<boolean> {
     return withDataLock(async () => {
         const tracks = await readTracks();
