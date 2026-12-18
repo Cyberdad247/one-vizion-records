@@ -18,8 +18,8 @@ type Track = {
 const formatTime = (s: number) =>
     `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
-export default function Jukebox({ compact = false }: { compact?: boolean }) {
-    const [tracks, setTracks] = useState<Track[]>([]);
+export default function Jukebox({ compact = false, initialTracks = [] }: { compact?: boolean; initialTracks?: Track[] }) {
+    const [tracks, setTracks] = useState<Track[]>(initialTracks);
     const [currentIdx, setCurrentIdx] = useState(0);
     const [isPlayingLocal, setIsPlayingLocal] = useState(false);
     const [isLibraryOpen, setIsLibraryOpen] = useState(false);
@@ -64,42 +64,27 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
     }, [requestedTrackId, tracks, setIsPlaying]);
 
     useEffect(() => {
+        let cancelled = false;
         const fetchTracks = async () => {
             try {
                 const res = await fetch('/api/tracks');
                 const data = await res.json().catch(() => ({})) as { tracks?: Track[]; error?: string };
                 if (res.ok && data.tracks && data.tracks.length > 0) {
-                    setTracks(data.tracks);
-                } else {
+                    if (!cancelled) setTracks(data.tracks);
+                } else if (!res.ok || !data.tracks) {
                     throw new Error(data.error || 'No tracks found');
                 }
             } catch (err) {
-                console.warn('Track sync failed, using fallback:', err);
-                setTracks([
-                    {
-                        id: 'dev-1',
-                        title: 'Ransom Note',
-                        artist: 'The Gilded Fuse · Sovereign Strike',
-                        audio_url: 'https://v-o-h-audio.pages.dev/tracks/track-1.mp3',
-                        cover_url: '/covers/ransom-note.png',
-                        bpm: 128,
-                    },
-                    {
-                        id: 'dev-2',
-                        title: 'Neon Pulse (Tech Mix)',
-                        artist: 'Digital Drift',
-                        audio_url: 'https://v-o-h-audio.pages.dev/tracks/track-2.mp3',
-                        cover_url: 'https://images.unsplash.com/photo-1557672172-298e090bd0f1?q=80&w=200&auto=format&fit=crop',
-                        bpm: 140,
-                    },
-                ]);
+                // Keep the server-rendered tracks so the player never sits on a loading placeholder.
+                console.warn('Track sync failed, keeping loaded tracks:', err);
             }
         };
         fetchTracks();
+        return () => { cancelled = true; };
     }, []);
 
     const current = useMemo(
-        () => tracks[currentIdx] || { id: 'loading', title: 'Loading...', artist: '...', cover_url: '', audio_url: '', bpm: 120 },
+        () => tracks[currentIdx] || { id: 'loading', title: 'No tracks yet', artist: 'One Vizion Records', cover_url: '', audio_url: '', bpm: 120 },
         [tracks, currentIdx]
     );
 
@@ -205,10 +190,10 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
                         className="text-sm truncate leading-tight"
                         style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 500 }}
                     >
-                        {current.id !== 'loading' ? current.title : 'Loading...'}
+                        {current.title}
                     </p>
                     <p className="font-mono text-[0.4rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
-                        {current.id !== 'loading' ? current.artist : '···'}
+                        {current.artist}
                     </p>
                 </div>
 

@@ -3,8 +3,20 @@ import Stage3D from './components/stage/Stage3D';
 import Titantron from './components/stage/Titantron';
 import Jukebox from './components/Jukebox';
 import RhythmEngine from './components/RhythmEngine';
+import { getTracks, isNotebookConfigured, type Track } from '@/lib/notebook';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+    let initialTracks: Track[] = [];
+    if (isNotebookConfigured()) {
+        try {
+            initialTracks = await getTracks();
+        } catch (err) {
+            console.error('[home] tracks prefetch failed:', err instanceof Error ? err.message : err);
+        }
+    }
+
     return (
         <>
             <VenueGate />
@@ -30,7 +42,7 @@ export default function Home() {
 
                     {/* Compact Jukebox strip */}
                     <div className="shrink-0" style={{ height: '88px' }}>
-                        <Jukebox compact />
+                        <Jukebox compact initialTracks={initialTracks} />
                     </div>
                 </div>
 
