@@ -1,29 +1,24 @@
 import Link from 'next/link';
+import { ARTISTS, isArtistCredit } from '@/lib/artists';
+import { getTracks, type Track } from '@/lib/notebook';
 
-const ARTISTS = [
-    {
-        slug: 'vizion-wealth',
-        name: 'Vizion Wealth',
-        tagline: 'Luxury rap meets digital sovereignty',
-        genre: 'Hip-Hop · Trap · Avant-Garde',
-        bio: 'Vizion Wealth commands the intersection of high fashion and underground frequency. Four critically acclaimed projects, each a meditation on power, legacy, and the sound of tomorrow.',
-        accentColor: '#C9A84C',
-        albums: ['Sovereign Frequency', 'Obsidian Throne', 'The Gold Standard', 'Apex Protocol'],
-        status: 'Signed · Active',
-    },
-    {
-        slug: 'breakout-boyz',
-        name: 'Breakout Boyz',
-        tagline: 'Raw energy. Unfiltered voltage.',
-        genre: 'Rap · Electronic · Fusion',
-        bio: 'Formed in the underground circuits, Breakout Boyz fuse rap aggression with electronic precision. Their live performances are legendary — a high-voltage collision of fuchsia and crimson.',
-        accentColor: '#d946ef',
-        albums: ['Static Shock', 'The Breakout Tape', 'Neon Riot', 'Raw Current'],
-        status: 'Signed · Active',
-    },
-];
+export const dynamic = 'force-dynamic';
 
-export default function ArtistsPage() {
+async function loadTracks(): Promise<Track[]> {
+    try {
+        return await getTracks();
+    } catch {
+        return [];
+    }
+}
+
+export default async function ArtistsPage() {
+    const tracks = await loadTracks();
+    const roster = ARTISTS.map(artist => ({
+        ...artist,
+        tracks: tracks.filter(track => isArtistCredit(track.artist, artist.name)),
+    }));
+
     return (
         <div className="min-h-screen" style={{ background: 'var(--void)' }}>
 
@@ -48,34 +43,34 @@ export default function ArtistsPage() {
                         Featured Artists
                     </h1>
                     <p className="text-center font-mono text-[0.5rem] tracking-[0.5em] uppercase mt-3" style={{ color: '#7A6230' }}>
-                        The Roster · Season I
+                        The Roster · Christmas 26
                     </p>
                 </div>
             </div>
 
             {/* Artist cards */}
             <div className="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-2 gap-8">
-                {ARTISTS.map((artist) => (
+                {roster.map((artist) => (
                     <Link key={artist.slug} href={`/artists/${artist.slug}`} className="block group">
                         <div
                             className="relative overflow-hidden transition-transform duration-500 group-hover:scale-[1.01]"
-                            style={{ border: `1px solid ${artist.accentColor}22`, background: 'linear-gradient(160deg, #080810 0%, #06040a 100%)' }}
+                            style={{ border: `1px solid ${artist.accent}22`, background: 'linear-gradient(160deg, #080810 0%, #06040a 100%)' }}
                         >
                             {/* Ambient glow */}
                             <div
                                 className="absolute inset-0 pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                                style={{ background: `radial-gradient(ellipse at 50% 0%, ${artist.accentColor}10 0%, transparent 60%)` }}
+                                style={{ background: `radial-gradient(ellipse at 50% 0%, ${artist.accent}10 0%, transparent 60%)` }}
                             />
 
                             {/* Accent bar */}
-                            <div className="h-[2px] w-full" style={{ background: `linear-gradient(90deg, transparent, ${artist.accentColor}, transparent)` }} />
+                            <div className="h-[2px] w-full" style={{ background: `linear-gradient(90deg, transparent, ${artist.accent}, transparent)` }} />
 
                             <div className="p-8">
                                 {/* Status */}
                                 <div className="flex items-center gap-2 mb-6">
-                                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: artist.accentColor, boxShadow: `0 0 6px ${artist.accentColor}` }} />
-                                    <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase" style={{ color: artist.accentColor + '99' }}>
-                                        {artist.status}
+                                    <div className="w-1.5 h-1.5 rounded-full" style={{ background: artist.accent, boxShadow: `0 0 6px ${artist.accent}` }} />
+                                    <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase" style={{ color: artist.accent + '99' }}>
+                                        Signed · Active
                                     </span>
                                 </div>
 
@@ -92,7 +87,7 @@ export default function ArtistsPage() {
                                 </h2>
 
                                 {/* Tagline */}
-                                <p className="font-mono text-[0.5rem] tracking-[0.4em] uppercase mb-1" style={{ color: artist.accentColor + 'aa' }}>
+                                <p className="font-mono text-[0.5rem] tracking-[0.4em] uppercase mb-1" style={{ color: artist.accent + 'aa' }}>
                                     {artist.tagline}
                                 </p>
                                 <p className="font-mono text-[0.45rem] tracking-widest uppercase mb-6" style={{ color: '#3D2F10' }}>
@@ -104,36 +99,42 @@ export default function ArtistsPage() {
                                     {artist.bio}
                                 </p>
 
-                                {/* Album list */}
+                                {/* Live Christmas 26 credits */}
                                 <div>
                                     <p className="font-mono text-[0.4rem] tracking-[0.5em] uppercase mb-3" style={{ color: '#3D2F10' }}>
-                                        Discography
+                                        Christmas 26 · {artist.tracks.length} {artist.tracks.length === 1 ? 'track' : 'tracks'}
                                     </p>
-                                    <div className="flex flex-wrap gap-2">
-                                        {artist.albums.map(album => (
-                                            <span
-                                                key={album}
-                                                className="font-mono text-[0.45rem] tracking-widest uppercase px-2.5 py-1"
-                                                style={{ border: `1px solid ${artist.accentColor}22`, color: '#7A6230' }}
-                                            >
-                                                {album}
-                                            </span>
-                                        ))}
-                                    </div>
+                                    {artist.tracks.length > 0 ? (
+                                        <div className="flex flex-wrap gap-2">
+                                            {artist.tracks.map(track => (
+                                                <span
+                                                    key={track.id}
+                                                    className="font-mono text-[0.45rem] tracking-widest uppercase px-2.5 py-1"
+                                                    style={{ border: `1px solid ${artist.accent}22`, color: '#7A6230' }}
+                                                >
+                                                    {track.title}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    ) : (
+                                        <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#3D2F10' }}>
+                                            Live catalog offline
+                                        </p>
+                                    )}
                                 </div>
 
                                 {/* CTA */}
                                 <div className="mt-8 flex items-center gap-3">
-                                    <span className="font-mono text-[0.45rem] tracking-[0.5em] uppercase transition-colors duration-300" style={{ color: artist.accentColor }}>
+                                    <span className="font-mono text-[0.45rem] tracking-[0.5em] uppercase transition-colors duration-300" style={{ color: artist.accent }}>
                                         View Artist
                                     </span>
-                                    <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, ${artist.accentColor}44, transparent)` }} />
-                                    <span style={{ color: artist.accentColor }}>→</span>
+                                    <div className="flex-1 h-px" style={{ background: `linear-gradient(to right, ${artist.accent}44, transparent)` }} />
+                                    <span style={{ color: artist.accent }}>→</span>
                                 </div>
                             </div>
 
                             {/* Bottom accent */}
-                            <div className="h-px w-full" style={{ background: `linear-gradient(90deg, transparent, ${artist.accentColor}22, transparent)` }} />
+                            <div className="h-px w-full" style={{ background: `linear-gradient(90deg, transparent, ${artist.accent}22, transparent)` }} />
                         </div>
                     </Link>
                 ))}

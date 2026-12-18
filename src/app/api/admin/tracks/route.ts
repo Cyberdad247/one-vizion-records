@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/admin-auth';
-import { addTrack, deleteTrack, isNotebookConfigured } from '@/lib/notebook';
+import { addTrack, deleteTrack, isNotebookConfigured, updateTrack, type TrackPatch } from '@/lib/notebook';
 import { cleanString, intInRange, isHttpsUrl, readJson } from '@/lib/validation';
 
 export async function POST(req: NextRequest) {
@@ -52,6 +52,75 @@ export async function POST(req: NextRequest) {
     } catch (err) {
         console.error('[api/admin/tracks] create failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not save track' }, { status: 500 });
+    }
+}
+
+export async function PATCH(req: NextRequest) {
+    if (!isNotebookConfigured()) {
+        return NextResponse.json({ error: 'Track storage is not configured' }, { status: 503 });
+    }
+
+    const check = await requireAdmin(req);
+    if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status });
+
+    const body = await readJson(req);
+    if (!body) return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
+
+    if (typeof body.id !== 'string' || !body.id) {
+        return NextResponse.json({ error: 'Valid track id required' }, { status: 400 });
+    }
+    const id = body.id;
+
+    const patch: TrackPatch = {};
+
+    if (body.title !== undefined) {
+        const title = cleanString(body.title, 120);
+        if (!title) return NextResponse.json({ error: 'title must be 1-120 characters' }, { status: 400 });
+        patch.title = title;
+    }
+
+    if (body.artist !== undefined) {
+        const artist = cleanString(body.artist, 120);
+        if (!artist) return NextResponse.json({ error: 'artist must be 1-120 characters' }, { status: 400 });
+        patch.artist = artist;
+    }
+
+    if (body.bpm !== undefined) {
+        const bpm = intInRange(body.bpm, 1, 400);
+        if (bpm === null) return NextResponse.json({ error: 'bpm must be an integer from 1 to 400' }, { status: 400 });
+        patch.bpm = bpm;
+    }
+
+    if (body.audio_url !== undefined) {
+        if (!isHttpsUrl(body.audio_url)) {
+            return NextResponse.json({ error: 'audio_url must be an https URL' }, { status: 400 });
+        }
+        patch.audio_url = body.audio_url;
+    }
+
+    for (const field of ['cover_url', 'video_url'] as const) {
+        if (body[field] === undefined) continue;
+        const value = body[field];
+        if (value === null || value === '') {
+            patch[field] = null;
+        } else if (isHttpsUrl(value)) {
+            patch[field] = value;
+        } else {
+            return NextResponse.json({ error: `${field} must be an https URL or null` }, { status: 400 });
+        }
+    }
+
+    if (Object.keys(patch).length === 0) {
+        return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
+    }
+
+    try {
+        const track = await updateTrack(id, patch);
+        if (!track) return NextResponse.json({ error: 'Track not found' }, { status: 404 });
+        return NextResponse.json({ ok: true, id: track.id });
+    } catch (err) {
+        console.error('[api/admin/tracks] update failed:', err instanceof Error ? err.message : err);
+        return NextResponse.json({ error: 'Could not update track' }, { status: 500 });
     }
 }
 
