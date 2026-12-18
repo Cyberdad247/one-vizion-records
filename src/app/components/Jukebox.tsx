@@ -32,9 +32,36 @@ export default function Jukebox({ compact = false }: { compact?: boolean }) {
     const audioCtxRef = useRef<AudioContext | null>(null);
     const isPlayingRef = useRef(false);
     const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+    const [requestedTrackId, setRequestedTrackId] = useState<string | null>(null);
 
     useEffect(() => { isPlayingRef.current = isPlayingLocal; }, [isPlayingLocal]);
     useEffect(() => { if (audioRef.current) audioRef.current.volume = volume; }, [volume]);
+
+    // Deep link support: /?play=<trackId> and the spotlight search event.
+    useEffect(() => {
+        const fromUrl = new URLSearchParams(window.location.search).get('play');
+        if (fromUrl) setRequestedTrackId(fromUrl);
+        const onPlayRequest = (event: Event) => {
+            const id = (event as CustomEvent<string>).detail;
+            if (id) setRequestedTrackId(id);
+        };
+        window.addEventListener('ovr:play', onPlayRequest);
+        return () => window.removeEventListener('ovr:play', onPlayRequest);
+    }, []);
+
+    useEffect(() => {
+        if (!requestedTrackId || tracks.length === 0) return;
+        const index = tracks.findIndex(track => track.id === requestedTrackId);
+        if (index >= 0) {
+            setCurrentIdx(index);
+            setIsLibraryOpen(false);
+            setIsPlayingLocal(false);
+            setIsPlaying(false);
+            setProgress(0);
+            setCurrentTime(0);
+        }
+        setRequestedTrackId(null);
+    }, [requestedTrackId, tracks, setIsPlaying]);
 
     useEffect(() => {
         const fetchTracks = async () => {
