@@ -24,7 +24,7 @@ export const SETLIST: SetlistEntry[] = [
     { slug: '02-mr-grinch', title: 'Mr. Grinch', artist: 'Mr. G', concert: 4, beats: mrGrinch },
     { slug: '03-rudolph', title: 'Rudolph Red Nose', artist: 'Resonance', concert: 8, beats: rudolph },
     { slug: '04-whats-this', title: "What's This", artist: 'Sir Julián Sol', concert: 19, beats: whatsThis },
-    { slug: '05-every-star-getting-closer', title: 'Every Star Getting Closer', artist: 'One Vizion Records', concert: null, beats: everyStar },
+    { slug: '05-every-star-getting-closer', title: 'Every Star Getting Closer', artist: 'Vizion Wealth', concert: null, beats: everyStar },
 ];
 
 /** File names members may stream, e.g. "01-jingle-bell-rock.mp4". Nothing else passes the media route. */
