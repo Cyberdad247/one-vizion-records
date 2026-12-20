@@ -9,6 +9,7 @@ import DJBooth from "./components/lobby/DJBooth";
 import SpotlightCursor from "./components/cursor/SpotlightCursor";
 import GlobalNav from "./components/GlobalNav";
 import PageTransition from "./components/PageTransition";
+import SiteFooter from "./components/SiteFooter";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -38,6 +39,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                                 <PageTransition>
                                     {children}
                                 </PageTransition>
+                                <SiteFooter />
                             </main>
                             <DJBooth />
                         </SirConstantine>

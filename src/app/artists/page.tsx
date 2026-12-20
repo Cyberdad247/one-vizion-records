@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import { ARTISTS, isArtistCredit } from '@/lib/artists';
+import { isArtistCredit } from '@/lib/artists';
+import { getRoster } from '@/lib/roster';
 import { getTracks, type Track } from '@/lib/notebook';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,8 @@ async function loadTracks(): Promise<Track[]> {
 
 export default async function ArtistsPage() {
     const tracks = await loadTracks();
-    const roster = ARTISTS.map(artist => ({
+    const { artists } = await getRoster();
+    const roster = artists.map(artist => ({
         ...artist,
         tracks: tracks.filter(track => isArtistCredit(track.artist, artist.name)),
     }));
