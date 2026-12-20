@@ -17,6 +17,10 @@ const nextConfig: NextConfig = {
 
 export default {
   ...nextConfig,
+  async redirects() {
+    // Short link to share the phone app.
+    return [{ source: '/app', destination: '/booth/index.html?app=1', permanent: false }];
+  },
   async headers() {
     return [
       {

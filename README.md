@@ -129,3 +129,23 @@ Only signed-in admins can generate. The browser never talks to Bifrost; the site
 ## Theme
 
 The crimson-and-gold design system is forged from the 1VIZION RCRDS logo (`public/brand/ovr-logo.png`; also the favicon and nav mark). Tokens live at the top of `src/app/globals.css`. Page headers use `ParallaxHero`: deco rays, gold dust, an arch, the vector emblem (`VizionEmblem`) and the title sit at different depths, tilt in 3D with the pointer and move at different speeds on scroll. Reduced-motion settings turn the movement off.
+
+## Members and the phone app
+
+`/members` is the Christmas 26 members area; `/app` opens the rhythm booth as an installable phone app
+(Add to Home Screen on iPhone, Install on Android).
+
+- **Who gets in:** anyone with a code from `MEMBERS_ACCESS_CODES`. Signing in sets a 30-day, HttpOnly, signed cookie.
+  Removing a code signs out everyone who used it. Code attempts are limited to 8 per IP per 10 minutes.
+- **What members get:** the locked set list (`src/data/setlist.ts`) in the app with pre-computed beat maps, a
+  "Next in the set" button, and audio players on `/members`.
+- **Where the media lives:** not in this repository. Full-length files stay in a private folder on the hub and are
+  streamed through `/api/members/media/<file>` (member cookie required, set list names only, Range supported).
+  Setup: `services/members-media/README.md`.
+- **Public parts:** the 24-song running order with cover art and the silent seven-second previews from
+  `Cyberdad247/christmas-26-animated-concert` (`public/concert/`), as that repo's RIGHTS.md allows.
+
+| Route | Access |
+|---|---|
+| `POST /api/members/login`, `POST /api/members/logout` | public, rate limited |
+| `GET /api/members/setlist`, `/api/members/beats/:slug`, `/api/members/media/:file` | member cookie |
