@@ -149,3 +149,15 @@ The crimson-and-gold design system is forged from the 1VIZION RCRDS logo (`publi
 |---|---|
 | `POST /api/members/login`, `POST /api/members/logout` | public, rate limited |
 | `GET /api/members/setlist`, `/api/members/beats/:slug`, `/api/members/media/:file` | member cookie |
+
+## Ask Vizion (visitor chat guide)
+
+A chat bubble on every public page (hidden in admin). It helps visitors find their way, introduces artists and
+points to the newest songs. It answers from a site brief built on the server every 10 minutes: roster, newest
+catalog tracks, latest videos, the Christmas 26 lineup and the members set list. It runs on the Hermes agent
+on the hub through its OpenAI-compatible API.
+
+- `HERMES_API_URL` (https only) and `HERMES_API_KEY`; optional `HERMES_MODEL`. The bubble stays hidden until both are set.
+- The browser only talks to `/api/concierge`; the key never leaves the server. 20 messages per IP per 10 minutes,
+  12 turns of history, 600 characters per message, visitor "system" messages are dropped.
+- Replies render as text; only site paths and the label's YouTube and Suno links become links.
