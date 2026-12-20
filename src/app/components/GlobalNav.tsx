@@ -7,6 +7,7 @@ const NAV_LINKS = [
     { href: '/', label: 'Venue' },
     { href: '/artists', label: 'Artists' },
     { href: '/catalog', label: 'Catalog' },
+    { href: '/watch', label: 'Watch' },
     { href: '/about', label: 'About' },
 ];
 

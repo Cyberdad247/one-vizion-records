@@ -8,6 +8,7 @@ import {
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import { ARTISTS } from '@/lib/artists';
 
 type Track = {
     id: string;
@@ -87,6 +88,117 @@ function GoldSelect({ children, ...props }: React.SelectHTMLAttributes<HTMLSelec
     );
 }
 
+// ── Suno import ───────────────────────────────────────────
+// Paste a Suno song or playlist link; songs are added to the catalog for the chosen artist.
+function SunoImport({ onSuccess }: { onSuccess: (title: string) => void }) {
+    const [url, setUrl] = useState('');
+    const [artist, setArtist] = useState(ARTISTS[0]?.name ?? '');
+    const [bpm, setBpm] = useState(120);
+    const [title, setTitle] = useState('');
+    const [as, setAs] = useState<'songs' | 'artist' | 'album'>('songs');
+    const [name, setName] = useState('');
+    const [roster, setRoster] = useState<string[]>(ARTISTS.map(a => a.name));
+    const [busy, setBusy] = useState(false);
+
+    // Include artists created from earlier playlist imports.
+    useEffect(() => {
+        let alive = true;
+        fetch('/api/artists', { cache: 'no-store' })
+            .then(r => (r.ok ? r.json() : null))
+            .then((d: { artists?: { name: string }[] } | null) => {
+                if (alive && d?.artists?.length) setRoster(d.artists.map(a => a.name));
+            })
+            .catch(() => {});
+        return () => { alive = false; };
+    }, []);
+    const isPlaylist = /suno\.(com|ai)\/playlist\//i.test(url);
+    const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+    const run = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setBusy(true);
+        setNote(null);
+        try {
+            const token = getAccessToken();
+            const res = await fetch('/api/admin/suno/import', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ url, artist, bpm, title: title || undefined, as: isPlaylist ? as : 'songs', name: name || undefined }),
+            });
+            const data = await res.json().catch(() => ({})) as { error?: string; added?: { title: string }[]; skipped?: number; failed?: number; collection?: { kind: string; name: string } | null };
+            if (!res.ok) throw new Error(data.error || 'Import failed.');
+            const added = data.added ?? [];
+            const parts = [`Added ${added.length} song${added.length === 1 ? '' : 's'}`];
+            if (data.skipped) parts.push(`${data.skipped} already in the catalog`);
+            if (data.failed) parts.push(`${data.failed} could not be saved`);
+            if (data.collection) parts.unshift(`${data.collection.kind === 'album' ? 'Album' : 'Artist'} "${data.collection.name}" saved`);
+            setNote({ ok: true, text: parts.join(' · ') + (added.length ? `: ${added.map(a => a.title).join(', ')}` : '') });
+            if (added.length || data.collection) { setUrl(''); setTitle(''); setName(''); }
+            if (added.length) onSuccess(added[0].title);
+        } catch (err: unknown) {
+            setNote({ ok: false, text: err instanceof Error ? err.message : 'Import failed.' });
+        } finally {
+            setBusy(false);
+        }
+    };
+
+    return (
+        <form onSubmit={run} className="mb-12 p-5 space-y-4" style={{ border: '1px solid #3D2F10', background: 'rgba(201,168,76,0.03)' }}>
+            <h3 className="text-xl uppercase tracking-[0.15em]" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#C9A84C', fontWeight: 600 }}>
+                Import from Suno
+            </h3>
+            <p className="font-mono text-xs" style={{ color: '#7A6230' }}>
+                Paste a public Suno song or playlist link (up to 30 songs per playlist). Each playlist can become a new artist or an album. Songs already in the catalog are skipped.
+            </p>
+            <Field label="Suno link">
+                <GoldInput required type="url" placeholder="https://suno.com/song/… or /playlist/…" value={url} onChange={e => setUrl(e.target.value)} />
+            </Field>
+            {isPlaylist && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <Field label="This playlist is">
+                        <GoldSelect value={as} onChange={e => setAs(e.target.value as 'songs' | 'artist' | 'album')}>
+                            <option value="artist">A new artist</option>
+                            <option value="album">An album</option>
+                            <option value="songs">Just songs</option>
+                        </GoldSelect>
+                    </Field>
+                    {as !== 'songs' && (
+                        <Field label={as === 'artist' ? 'Artist name' : 'Album title'}>
+                            <GoldInput type="text" maxLength={60} placeholder="Use the playlist's name" value={name} onChange={e => setName(e.target.value)} />
+                        </Field>
+                    )}
+                </div>
+            )}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {!(isPlaylist && as === 'artist') && (
+                    <Field label={isPlaylist && as === 'album' ? 'Album artist' : 'Artist'}>
+                        <GoldSelect value={artist} onChange={e => setArtist(e.target.value)}>
+                            {roster.map(n => <option key={n} value={n}>{n}</option>)}
+                        </GoldSelect>
+                    </Field>
+                )}
+                <Field label="BPM">
+                    <GoldInput type="number" min={60} max={220} value={bpm} onChange={e => setBpm(parseInt(e.target.value) || 120)} />
+                </Field>
+                <Field label="Title (single song, optional)">
+                    <GoldInput type="text" placeholder="Use Suno's title" value={title} onChange={e => setTitle(e.target.value)} />
+                </Field>
+            </div>
+            {note && (
+                <p className="font-mono text-xs" role="status" style={{ color: note.ok ? '#C9A84C' : '#ff6b6b' }}>{note.text}</p>
+            )}
+            <button
+                type="submit"
+                disabled={busy}
+                className="px-6 py-3 font-mono text-[0.55rem] tracking-[0.4em] uppercase disabled:opacity-40"
+                style={{ background: '#C9A84C', color: '#000' }}
+            >
+                {busy ? 'Importing…' : 'Import'}
+            </button>
+        </form>
+    );
+}
+
 // ── Upload Tab ──────────────────────────────────────────────────────────────
 function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
     const [loading, setLoading] = useState(false);
@@ -146,6 +258,8 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
                 </div>
             )}
 
+            <SunoImport onSuccess={onSuccess} />
+
             <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <Field label="Track Title">
@@ -153,10 +267,7 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
                     </Field>
                     <Field label="Artist">
                         <GoldSelect value={form.artist} onChange={e => f('artist', e.target.value)}>
-                            <option value="Vizion Wealth">Vizion Wealth</option>
-                            <option value="Breakout Boyz">Breakout Boyz</option>
-                            <option value="The Gilded Fuse">The Gilded Fuse</option>
-                            <option value="Digital Drift">Digital Drift</option>
+                            {ARTISTS.map(a => <option key={a.slug} value={a.name}>{a.name}</option>)}
                         </GoldSelect>
                     </Field>
                     <Field label="BPM">

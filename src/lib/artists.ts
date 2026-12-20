@@ -13,6 +13,8 @@ export interface ArtistProfile {
     accent: string;
     quote?: string;
     archive: LegacyRelease[];
+    /** Artist-specific channels. Pages fall back to the label's links. */
+    links?: { suno?: string; youtube?: string };
 }
 
 export const ARTISTS: ArtistProfile[] = [

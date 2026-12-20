@@ -47,6 +47,7 @@ const NOTEBOOK_DESCRIPTION = 'One Vizion Records venue data (tracks, votes, scor
 const NOTE_TRACKS = 'ovr:tracks';
 const NOTE_VOTES = 'ovr:votes';
 const NOTE_SCORES = 'ovr:scores';
+const NOTE_COLLECTIONS = 'ovr:collections';
 
 interface NotebookRow {
     id: string;
@@ -349,5 +350,53 @@ export async function submitScore(input: Omit<ScoreRecord, 'created_at'>): Promi
         else scores.push(record);
         await writeNoteRaw(NOTE_SCORES, JSON.stringify(scores));
         return record;
+    });
+}
+
+// ── Suno playlist collections (each playlist becomes an artist or an album) ─
+
+export interface Collection {
+    id: string;
+    kind: 'artist' | 'album';
+    name: string;
+    /** Album: the credited artist. Artist: same as name. */
+    artist: string;
+    suno_playlist_id: string;
+    cover_url: string | null;
+    track_ids: string[];
+    created_at: string;
+}
+
+function isCollection(v: unknown): v is Collection {
+    if (!v || typeof v !== 'object') return false;
+    const c = v as Record<string, unknown>;
+    return typeof c.id === 'string' && (c.kind === 'artist' || c.kind === 'album') && typeof c.name === 'string'
+        && typeof c.artist === 'string' && typeof c.suno_playlist_id === 'string' && Array.isArray(c.track_ids);
+}
+
+export async function getCollections(): Promise<Collection[]> {
+    const raw = await readNoteRaw(NOTE_COLLECTIONS, '[]');
+    const list = parseJson<unknown[]>(raw, []);
+    return Array.isArray(list) ? list.filter(isCollection) : [];
+}
+
+/** Create the collection for a playlist, or add new track ids to the existing one. */
+export async function upsertCollection(input: Omit<Collection, 'id' | 'created_at'>): Promise<Collection> {
+    return withDataLock(async () => {
+        const raw = await readNoteRaw(NOTE_COLLECTIONS, '[]');
+        const parsed = parseJson<unknown[]>(raw, []);
+        const list = Array.isArray(parsed) ? parsed.filter(isCollection) : [];
+        const found = list.find(c => c.suno_playlist_id === input.suno_playlist_id && c.kind === input.kind);
+        let saved: Collection;
+        if (found) {
+            found.track_ids = [...new Set([...found.track_ids, ...input.track_ids])];
+            found.cover_url = found.cover_url ?? input.cover_url;
+            saved = found;
+        } else {
+            saved = { ...input, id: crypto.randomUUID(), created_at: new Date().toISOString() };
+            list.push(saved);
+        }
+        await writeNoteRaw(NOTE_COLLECTIONS, JSON.stringify(list));
+        return saved;
     });
 }

@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.supabase.co' },
       { protocol: 'https', hostname: 'v-o-h-audio.pages.dev' },
       { protocol: 'https', hostname: '162.35.107.134.sslip.io' },
+      { protocol: 'https', hostname: 'cdn1.suno.ai' },
+      { protocol: 'https', hostname: 'cdn2.suno.ai' },
+      { protocol: 'https', hostname: 'i.ytimg.com' },
     ],
   },
 };

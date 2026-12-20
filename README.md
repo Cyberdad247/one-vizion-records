@@ -74,5 +74,15 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and
 | `/api/admin/me` | `GET` | admin token | Check admin access |
 | `/api/admin/tracks` | `POST`, `DELETE` | admin token | Create or delete a track |
 | `/api/onyx/albums` | `GET` | public | Album catalog |
+| `/api/artists` | `GET` | public | Artist roster, including artists created from Suno playlists |
+| `/api/admin/suno/import` | `POST` | admin token | Import a Suno song or playlist link |
 
 Admin routes require `Authorization: Bearer <admin session token>`.
+
+## Suno and YouTube
+
+- **Suno import:** admin → Upload → *Import from Suno*. Paste a public song link (`suno.com/song/…`, `/embed/…` or a short `/s/…` link) or a playlist link. A playlist can become **a new artist** (its songs are credited to that name and it gets an artist page), **an album** credited to an existing artist (shown under *Albums* on that artist's page) or just songs. Up to 30 songs per playlist; songs already in the catalog are skipped, and re-importing a playlist adds its new songs.
+- Imported songs are regular catalog tracks, so they play in the jukebox and the rhythm booth. Their audio is Suno's CDN file (`cdn1.suno.ai/<id>.mp3`) and artist pages show Suno's player (`suno.com/embed/<id>`) for them.
+- Suno has no public API. The importer reads the public song and playlist pages (Open Graph tags and song links) and falls back to Suno's CDN file names when a tag is missing. If Suno changes those pages, playlist import may stop finding songs; single songs still import with the CDN file names.
+- Artists and albums created from playlists are stored in the `ovr:collections` note. The fixed roster stays in `src/lib/artists.ts`; `src/lib/roster.ts` merges both.
+- **YouTube:** `/watch` lists the newest uploads from the channel feed (`src/lib/youtube.ts`, no API key, cached 30 minutes). Channel links live in `src/lib/label-links.ts` and appear in the nav (Watch), the footer and on artist pages.
