@@ -3,8 +3,16 @@
 <head>
 <meta charset="utf-8">
 <title>One Vizion Records · Rhythm Booth</title>
-<meta name="claude:search" content="Rhythm game for One Vizion Records: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, the label's crimson-and-gold Vizion look, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
+<meta name="claude:search" content="Rhythm game and phone app for One Vizion Records, with the Christmas 26 set list built in: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, the label's crimson-and-gold Vizion look, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3d0711">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="1VIZION">
+<link rel="apple-touch-icon" href="icons/app-180.png">
+<link rel="icon" href="icons/app-192.png">
 <style>
 :root{--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark}}
@@ -37,7 +45,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pads button{height:60px;margin:0 4px;border-radius:14px;border:1.5px solid var(--c);background:rgba(10,8,16,.72);color:var(--c);font:700 18px ui-monospace,Menlo,monospace;touch-action:none;user-select:none;-webkit-user-select:none}
 #pads button.on{background:var(--c);color:#0a0810;box-shadow:0 0 24px var(--c)}
 #pads button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,3,8,.74);backdrop-filter:blur(3px);z-index:5;padding:16px}
+#ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,3,8,.74);backdrop-filter:blur(3px);z-index:5;padding:16px;overflow-y:auto}
+#nextset{display:block;margin:10px auto 0}
+.app #hm,.app #keyhint,.app #open-ed{display:none!important}
+#install{position:fixed;left:50%;width:min(92vw,420px);box-sizing:border-box;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:10px;max-width:min(94vw,440px);padding:10px 12px 10px 16px;border-radius:14px;border:1px solid var(--gold);background:rgba(18,3,10,.96);color:#f1e7c8;font:14px/1.4 Georgia,serif;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+#install>span{flex:1}
+.playing #install{display:none!important}
+#install button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--gold);background:var(--gold);color:#12030a;font:700 13px Georgia,serif}
+#install .x{background:transparent;color:var(--gold);padding:8px 10px}
 .card{max-width:420px;text-align:center;color:#f1e7c8;border:1px solid #5a4a22;background:rgba(15,11,24,.94);border-radius:16px;padding:22px 20px}
 .card h1{margin:0 0 6px;font-size:26px;letter-spacing:.1em;color:#d9b25a;font-weight:600}
 .card p{margin:9px 0;font-size:14px;line-height:1.55;color:#cdbf98}
@@ -98,8 +113,8 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p>Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
-<div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div>
+<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
+<div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
 <div id="edov"><div class="studio" role="dialog" aria-label="Chart Studio">
 <h2>Chart Studio</h2>
 <div class="st-bar">BPM <input id="ed-bpm" type="number" value="120" min="40" max="300" step=".1" style="width:72px"> Snap <select id="ed-snap"><option value="1">1/4</option><option value="2" selected>1/8</option><option value="4">1/16</option></select> Bars <select id="ed-bars"><option value="4">4</option><option value="8" selected>8</option><option value="16">16</option><option value="24">24</option></select> Grid start <input id="ed-off" type="number" value="0" step="1" style="width:72px"> ms</div>
@@ -267,7 +282,7 @@ function makeChart(lv){
  if(studioChart){const sc0=studioChart,dur=custom?custom.dur:sc0.dur;
   return{src:custom?'audio':'synth',B:sc0.B,a:sc0.a,dur,notes:sc0.notes.map(n=>({t:n.t,l:n.l,d:n.d||0})),secs:custom?custom.secs.map((s,i)=>({s,th:i%6})):[{s:0,th:0},{s:dur/2,th:2}]}}
  let ch;
- if(custom)ch={src:'audio',B:custom.B,a:custom.a,dur:custom.dur,notes:pick(LV[lv].d).map(n=>({t:n.t,l:n.l})),secs:custom.secs.map((s,i)=>({s,th:i%6}))};
+ if(custom)ch={src:'audio',B:custom.B,a:custom.a,dur:custom.dur,notes:notesFor(lv).map(n=>({t:n.t,l:n.l})),secs:custom.secs.map((s,i)=>({s,th:i%6}))};
  else{const B0=lv===0?.75:.5,E0=B0/2,ns=[];
   for(let b=0;b<BARS;b++){const p=S[b<4?0:b<12?1:b<20?2:3][b&3];for(let k=0;k<8;k++){let c=p[k];
    const fl=lv===3&&c==='.'&&(k&1)&&p[k-1]!=='.';if(fl)c=String((+p[k-1]+2)%5);
@@ -279,7 +294,7 @@ function scaleChart(ch,r){if(r===1)return;const k=1/r;ch.B*=k;ch.a*=k;ch.dur*=k;
 const mkN=(n,k)=>{const t=T0+n.t-curS0+(k?k*curL:0),d=n.d||0;return{t,l:n.l,d,e:t+d,s:0}};
 function addIter(k){for(const n of PR.nt)notes.push(mkN(n,k))}
 function start(){
- if(!ctx)initAudio();ctx.resume();clearInterval(timer);
+ document.body.classList.add('playing');if(!ctx)initAudio();ctx.resume();clearInterval(timer);
  LVL=+$('#dif').value;{const q=LV[LVL];const hw=CFG.gameplay.hitWindow;W1=q.w[0]*hw;W2=q.w[1]*hw;W3=q.w[2]*hw;FG=LVL===0;TD=LVL<2}
  PR=nextPR;nextPR=null;const r=PR?PR.r:1,ch=makeChart(LVL);scaleChart(ch,r);
  T0=ctx.currentTime+2.4;nextStep=0;stopSrc();piter=1;judged=0;holdAcc=0;held.fill(false);
@@ -411,7 +426,8 @@ function pick(tgt){
   if(top===last){let s2=-1;for(let b=0;b<5;b++)if(b!==top&&(s2<0||s[b]>s[s2]))s2=b;if(s[s2]>=.55*s[top])top=s2}
   last=top;return{t:o.t,l:top,s:0}});
 }
-function info(){return custom.name.slice(0,26)+' · '+Math.round(60/custom.B)+' BPM · '+pick(LV[+$('#dif').value].d).length+' notes'}
+function notesFor(lv){return custom.pre?custom.pre[lv].map(([t,l])=>({t,l})):pick(LV[lv].d)}
+function info(){return custom.name.slice(0,26)+' · '+Math.round(60/custom.B)+' BPM · '+notesFor(+$('#dif').value).length+' notes'}
 $('#pick').onclick=()=>$('#mp4').click();
 const lvInfo=()=>{$('#lvd').textContent=LV[+$('#dif').value].t};
 try{const q=localStorage.getItem('ovr-lv');if(q!==null&&LV[+q])$('#dif').value=q}catch(e){}
@@ -426,9 +442,9 @@ $('#mp4').onchange=async e=>{
 };
 let loadSeq=0,TRACKS=[],curTrackId=null,coverImg=null;
 function dropVid(){if(vid){vid.pause();vid.remove();if(vid._own)URL.revokeObjectURL(vid.src);vid=null}}
-async function useMedia(ab,name,videoSrc,trackId,ownsUrl,seq){
+async function useMedia(ab,name,videoSrc,trackId,ownsUrl,seq,pre){
  mst.textContent='Reading audio…';if(!ctx)initAudio();
- const buf=await ctx.decodeAudioData(ab),a=await analyze(buf);if(seq!==loadSeq)return;
+ const buf=await ctx.decodeAudioData(ab),a=pre&&pre.v===1&&Array.isArray(pre.levels)&&pre.levels.length===4?{B:pre.B,a:pre.a,secs:pre.secs,pre:pre.levels}:await analyze(buf);if(seq!==loadSeq)return;
  a.buf=buf;a.dur=buf.duration;a.name=name;custom=a;curTrackId=trackId;dropVid();
  let ok=1;
  if(videoSrc){vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.preload='auto';vid._own=ownsUrl;vid.style.cssText='position:fixed;left:-9999px;width:2px;height:2px;opacity:0';
@@ -445,7 +461,8 @@ async function loadTrack(id){
   if(!ab&&PARENT){const r=await fetch('/api/booth/media/'+encodeURIComponent(t.id));if(!r.ok)throw new Error('media '+r.status);ab=await r.arrayBuffer()}
   if(!ab)throw new Error('blocked');if(seq!==loadSeq)return;
   coverImg=null;if(t.cover_url){const im=new Image();im.src=t.cover_url;coverImg=im}
-  await useMedia(ab,t.title,t.video_url||null,t.id,false,seq)}
+  let pre=null;if(t.beats){try{const r=await fetch(t.beats);if(r.ok)pre=await r.json()}catch(e){}}
+  await useMedia(ab,t.title,t.video_url||null,t.id,false,seq,pre)}
  catch(e){if(seq===loadSeq){mst.textContent='Could not load '+t.title+'. Try another song.';fillSongs()}}
  finally{if(seq===loadSeq)$('#go').disabled=false}}
 $('#song').onchange=e=>{const v=e.target.value;if(v!=='file')loadTrack(v)};
@@ -867,21 +884,23 @@ function frame(ts){
 requestAnimationFrame(frame);
 
 /* ---------- site bridge: only talks to a same-origin parent page (the Vercel site) ---------- */
+const APP=new URLSearchParams(location.search).has('app')||matchMedia('(display-mode: standalone)').matches;
+let SET=[],SET_NAME='';
 const PARENT=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();
 let ROLE='solo';
 function post(m){if(PARENT)try{window.parent.postMessage(m,location.origin)}catch(e){}}
 const okUrl=v=>typeof v==='string'&&v.length<2048&&(/^https:\/\//i.test(v)||/^\/(?!\/)/.test(v));
 function cleanTracks(a){return a.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&t.id.length<=64&&okUrl(t.audio_url)).slice(0,200).map(t=>({
- id:t.id,title:String(t.title||'Untitled').slice(0,80),artist:String(t.artist||'').slice(0,80),audio_url:t.audio_url,video_url:okUrl(t.video_url)?t.video_url:null,cover_url:okUrl(t.cover_url)?t.cover_url:null}))}
+ id:t.id,title:String(t.title||'Untitled').slice(0,80),artist:String(t.artist||'').slice(0,80),audio_url:t.audio_url,beats:okUrl(t.beats)?t.beats:null,video_url:okUrl(t.video_url)?t.video_url:null,cover_url:okUrl(t.cover_url)?t.cover_url:null}))}
 function fillThemes(){const sel=$('#thm');sel.innerHTML='';for(const k of CFG.theme.enabled){const o=document.createElement('option');o.value=k;o.textContent=THEMES[k].opt+(k===SEASON?' (today)':'');sel.appendChild(o)}
  sel.style.display=CFG.theme.enabled.length>1?'':'none';sel.value=themeKey}
 function pickTheme(){const en=CFG.theme.enabled;if(CFG.theme.mode!=='auto')return CFG.theme.mode;
  try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&sv.s===SEASON&&en.includes(sv.k))return sv.k}catch(e){}
  return en.includes(SEASON)?SEASON:en[0]}
-function visibleTracks(){const ids=CFG.catalog.trackIds;return ids.length?ids.map(i=>TRACKS.find(t=>t.id===i)).filter(Boolean):TRACKS}
+function visibleTracks(){const ids=CFG.catalog.trackIds,rest=TRACKS.filter(t=>!SET.includes(t));return[...SET,...(ids.length?ids.map(i=>rest.find(t=>t.id===i)).filter(Boolean):rest)]}
 function fillSongs(){const sel=$('#song'),list=visibleTracks(),opts=[];
  if(CFG.catalog.builtIn||!list.length)opts.push(['','Built-in beat']);
- for(const t of list)opts.push([t.id,t.title+(t.artist?' · '+t.artist:'')]);
+ for(const t of list){const si=SET.indexOf(t);opts.push([t.id,(si>=0?(si+1)+'. ':'')+t.title+(t.artist?' · '+t.artist:'')])}
  if(custom&&!curTrackId)opts.push(['file','Your file: '+custom.name.slice(0,28)]);
  sel.innerHTML='';for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)}
  sel.value=curTrackId||(custom?'file':'');$('#songrow').style.display=list.length?'':'none'}
@@ -900,12 +919,15 @@ function applyConfig(c){
 /* score posting from the results card (only on the site, never for Watch or Studio charts) */
 function postRow(R){if(!PARENT||ROLE!=='player'||R.watch||R.studio||!R.score)return'';
  return`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`}
-function afterSet(R){post({type:'ovr:result',result:R});const pb=$('#post');if(!pb)return;const pn=$('#pname');
+function afterSet(R){post({type:'ovr:result',result:R});
+ {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
+  if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
+   b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;b.textContent='Loading '+nx.title+'…';await loadTrack(nx.id);if(curTrackId===nx.id){auto=false;start()}else{b.disabled=false;b.textContent='Next in the set: '+nx.title}};const sr=$('#songrow');(sr&&sr.parentNode?sr.parentNode.insertBefore(b,sr):g.after(b))}}const pb=$('#post');if(!pb)return;const pn=$('#pname');
  try{pn.value=localStorage.getItem('ovr_display_name')||''}catch(e){}
  pb.onclick=()=>{const name=pn.value.trim().slice(0,24)||'Guest';try{localStorage.setItem('ovr_display_name',name)}catch(e){}pb.disabled=true;$('#postmsg').textContent='Posting…';post({type:'ovr:submitScore',result:R,display_name:name})}}
 
 /* ---------- Developer panel ---------- */
-const devOK=()=>location.hash==='#developer'||!PARENT;
+const devOK=()=>!APP&&(location.hash==='#developer'||!PARENT);
 function devMsg(t,err){const m=$('#dv-msg');m.textContent=t;m.className='msg'+(err?' err':'')}
 function devBtn(){$('#open-dev').style.display=devOK()?'inline-block':'none';$('#dv-save').style.display=ROLE==='admin'?'':'none';
  $('#dv-where').textContent=ROLE==='admin'?'Changes preview live in this booth. Save to site publishes them to every visitor.':PARENT?'Preview only.':'Preview only: settings stay in this browser. Copy the JSON into the site\u2019s admin Booth tab to publish it.'}
@@ -941,13 +963,50 @@ $('#dv-copy').onclick=async()=>{const ta=$('#dv-json');ta.select();let ok=false;
 $('#dv-save').onclick=()=>{if(ROLE!=='admin')return;devMsg('Saving…');post({type:'ovr:saveConfig',config:CFG})};
 
 addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==location.origin)return;const m=e.data;if(!m||typeof m!=='object')return;
- if(m.type==='ovr:init'){ROLE=m.role==='admin'?'admin':'player';if(Array.isArray(m.tracks))TRACKS=cleanTracks(m.tracks);applyConfig(m.config);devBtn();if($('#devov').style.display==='block')fillDev()}
+ if(m.type==='ovr:init'){ROLE=m.role==='admin'?'admin':'player';if(Array.isArray(m.tracks))TRACKS=[...SET,...cleanTracks(m.tracks)];applyConfig(m.config);devBtn();if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:config'){applyConfig(m.config);if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:saved')devMsg(m.ok?'Saved to the site. Visitors get it on their next visit.':'Could not save: '+String(m.error||'unknown error').slice(0,120),!m.ok);
  else if(m.type==='ovr:scoreSaved'){const pm=$('#postmsg');if(pm)pm.textContent=m.ok?'Posted to the Billboard.':'Could not post: '+String(m.error||'try again').slice(0,100);const pb=$('#post');if(pb)pb.disabled=!!m.ok}});
 
-{let local=null;if(!PARENT)try{local=JSON.parse(localStorage.getItem('ovr-dev-config')||'null')}catch(e){}
- applyConfig(local||{});devBtn();if(location.hash==='#developer'){fillDev();$('#devov').style.display='block'}
+/* ---------- members set list (/api/members/setlist; needs the member cookie) ---------- */
+async function loadSetlist(){
+ try{const u=new URL('/api/members/setlist',location.href),r=await fetch(u,{cache:'no-store',credentials:'same-origin'});
+  if(r.status===401){if(APP)appNotice('Members only','Enter the access code you were given to unlock the '+'Christmas 26 set list.','Enter code','/members?next=/app');return}
+  if(!r.ok)return;const j=await r.json();
+  if(j.ready===false){if(APP)appNotice('Almost ready','The set list videos are being uploaded. Check back soon.',null,null);return}
+  const abs=p=>{if(typeof p!=='string')return null;const x=new URL(p,u);return x.origin===location.origin?x.pathname:x.href};
+  SET=cleanTracks((Array.isArray(j.tracks)?j.tracks:[]).slice(0,50).map((x,i)=>({id:'set-'+(i+1),title:x.title,artist:x.artist,audio_url:abs(x.audio),video_url:abs(x.video),cover_url:null,beats:abs(x.beats)})));
+  SET_NAME=String(j.name||'').slice(0,60);
+  TRACKS=[...SET,...TRACKS.filter(x=>!String(x.id).startsWith('set-'))];fillSongs();
+  if(SET_NAME&&SET.length)$('#songrow').firstChild.textContent=SET_NAME+' ';
+  if((APP||!CFG.catalog.builtIn)&&!custom&&!loadSeq&&SET.length)loadTrack(SET[0].id)}catch(e){}}
+
+function appNotice(head,text,label,href){
+ const card=$('#ov')&&$('#ov').firstElementChild;if(!card||$('#locked'))return;
+ const d=document.createElement('div');d.id='locked';d.setAttribute('role','status');
+ d.style.cssText='margin:0 0 16px;padding:14px 16px;border:1px solid var(--gold);border-radius:12px;background:rgba(61,7,17,.6);text-align:center';
+ const h=document.createElement('strong');h.textContent=head;h.style.cssText='display:block;font-size:18px;color:var(--gold);margin-bottom:6px';
+ const p=document.createElement('span');p.textContent=text;p.style.cssText='display:block;font-size:14px;line-height:1.5';d.append(h,p);
+ if(label){const a=document.createElement('a');a.href=href;a.target='_top';a.textContent=label;a.style.cssText='display:inline-block;margin-top:12px;padding:10px 22px;border-radius:999px;background:var(--gold);color:#12030a;font-weight:700;text-decoration:none';d.append(a)}
+ card.prepend(d)}
+
+/* ---------- phone app: install prompt and offline shell ---------- */
+function setupApp(){
+ document.body.classList.add('app');document.title='1VIZION RCRDS';
+ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ let dismissed=false;try{dismissed=localStorage.getItem('ovr-install-x')==='1'}catch(e){}
+ if(standalone||dismissed)return;
+ const bar=$('#install'),go=$('#install-go'),msg=$('#install-msg');let deferred=null;
+ const show=(text,canInstall)=>{msg.textContent=text;go.style.display=canInstall?'':'none';bar.style.display='flex'};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('Put 1VIZION RCRDS on your home screen.',true)});
+ go.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;bar.style.display='none'};
+ $('#install-x').onclick=()=>{bar.style.display='none';try{localStorage.setItem('ovr-install-x','1')}catch(e){}};
+ if(/iphone|ipad|ipod/i.test(navigator.userAgent))setTimeout(()=>show('To install: tap the Share button, then Add to Home Screen.',false),1500)}
+
+{let local=null;if(!PARENT&&!APP)try{local=JSON.parse(localStorage.getItem('ovr-dev-config')||'null')}catch(e){}
+ if(APP){setupApp();setInterval(()=>document.body.classList.toggle('playing',!!playing),400)}
+ applyConfig(APP?{features:{upload:false,studio:false,exportBeatmap:false,stats:false},catalog:{builtIn:false}}:(local||{}));devBtn();loadSetlist();if(location.hash==='#developer'){fillDev();$('#devov').style.display='block'}
  post({type:'ovr:ready',version:1})}
 </script>
 </body>

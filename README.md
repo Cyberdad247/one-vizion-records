@@ -129,3 +129,35 @@ Only signed-in admins can generate. The browser never talks to Bifrost; the site
 ## Theme
 
 The crimson-and-gold design system is forged from the 1VIZION RCRDS logo (`public/brand/ovr-logo.png`; also the favicon and nav mark). Tokens live at the top of `src/app/globals.css`. Page headers use `ParallaxHero`: deco rays, gold dust, an arch, the vector emblem (`VizionEmblem`) and the title sit at different depths, tilt in 3D with the pointer and move at different speeds on scroll. Reduced-motion settings turn the movement off.
+
+## Members and the phone app
+
+`/members` is the Christmas 26 members area; `/app` opens the rhythm booth as an installable phone app
+(Add to Home Screen on iPhone, Install on Android).
+
+- **Who gets in:** anyone with a code from `MEMBERS_ACCESS_CODES`. Signing in sets a 30-day, HttpOnly, signed cookie.
+  Removing a code signs out everyone who used it. Code attempts are limited to 8 per IP per 10 minutes.
+- **What members get:** the locked set list (`src/data/setlist.ts`) in the app with pre-computed beat maps, a
+  "Next in the set" button, and audio players on `/members`.
+- **Where the media lives:** not in this repository. Full-length files stay in a private folder on the hub and are
+  streamed through `/api/members/media/<file>` (member cookie required, set list names only, Range supported).
+  Setup: `services/members-media/README.md`.
+- **Public parts:** the 24-song running order with cover art and the silent seven-second previews from
+  `Cyberdad247/christmas-26-animated-concert` (`public/concert/`), as that repo's RIGHTS.md allows.
+
+| Route | Access |
+|---|---|
+| `POST /api/members/login`, `POST /api/members/logout` | public, rate limited |
+| `GET /api/members/setlist`, `/api/members/beats/:slug`, `/api/members/media/:file` | member cookie |
+
+## Ask Vizion (visitor chat guide)
+
+A chat bubble on every public page (hidden in admin). It helps visitors find their way, introduces artists and
+points to the newest songs. It answers from a site brief built on the server every 10 minutes: roster, newest
+catalog tracks, latest videos, the Christmas 26 lineup and the members set list. It runs on the Hermes agent
+on the hub through its OpenAI-compatible API.
+
+- `HERMES_API_URL` (https only) and `HERMES_API_KEY`; optional `HERMES_MODEL`. The bubble stays hidden until both are set.
+- The browser only talks to `/api/concierge`; the key never leaves the server. 20 messages per IP per 10 minutes,
+  12 turns of history, 600 characters per message, visitor "system" messages are dropped.
+- Replies render as text; only site paths and the label's YouTube and Suno links become links.

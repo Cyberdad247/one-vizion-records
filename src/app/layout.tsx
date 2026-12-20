@@ -10,6 +10,7 @@ import SpotlightCursor from "./components/cursor/SpotlightCursor";
 import GlobalNav from "./components/GlobalNav";
 import PageTransition from "./components/PageTransition";
 import SiteFooter from "./components/SiteFooter";
+import AskVizion from "./components/AskVizion";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                                 <SiteFooter />
                             </main>
                             <DJBooth />
+                            <AskVizion />
                         </SirConstantine>
                     </ModeProvider>
                 </EngineProvider>

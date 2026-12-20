@@ -9,6 +9,7 @@ const NAV_LINKS = [
     { href: '/artists', label: 'Artists' },
     { href: '/catalog', label: 'Catalog' },
     { href: '/watch', label: 'Watch' },
+    { href: '/members', label: 'Members' },
     { href: '/about', label: 'About' },
 ];
 
@@ -38,7 +39,7 @@ export default function GlobalNav() {
             <Link href="/" className="flex items-center gap-2 sm:gap-3 mr-1 sm:mr-6 shrink-0" aria-label="One Vizion Records home">
                 <Image src="/brand/ovr-logo.png" alt="" width={28} height={28} priority className="rounded-sm" style={{ boxShadow: '0 0 12px rgba(212,175,55,0.35)' }} />
                 <span
-                    className="uppercase tracking-[0.2em] sm:tracking-[0.25em] text-xs sm:text-sm leading-none whitespace-nowrap"
+                    className="uppercase tracking-[0.2em] sm:tracking-[0.25em] text-xs sm:text-sm leading-none whitespace-nowrap hidden sm:inline"
                     style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#C9A84C', fontWeight: 600 }}
                 >
                     One Vizion
@@ -52,7 +53,7 @@ export default function GlobalNav() {
             <div className="h-4 w-px shrink-0 hidden sm:block" style={{ background: '#3D2F10' }} aria-hidden="true" />
 
             {/* Nav links */}
-            <div className="flex items-center gap-3 sm:gap-7 min-w-0">
+            <div className="flex items-center gap-4 sm:gap-7 min-w-0 overflow-x-auto whitespace-nowrap py-3 pr-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:[mask-image:none]">
                 {NAV_LINKS.map(({ href, label }) => (
                     <NavLink key={href} href={href} label={label} />
                 ))}
