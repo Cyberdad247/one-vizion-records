@@ -25,6 +25,8 @@ npm ci
 | `OPEN_NOTEBOOK_PASSWORD` | `OPEN_NOTEBOOK_PASSWORD` in the hub stack | **Secret, server only** |
 | `ADMIN_PASSWORD` | Your choice | **Secret, server only** |
 | `ADMIN_SESSION_SECRET` | `openssl rand -hex 32` | **Secret, server only** |
+| `BIFROST_URL` | `https://<hub>/bifrost` | Server only; Studio song generator |
+| `BIFROST_KEY_ID`, `BIFROST_SECRET` | One entry of `BIFROST_KEYS` on the hub | **Secret, server only** |
 
 The app creates the `one-vizion-records` notebook and its notes on first use. No SQL setup is needed.
 
@@ -88,7 +90,7 @@ The home page booth is a self-contained page, `public/booth/index.html`, embedde
 - **Developer segment:** admin → **Booth** tab. It runs the live booth with its Developer panel open: theme (follow the date or fixed), which themes visitors can pick, header, banner and menu wording, default level, speed and no-fail, feature switches (upload, Chart Studio, Watch, Practice, export, WebGPU, stats badges), hit window, graduation thresholds, and which catalog songs appear. Changes preview immediately; **Save to site** publishes them.
 - **Songs:** the booth lists tracks from `/api/tracks`. It fetches a track's `audio_url` directly; when the host sends no CORS headers it falls back to `/api/booth/media/[id]`, which only serves tracks in the catalog. A track's `video_url` plays on the booth's screen and its cover shows when there is no video.
 - **Scores:** a finished set (not Watch mode, practice or a Chart Studio chart) offers **Post to Billboard**, which goes through `/api/leaderboard` with the visitor's guest id (`ovr_guest_id`).
-- **Default theme by date:** Christmas Dec 1–26, New Year's Eve Dec 27–Jan 1, Obsidian Gold otherwise. A visitor's own pick lasts until the season changes. A fixed theme in settings overrides both.
+- **Default theme by date:** Christmas Dec 1–26, New Year's Eve Dec 27–Jan 1, Vizion Crimson (the label's logo theme) otherwise. A visitor's own pick lasts until the season changes. A fixed theme in settings overrides both.
 
 Messages (same origin only):
 
@@ -103,3 +105,27 @@ Messages (same origin only):
 To update the booth, replace `public/booth/index.html` with the new single-file build. Opened on its own (outside the site), the booth keeps Developer settings in that browser only, which is handy for trying ideas before saving them here.
 
 The earlier React port (`src/app/components/booth/RhythmBooth.tsx`, `boothDraw.ts`, `src/lib/rhythm-booth/`) is no longer used by any page and can be removed in a later change.
+| `/api/artists` | `GET` | public | Artist roster, including artists created from Suno playlists |
+| `/api/admin/suno/import` | `POST` | admin token | Import a Suno song or playlist link |
+| `/api/admin/studio/songs` | `GET`, `POST` | admin token | List or start Studio songs (through Bifrost) |
+| `/api/admin/studio/songs/[id]` | `GET` | admin token | One Studio song; `/audio` streams it, `/stop` stops it, `/publish` adds it to the catalog |
+
+Admin routes require `Authorization: Bearer <admin session token>`.
+
+## Suno and YouTube
+
+- **Suno import:** admin → Upload → *Import from Suno*. Paste a public song link (`suno.com/song/…`, `/embed/…` or a short `/s/…` link) or a playlist link. A playlist can become **a new artist** (its songs are credited to that name and it gets an artist page), **an album** credited to an existing artist (shown under *Albums* on that artist's page) or just songs. Up to 30 songs per playlist; songs already in the catalog are skipped, and re-importing a playlist adds its new songs.
+- Imported songs are regular catalog tracks, so they play in the jukebox and the rhythm booth. Their audio is Suno's CDN file (`cdn1.suno.ai/<id>.mp3`) and artist pages show Suno's player (`suno.com/embed/<id>`) for them.
+- Suno has no public API. The importer reads the public song and playlist pages (Open Graph tags and song links) and falls back to Suno's CDN file names when a tag is missing. If Suno changes those pages, playlist import may stop finding songs; single songs still import with the CDN file names.
+- Artists and albums created from playlists are stored in the `ovr:collections` note. The fixed roster stays in `src/lib/artists.ts`; `src/lib/roster.ts` merges both.
+- **YouTube:** `/watch` lists the newest uploads from the channel feed (`src/lib/youtube.ts`, no API key, cached 30 minutes). Channel links live in `src/lib/label-links.ts` and appear in the nav (Watch), the footer and on artist pages.
+
+## Studio (song generation)
+
+Admin → **Studio** is the label's own song generator. It runs [ACE Music V1 Flash](https://github.com/ACE-Music/ACE-Music-V1-Flash) on the Camelot VPS hub behind **Bifrost** (`services/bifrost`), a signed trust gateway with a health state machine (Heimdall), rate limits, a bounded queue and a hash-chained provenance ledger. Describe a song, add lyrics with section tags, pick a length and optional tempo, key and vocal language, then follow it while it renders, preview it, stop it, and **Add to catalog**: Bifrost publishes the MP3 and the site adds it as a track, so it plays in the jukebox and the booth.
+
+Only signed-in admins can generate. The browser never talks to Bifrost; the site signs every request on the server with `BIFROST_SECRET`. See `services/bifrost/README.md` to deploy the engine and the gateway.
+
+## Theme
+
+The crimson-and-gold design system is forged from the 1VIZION RCRDS logo (`public/brand/ovr-logo.png`; also the favicon and nav mark). Tokens live at the top of `src/app/globals.css`. Page headers use `ParallaxHero`: deco rays, gold dust, an arch, the vector emblem (`VizionEmblem`) and the title sit at different depths, tilt in 3D with the pointer and move at different speeds on scroll. Reduced-motion settings turn the movement off.

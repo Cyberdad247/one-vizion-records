@@ -1,0 +1,20 @@
+# ACE Music V1 Flash engine. Listens on 127.0.0.1:23765 only; Bifrost is the only way in.
+# Install acemusic first as the `ovr` user (see services/bifrost/README.md), then:
+#   sudo cp acemusic.service /etc/systemd/system/ && sudo systemctl enable --now acemusic
+[Unit]
+Description=ACE Music engine (One Vizion Records)
+After=network-online.target
+
+[Service]
+User=ovr
+WorkingDirectory=/home/ovr
+ExecStart=/home/ovr/.local/bin/acemusic serve --port 23765 --out /home/ovr/acemusic-songs
+Restart=on-failure
+RestartSec=10
+# Uncomment on a 10 GB NVIDIA card:
+# Environment=ACEMUSIC_LOW_VRAM=1
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

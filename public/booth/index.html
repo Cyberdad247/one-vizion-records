@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>One Vizion Records · Rhythm Booth</title>
-<meta name="claude:search" content="Rhythm game for One Vizion Records: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
+<meta name="claude:search" content="Rhythm game for One Vizion Records: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, the label's crimson-and-gold Vizion look, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -150,13 +150,16 @@ const THEMES={
  cyber:{name:'Neon Cyber',opt:'⚡ Neon Cyber',brand:'⚡ One Vizion · Cyber Rave',title:'Neon Cyber Booth',banner:'CYBER RAVE · ONE VIZION',bg:'#04020c',bgBot:'#16062c',gold:'#39ff14',cyan:'#00f5ff',line:'#311852',
   lanes:['#ff2a85','#39ff14','#00f5ff','#ffe600','#b5179e'],phases:['#ff2a85','#39ff14','#00f5ff','#ffe600'],gpuBg:[.015,.008,.048],gpu1:[1,.16,.52],gpu2:[.22,1,.08],gpu3:[0,.96,1],mode:3,sleigh:false,
   chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],bass:[110,87.31,130.81,98]},
+ vizion:{name:'Vizion Crimson',opt:'👁 Vizion Crimson',brand:'1VIZION RCRDS',title:'The Booth',banner:'1VIZION RCRDS',bg:'#12030a',bgBot:'#3d0711',gold:'#E9C766',cyan:'#F6DC8A',line:'#4a3410',
+  lanes:['#F6DC8A','#ff4d6d','#F5F0E8','#e8955a','#b98bff'],phases:['#D4AF37','#F6DC8A','#ff4d6d','#FFF3C4'],gpuBg:[.05,.008,.02],gpu1:[.91,.78,.4],gpu2:[.55,.08,.15],gpu3:[1,.95,.77],mode:4,sleigh:false,
+  chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],bass:[110,87.31,130.81,98]},
  obsidian:{name:'Obsidian Gold',opt:'⬡ Obsidian Gold',brand:'⬡ One Vizion Records',title:'The Booth',banner:'ONE VIZION RECORDS',bg:'#05040a',bgBot:'#150b24',gold:'#d9b25a',cyan:'#7df3ff',line:'#3a2f18',
   lanes:['#f5c453','#ff4fa3','#ff5c5c','#52e0ff','#a98bff'],phases:['#c9a24b','#f5c453','#ff4fa3','#7df3ff'],gpuBg:[.02,.018,.035],gpu1:[.85,.7,.35],gpu2:[.62,.31,.87],gpu3:[0,.9,1],mode:0,sleigh:false,
   chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],bass:[110,87.31,130.81,98]}};
 const THEME_KEYS=Object.keys(THEMES);
 /* ---------- booth config (set from the Developer panel or the site's admin Booth tab) ---------- */
 const FEATS={upload:'Load .mp4',studio:'Chart Studio',watch:'Watch mode',practice:'Practice',exportBeatmap:'Export beatmap',webgpu:'WebGPU background',stats:'FPS and GPU badges'};
-const CFG_DEFAULT={schema:'ovr.booth-config.v1',theme:{mode:'auto',enabled:['christmas','nye','cyber','obsidian']},branding:{brand:'',banner:'',title:''},defaults:{level:0,speed:'auto',noFail:false},
+const CFG_DEFAULT={schema:'ovr.booth-config.v1',theme:{mode:'auto',enabled:['christmas','nye','vizion','cyber','obsidian']},branding:{brand:'',banner:'',title:''},defaults:{level:0,speed:'auto',noFail:false},
  features:{upload:true,studio:true,watch:true,practice:true,exportBeatmap:true,webgpu:true,stats:true},gameplay:{hitWindow:1,graduateAt:85,relaxGraduateAt:75},catalog:{builtIn:true,trackIds:[]}};
 /* untrusted input: same rules as src/lib/booth-config.ts on the site */
 function cleanCfg(x){const d=JSON.parse(JSON.stringify(CFG_DEFAULT));if(!x||typeof x!=='object'||Array.isArray(x))return d;
@@ -176,8 +179,8 @@ function cleanCfg(x){const d=JSON.parse(JSON.stringify(CFG_DEFAULT));if(!x||type
  if(Array.isArray(ca.trackIds))d.catalog.trackIds=[...new Set(ca.trackIds.filter(v=>typeof v==='string'&&/^[0-9a-f-]{36}$/i.test(v)))].slice(0,100);
  return d}
 let CFG=cleanCfg({});
-/* Dec 1-26 Christmas, Dec 27-Jan 1 New Year's Eve, otherwise the label's own Obsidian Gold */
-function seasonFor(d){const m=d.getMonth(),dy=d.getDate();if((m===11&&dy>=27)||(m===0&&dy<=1))return'nye';if(m===11)return'christmas';return'obsidian'}
+/* Dec 1-26 Christmas, Dec 27-Jan 1 New Year's Eve, otherwise the label's own Vizion Crimson */
+function seasonFor(d){const m=d.getMonth(),dy=d.getDate();if((m===11&&dy>=27)||(m===0&&dy<=1))return'nye';if(m===11)return'christmas';return'vizion'}
 const SEASON=seasonFor(new Date());
 let themeKey=SEASON;try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&sv.s===SEASON&&THEMES[sv.k])themeKey=sv.k}catch(e){}
 let T=THEMES[themeKey];
@@ -649,6 +652,7 @@ function drawAmbient(c,w,h,now,dt,P){
  for(let i=0;i<P.length;i++){const p=P[i];
   if(T.mode===1){p.y+=p.v*dt*(1+bass*.6);p.x+=Math.sin(now*1.3+p.w)*.02*dt;if(p.y>1.02){p.y=-.02;p.x=Math.random()}c.globalAlpha=.3+.45*(p.r/4.5);c.fillStyle='#fff';c.beginPath();c.arc(p.x*w,p.y*h,p.r,0,TAU);c.fill()}
   else if(T.mode===2){p.y-=p.v*dt*(1+bass);if(p.y<-.02){p.y=1.02;p.x=Math.random()}c.globalAlpha=.35+.4*Math.sin(now*6+p.w);c.fillStyle=p.c%2?'#ffe58f':'#fff';c.beginPath();c.arc(p.x*w,p.y*h,p.r*.85,0,TAU);c.fill()}
+  else if(T.mode===4){p.y-=p.v*.8*dt*(1+bass*.8);p.x+=Math.sin(now*.9+p.w)*.015*dt;if(p.y<-.02){p.y=1.02;p.x=Math.random()}c.globalAlpha=.25+.45*Math.abs(Math.sin(now*2+p.w));c.fillStyle=p.c%3?'#F6DC8A':'#ff4d6d';c.beginPath();c.arc(p.x*w,p.y*h,p.r*.7,0,TAU);c.fill()}
   else{p.y-=p.v*1.4*dt;if(p.y<-.02){p.y=1.02;p.x=Math.random()}c.globalAlpha=.4;c.fillStyle=LC[p.c];c.fillRect(p.x*w,p.y*h,p.r*1.2,p.r*1.2)}}
  c.globalAlpha=1}
 /* the geometric journey: one gate per beat, rushing toward the viewer */

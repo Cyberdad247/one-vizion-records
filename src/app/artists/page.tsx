@@ -1,6 +1,8 @@
 import Link from 'next/link';
-import { ARTISTS, isArtistCredit } from '@/lib/artists';
+import { isArtistCredit } from '@/lib/artists';
+import { getRoster } from '@/lib/roster';
 import { getTracks, type Track } from '@/lib/notebook';
+import ParallaxHero from '@/app/components/ParallaxHero';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,7 +16,8 @@ async function loadTracks(): Promise<Track[]> {
 
 export default async function ArtistsPage() {
     const tracks = await loadTracks();
-    const roster = ARTISTS.map(artist => ({
+    const { artists } = await getRoster();
+    const roster = artists.map(artist => ({
         ...artist,
         tracks: tracks.filter(track => isArtistCredit(track.artist, artist.name)),
     }));
@@ -22,31 +25,10 @@ export default async function ArtistsPage() {
     return (
         <div className="min-h-screen" style={{ background: 'var(--void)' }}>
 
-            {/* Page header */}
-            <div className="relative overflow-hidden" style={{ padding: '5rem 2rem 3rem', borderBottom: '1px solid #1a0f00' }}>
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{ background: 'radial-gradient(ellipse 60% 80% at 50% 0%, rgba(201,168,76,0.07) 0%, transparent 70%)' }}
-                />
-                <div className="relative max-w-6xl mx-auto">
-                    <div className="flex items-center gap-4 mb-4">
-                        <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, #3D2F10)' }} />
-                        <span className="font-mono text-[0.5rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
-                            One Vizion Records
-                        </span>
-                        <div className="h-px flex-1" style={{ background: 'linear-gradient(to left, transparent, #3D2F10)' }} />
-                    </div>
-                    <h1
-                        className="text-5xl md:text-7xl uppercase tracking-[0.2em] text-gold text-center"
-                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 600 }}
-                    >
-                        Featured Artists
-                    </h1>
-                    <p className="text-center font-mono text-[0.5rem] tracking-[0.5em] uppercase mt-3" style={{ color: '#7A6230' }}>
-                        The Roster · Christmas 26
-                    </p>
-                </div>
-            </div>
+            {/* Page header: parallax stage */}
+            <ParallaxHero eyebrow="One Vizion Records" title="Featured Artists">
+                <p className="font-mono text-[0.55rem] tracking-[0.5em] uppercase mt-4" style={{ color: '#B89A5A' }}>The roster</p>
+            </ParallaxHero>
 
             {/* Artist cards */}
             <div className="max-w-6xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-2 gap-8">

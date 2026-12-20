@@ -1,3 +1,5 @@
+import ParallaxHero from '@/app/components/ParallaxHero';
+
 const PILLARS = [
     {
         icon: '◆',
@@ -35,32 +37,14 @@ export default function AboutPage() {
     return (
         <div className="min-h-screen" style={{ background: 'var(--void)' }}>
 
-            {/* Hero */}
-            <div className="relative overflow-hidden" style={{ padding: '6rem 2rem 5rem', borderBottom: '1px solid #1a0f00' }}>
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{ background: 'radial-gradient(ellipse 80% 60% at 50% 0%, rgba(201,168,76,0.06) 0%, transparent 70%)' }}
-                />
-
-                {/* Chandelier decoration */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-24" style={{ background: 'linear-gradient(to bottom, #3D2F10, transparent)' }} />
-                <div className="absolute top-24 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full" style={{ background: '#C9A84C', boxShadow: '0 0 20px rgba(201,168,76,0.6)', transform: 'translateX(-50%)' }} />
-
-                <div className="relative max-w-4xl mx-auto text-center mt-8">
-                    <p className="font-mono text-[0.5rem] tracking-[0.7em] uppercase mb-6" style={{ color: '#7A6230' }}>
-                        One Vizion Records · Est. 2024
-                    </p>
-                    <h1
-                        className="text-5xl md:text-8xl uppercase tracking-[0.2em] text-gold mb-6"
-                        style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 600 }}
-                    >
-                        About Us
-                    </h1>
+            {/* Hero: parallax stage */}
+            <ParallaxHero eyebrow="One Vizion Records · Est. 2024" title="About Us">
+                <div className="mt-6">
                     <p className="text-base md:text-lg leading-relaxed max-w-2xl mx-auto" style={{ color: '#8A8070', fontFamily: 'var(--font-geist-sans)' }}>
                         One Vizion Records is a digital-first record label built at the intersection of luxury aesthetics, raw musical energy, and emerging AI technology. We are not just a label — we are an experience.
                     </p>
                 </div>
-            </div>
+            </ParallaxHero>
 
             {/* Mission statement */}
             <div className="max-w-4xl mx-auto px-6 py-20">

@@ -1,0 +1,25 @@
+# Bifrost gateway. Listens on 127.0.0.1:8787; nginx publishes it under /bifrost/.
+#   sudo cp bifrost.service /etc/systemd/system/ && sudo systemctl enable --now bifrost
+[Unit]
+Description=Bifrost trust gateway (One Vizion Records)
+After=network-online.target acemusic.service
+Wants=acemusic.service
+
+[Service]
+User=ovr
+WorkingDirectory=/opt/ovr-bifrost
+EnvironmentFile=/etc/ovr-bifrost.env
+ExecStart=/usr/bin/node /opt/ovr-bifrost/bifrost.mjs serve
+Restart=on-failure
+RestartSec=5
+# SIGTERM drains: Heimdall goes to RAGNAROK, jobs and the ledger are flushed.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/ovr-bifrost
+
+[Install]
+WantedBy=multi-user.target

@@ -1,18 +1,21 @@
 @import "tailwindcss";
 
-/* ── ONE VIZION RECORDS — OBSIDIAN GOLD DESIGN SYSTEM ────────────────────── */
+/* ── ONE VIZION RECORDS — CRIMSON EYE DESIGN SYSTEM ─────────────────────────
+   Forged from the 1VIZION RCRDS logo: oxblood velvet, crimson, metallic gold, ivory. */
 :root {
-  --void:            #000000;
-  --obsidian:        #0A0A0F;
-  --velvet:          #0D0810;
-  --smoke:           #1A1A28;
+  --void:            #0B0207;
+  --obsidian:        #14030B;
+  --velvet:          #2A0614;
+  --smoke:           #3A0A16;
+  --oxblood:         #3D0711;
 
-  --gold-sovereign:  #C9A84C;
-  --gold-shine:      #FFD275;
-  --gold-muted:      #7A6230;
-  --gold-rim:        #3D2F10;
+  --gold-sovereign:  #D4AF37;
+  --gold-shine:      #F6DC8A;
+  --gold-muted:      #9C7A2C;
+  --gold-rim:        #4A3410;
+  --gold-deep:       #8A6A1C;
 
-  --crimson:         #8B0030;
+  --crimson:         #8B1426;
   --fuchsia-pulse:   #d946ef;
   --cyan-stage:      #06b6d4;
 
@@ -55,7 +58,11 @@ html {
 }
 
 body {
-  background: var(--void);
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, rgba(110, 16, 31, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 50% at 50% 110%, rgba(61, 7, 17, 0.7) 0%, transparent 65%),
+    var(--void);
+  background-attachment: fixed;
   color: var(--pearl);
   font-family: var(--font-geist-sans, Arial, sans-serif);
   -webkit-font-smoothing: antialiased;
@@ -68,7 +75,8 @@ body {
 }
 
 .text-gold {
-  background: linear-gradient(135deg, var(--gold-sovereign) 0%, var(--gold-shine) 50%, var(--gold-sovereign) 100%);
+  /* metallic: dark edge, bright band, warm body, like the logo lettering */
+  background: linear-gradient(170deg, var(--gold-shine) 0%, #FFF3C4 22%, var(--gold-sovereign) 48%, var(--gold-deep) 62%, var(--gold-shine) 86%, var(--gold-sovereign) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -218,4 +226,65 @@ body {
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
+}
+
+/* ── Parallax stage (2D → 3D) ─────────────────────────────────────────────────
+   Layers read --px/--py (pointer, -1…1) and --sy (scroll, px) set by ParallaxHero.
+   Depth per layer: --d. Reduced motion keeps everything flat and still. */
+.vz-stage {
+  position: relative;
+  overflow: hidden;
+  perspective: 1100px;
+  perspective-origin: 50% 40%;
+  isolation: isolate;
+  --px: 0; --py: 0; --sy: 0;
+  background:
+    radial-gradient(ellipse 70% 90% at 50% 0%, rgba(139, 20, 38, 0.45) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(42, 6, 20, 0.9) 0%, rgba(11, 2, 7, 0.2) 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+.vz-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transform:
+    translate3d(calc(var(--px) * var(--d, 0) * 18px), calc(var(--sy) * var(--d, 0) * -0.35px + var(--py) * var(--d, 0) * 12px), 0)
+    rotateX(calc(var(--py) * var(--d, 0) * -6deg))
+    rotateY(calc(var(--px) * var(--d, 0) * 8deg));
+  transition: transform 0.25s ease-out;
+}
+.vz-rays {
+  background: repeating-conic-gradient(from 0deg at 50% 38%, rgba(212, 175, 55, 0.09) 0deg 3deg, transparent 3deg 15deg);
+  mask-image: radial-gradient(circle at 50% 38%, #000 0%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle at 50% 38%, #000 0%, transparent 62%);
+  animation: vz-spin 120s linear infinite;
+}
+.vz-dust {
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 30%, rgba(246, 220, 138, 0.8), transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(246, 220, 138, 0.6), transparent),
+    radial-gradient(2px 2px at 46% 18%, rgba(246, 220, 138, 0.7), transparent),
+    radial-gradient(1px 1px at 63% 58%, rgba(255, 243, 196, 0.7), transparent),
+    radial-gradient(1.5px 1.5px at 81% 26%, rgba(246, 220, 138, 0.6), transparent),
+    radial-gradient(1px 1px at 92% 78%, rgba(246, 220, 138, 0.5), transparent);
+  animation: vz-drift 18s ease-in-out infinite alternate;
+}
+.vz-arch {
+  inset: 8% 6% auto;
+  height: 84%;
+  border: 1px solid rgba(212, 175, 55, 0.18);
+  border-bottom: none;
+  border-radius: 50% 50% 0 0 / 22% 22% 0 0;
+}
+.vz-emblem-glow { filter: drop-shadow(0 0 28px rgba(212, 175, 55, 0.35)) drop-shadow(0 12px 30px rgba(0, 0, 0, 0.6)); }
+@keyframes vz-spin { to { rotate: 360deg; } }
+@keyframes vz-drift { from { translate: 0 0; } to { translate: -2% 3%; } }
+@keyframes vz-iris { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.vz-iris { transform-origin: 100px 62px; animation: vz-iris 4.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vz-layer { transform: none !important; transition: none; }
+  .vz-rays, .vz-dust, .vz-iris { animation: none; }
 }

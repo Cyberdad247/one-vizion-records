@@ -1,15 +1,19 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { findArtist, isArtistCredit } from '@/lib/artists';
+import { isArtistCredit } from '@/lib/artists';
+import { findRosterArtist } from '@/lib/roster';
 import { getTracks, type Track } from '@/lib/notebook';
 import ArtistTabs from '@/app/components/ArtistTabs';
+import { LABEL_LINKS } from '@/lib/label-links';
+import { sunoEmbedUrl, sunoIdFromAudioUrl } from '@/lib/suno';
 
 export const dynamic = 'force-dynamic';
 
 export default async function ArtistPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const artist = findArtist(slug);
-    if (!artist) notFound();
+    const found = await findRosterArtist(slug);
+    if (!found) notFound();
+    const { artist, albums } = found;
 
     let tracks: Track[] = [];
     try {
@@ -18,6 +22,21 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
         tracks = [];
     }
     const credits = tracks.filter(track => isArtistCredit(track.artist, artist.name));
+    const inAlbums = new Set(albums.flatMap(a => a.track_ids));
+    const sunoSongs = credits
+        .filter(track => !inAlbums.has(track.id))
+        .map(track => ({ track, id: sunoIdFromAudioUrl(track.audio_url) }))
+        .filter((s): s is { track: Track; id: string } => !!s.id)
+        .slice(0, 12);
+    const albumViews = albums.map(album => ({
+        album,
+        songs: album.track_ids
+            .map(id => tracks.find(t => t.id === id))
+            .filter((t): t is Track => !!t)
+            .map(t => ({ track: t, sunoId: sunoIdFromAudioUrl(t.audio_url) })),
+    }));
+    const sunoLink = artist.links?.suno ?? LABEL_LINKS.suno;
+    const youtubeLink = artist.links?.youtube ?? LABEL_LINKS.youtube;
 
     return (
         <div className="min-h-screen bg-black text-white overflow-x-hidden">
@@ -82,6 +101,65 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
 
             {/* Tracks · Archive · About */}
             <ArtistTabs artist={artist} tracks={credits} />
+
+            {/* Albums imported from Suno playlists */}
+            {albumViews.length > 0 && (
+                <section className="px-8 lg:px-16 pb-16" aria-labelledby="albums">
+                    <h2 id="albums" className="text-3xl uppercase tracking-[0.15em] mb-6" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 600 }}>
+                        Albums
+                    </h2>
+                    {albumViews.map(({ album, songs }) => (
+                        <div key={album.id} className="mb-10">
+                            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+                                <h3 className="text-2xl" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: artist.accent }}>{album.name}</h3>
+                                <a href={`https://suno.com/playlist/${album.suno_playlist_id}`} target="_blank" rel="noopener noreferrer" className="font-mono text-[0.55rem] tracking-[0.35em] uppercase" style={{ color: '#7A6230' }}>
+                                    {songs.length} songs · Suno ↗
+                                </a>
+                            </div>
+                            <ul className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                {songs.map(({ track, sunoId }) => (
+                                    <li key={track.id}>
+                                        {sunoId ? (
+                                            <iframe src={sunoEmbedUrl(sunoId)} title={`${track.title} on Suno`} loading="lazy" className="w-full" style={{ height: 240, border: '1px solid #1a0f00', background: '#000' }} allow="autoplay; clipboard-write" />
+                                        ) : (
+                                            <p style={{ color: '#F5F0E8' }}>{track.title}</p>
+                                        )}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    ))}
+                </section>
+            )}
+
+            {/* Suno players for this artist's Suno songs, plus channel links */}
+            <section className="px-8 lg:px-16 pb-16" aria-labelledby="on-suno">
+                <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <h2 id="on-suno" className="text-3xl uppercase tracking-[0.15em]" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#F5F0E8', fontWeight: 600 }}>
+                        {sunoSongs.length ? 'Listen on Suno' : 'Follow the label'}
+                    </h2>
+                    <div className="flex gap-3">
+                        <a href={sunoLink} target="_blank" rel="noopener noreferrer" className="font-mono text-[0.55rem] tracking-[0.35em] uppercase px-5 py-2.5" style={{ border: `1px solid ${artist.accent}`, color: artist.accent }}>Suno ↗</a>
+                        <a href={youtubeLink} target="_blank" rel="noopener noreferrer" className="font-mono text-[0.55rem] tracking-[0.35em] uppercase px-5 py-2.5" style={{ border: '1px solid #3D2F10', color: '#C9A84C' }}>YouTube ↗</a>
+                    </div>
+                </div>
+                {sunoSongs.length > 0 && (
+                    <ul className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        {sunoSongs.map(({ track, id }) => (
+                            <li key={id}>
+                                <iframe
+                                    src={sunoEmbedUrl(id)}
+                                    title={`${track.title} on Suno`}
+                                    loading="lazy"
+                                    className="w-full"
+                                    style={{ height: 240, border: '1px solid #1a0f00', background: '#000' }}
+                                    allow="autoplay; clipboard-write"
+                                />
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </section>
 
             {/* Back to venue */}
             <div className="text-center pb-20">
