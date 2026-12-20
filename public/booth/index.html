@@ -920,7 +920,7 @@ function applyConfig(c){
 function postRow(R){if(!PARENT||ROLE!=='player'||R.watch||R.studio||!R.score)return'';
  return`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`}
 function afterSet(R){post({type:'ovr:result',result:R});
- {const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
+ {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
    b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;b.textContent='Loading '+nx.title+'…';await loadTrack(nx.id);if(curTrackId===nx.id){auto=false;start()}else{b.disabled=false;b.textContent='Next in the set: '+nx.title}};const sr=$('#songrow');(sr&&sr.parentNode?sr.parentNode.insertBefore(b,sr):g.after(b))}}const pb=$('#post');if(!pb)return;const pn=$('#pname');
  try{pn.value=localStorage.getItem('ovr_display_name')||''}catch(e){}
