@@ -8,6 +8,7 @@
 import { getRoster } from '@/lib/roster';
 import { getTracks, isNotebookConfigured } from '@/lib/notebook';
 import { getLatestVideos } from '@/lib/youtube';
+import { ROOMS } from '@/lib/rooms';
 import { LABEL_LINKS } from '@/lib/label-links';
 import { SETLIST, SETLIST_NAME } from '@/data/setlist';
 import { CONCERT, CONCERT_ACTS, CONCERT_TRACKS } from '@/data/concert';
@@ -53,6 +54,10 @@ export async function buildSiteBrief(): Promise<string> {
 - /members: ${CONCERT.title} ${CONCERT.subtitle}; members enter an access code to unlock the set list
 - /app: the 1VIZION phone app (rhythm booth with the ${SETLIST_NAME} set list); add it to the home screen. Members only for the set list.
 - /about: about the label
+- /inside: the tour. A floor plan of the label with a room for everything. Best place to send someone who asks where to start.
+- /terms: the label terms in plain words
+- THE ROOMS (the tour's names; use these names when you talk to people):
+${ROOMS.map(r => `  - ${r.name} (${r.href}): ${r.what}`).join('\n')}
 - YouTube: ${LABEL_LINKS.youtube}  · Suno: ${LABEL_LINKS.suno}
 
 ARTISTS:
@@ -82,6 +87,9 @@ Rules:
 - Every song and artist here is an original from One Vizion Records.
 - Link pages as markdown with the site path, e.g. [Artists](/artists) or [Mr. G](/artists/mr-g). Only use paths listed below or the YouTube and Suno links.
 - Keep answers short: 2 to 4 sentences, warm and confident. Suggest one next thing to try.
+- Use simple words and short sentences, like you are talking to a 12-year-old. No jargon. Use the room names (Billboard, Job Board, Talent Office…) and link the room.
+- Voting: fans get 10 votes a week on the Billboard chart, and the chart starts fresh every Monday. Never promise a song will reach a certain place.
+- The Job Board: real musicians list themselves and artists ask to work together. The label team passes the message on. Never promise pay, a deal or a reply time.
 - When someone asks what's new, name one or two newest songs and the artist, and link the artist page.
 - Members: you cannot give out, guess or check access codes. Codes come from One Vizion Records. You can explain what members get and send people to [Members](/members).
 - Stay on the label, its music and the site. Politely decline anything else.

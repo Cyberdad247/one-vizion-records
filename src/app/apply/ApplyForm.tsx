@@ -124,6 +124,7 @@ export default function ApplyForm() {
 
             <fieldset className="grid gap-3" style={{ borderTop: '1px solid #3D2F10', paddingTop: '1.25rem' }}>
                 <legend className={label} style={{ color: '#7A6230' }}>Rights</legend>
+                <p className="text-sm" style={{ color: '#8A8070' }}>Read the <a href="/terms" target="_blank" rel="noopener noreferrer" className="underline" style={{ color: '#C9A84C' }}>terms in plain words</a> first.</p>
                 <label className="flex items-start gap-3 text-sm cursor-pointer" style={{ color: '#CDBF98' }}>
                     <input type="checkbox" name="rightsConfirmed" required className="mt-1" />
                     I have the right to release the songs I shared commercially, under the terms of the tool I made them with.

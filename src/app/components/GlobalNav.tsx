@@ -6,12 +6,14 @@ import SpotlightSearch from './SpotlightSearch';
 
 const NAV_LINKS = [
     { href: '/', label: 'Venue' },
+    { href: '/inside', label: 'Tour' },
     { href: '/artists', label: 'Artists' },
-    { href: '/catalog', label: 'Catalog' },
+    { href: '/charts', label: 'Charts' },
+    { href: '/catalog', label: 'Listen' },
     { href: '/watch', label: 'Watch' },
+    { href: '/jobs', label: 'Jobs' },
     { href: '/members', label: 'Members' },
     { href: '/apply', label: 'Join' },
-    { href: '/about', label: 'About' },
 ];
 
 function NavLink({ href, label }: { href: string; label: string }) {

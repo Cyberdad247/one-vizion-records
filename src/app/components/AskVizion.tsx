@@ -8,7 +8,7 @@ import { LABEL_LINKS } from '@/lib/label-links';
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 const HIDDEN = ['/admin', '/login'];
-const STARTERS = ["What's new?", 'Who are the artists?', 'What is Christmas 26?', 'How do I get the app?'];
+const STARTERS = ['Where do I start?', 'How do I vote?', 'How do I join the label?', 'I need a musician'];
 const GREETING: Msg = { role: 'assistant', content: "I'm Vizion. I can show you around, introduce the artists and point you to the newest songs. What are you in the mood for?" };
 const OUTSIDE = new Set<string>([LABEL_LINKS.youtube, LABEL_LINKS.suno]);
 
@@ -47,6 +47,12 @@ export default function AskVizion() {
 
     useEffect(() => {
         fetch('/api/concierge').then(r => r.json()).then(d => setEnabled(!!d.enabled)).catch(() => setEnabled(false));
+    }, []);
+    // Other parts of the site (the tour) can open the chat with: window.dispatchEvent(new CustomEvent('ovr:open-guide')).
+    useEffect(() => {
+        const openIt = () => setOpen(true);
+        window.addEventListener('ovr:open-guide', openIt);
+        return () => window.removeEventListener('ovr:open-guide', openIt);
     }, []);
     useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [msgs, open]);
     useEffect(() => { if (open) field.current?.focus(); }, [open]);

@@ -39,4 +39,45 @@ create table if not exists label_artists (
     joined_at timestamptz not null default now(),
     application_id uuid references artist_applications(id)
 );
+create table if not exists chart_votes (
+    song_id text not null,
+    voter text not null,
+    week text not null,
+    created_at timestamptz not null default now(),
+    primary key (song_id, voter, week)
+);
+create index if not exists chart_votes_week_idx on chart_votes (week, song_id);
+create table if not exists musicians (
+    id uuid primary key default gen_random_uuid(),
+    created_at timestamptz not null default now(),
+    status text not null default 'pending' check (status in ('pending','approved','declined')),
+    name text not null,
+    email text not null,
+    instruments jsonb not null default '[]'::jsonb,
+    styles jsonb not null default '[]'::jsonb,
+    bio text not null,
+    sample_url text not null,
+    availability text not null default 'open',
+    rate_note text,
+    ip_hash text,
+    admin_notes text,
+    reviewed_at timestamptz,
+    reviewed_by text
+);
+create index if not exists musicians_status_idx on musicians (status, created_at desc);
+create unique index if not exists musicians_email_uq on musicians (lower(email)) where status in ('pending','approved');
+create table if not exists collab_requests (
+    id uuid primary key default gen_random_uuid(),
+    created_at timestamptz not null default now(),
+    musician_id uuid not null references musicians(id) on delete cascade,
+    from_name text not null,
+    from_email text not null,
+    artist_name text,
+    message text not null,
+    status text not null default 'new' check (status in ('new','passed_on','closed')),
+    ip_hash text,
+    handled_at timestamptz,
+    handled_by text
+);
+create index if not exists collab_requests_status_idx on collab_requests (status, created_at desc);
 `;
