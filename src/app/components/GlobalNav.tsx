@@ -1,5 +1,6 @@
 "use client";
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import SpotlightSearch from './SpotlightSearch';
 
@@ -35,7 +36,7 @@ export default function GlobalNav() {
         >
             {/* OVR Brand */}
             <Link href="/" className="flex items-center gap-2 sm:gap-3 mr-1 sm:mr-6 shrink-0" aria-label="One Vizion Records home">
-                <span className="text-[#C9A84C] text-xs font-mono tracking-[0.4em]" aria-hidden="true">⬡</span>
+                <Image src="/brand/ovr-logo.png" alt="" width={28} height={28} priority className="rounded-sm" style={{ boxShadow: '0 0 12px rgba(212,175,55,0.35)' }} />
                 <span
                     className="uppercase tracking-[0.2em] sm:tracking-[0.25em] text-xs sm:text-sm leading-none whitespace-nowrap"
                     style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#C9A84C', fontWeight: 600 }}

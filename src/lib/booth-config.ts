@@ -2,7 +2,7 @@
 // The same rules run inside public/booth/index.html (cleanCfg), so a config is always safe to apply.
 // Safe to import from client and server code: no secrets, no server-only modules.
 
-export const BOOTH_THEMES = ['christmas', 'nye', 'cyber', 'obsidian'] as const;
+export const BOOTH_THEMES = ['christmas', 'nye', 'vizion', 'cyber', 'obsidian'] as const;
 export type BoothTheme = (typeof BOOTH_THEMES)[number];
 
 export const BOOTH_FEATURES = ['upload', 'studio', 'watch', 'practice', 'exportBeatmap', 'webgpu', 'stats'] as const;

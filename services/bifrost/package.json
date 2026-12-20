@@ -1,0 +1,14 @@
+{
+  "name": "ovr-bifrost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Trust gateway between the One Vizion Records site and the ACE Music engine",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node bifrost.mjs serve",
+    "verify": "node bifrost.mjs verify",
+    "keygen": "node bifrost.mjs keygen",
+    "test": "node --test test/bifrost.test.mjs"
+  }
+}
