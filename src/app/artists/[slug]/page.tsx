@@ -77,7 +77,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                     <div className="flex items-center gap-3 mb-4">
                         <div className="h-px w-12" style={{ background: artist.accent }} />
                         <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
-                            Artist Suite · Christmas 26
+                            {artist.badge ?? 'Artist Suite · Christmas 26'}
                         </span>
                     </div>
 

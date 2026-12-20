@@ -14,7 +14,9 @@ export interface ArtistProfile {
     quote?: string;
     archive: LegacyRelease[];
     /** Artist-specific channels. Pages fall back to the label's links. */
-    links?: { suno?: string; youtube?: string };
+    links?: { suno?: string; youtube?: string; spotify?: string; instagram?: string; website?: string };
+    /** Small line above the name on the artist page. */
+    badge?: string;
 }
 
 export const ARTISTS: ArtistProfile[] = [

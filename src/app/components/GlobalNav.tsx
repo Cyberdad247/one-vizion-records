@@ -10,6 +10,7 @@ const NAV_LINKS = [
     { href: '/catalog', label: 'Catalog' },
     { href: '/watch', label: 'Watch' },
     { href: '/members', label: 'Members' },
+    { href: '/apply', label: 'Join' },
     { href: '/about', label: 'About' },
 ];
 
