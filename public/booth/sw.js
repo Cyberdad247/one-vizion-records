@@ -1,6 +1,6 @@
 // Offline shell for the 1VIZION phone app. Pages, the set list and beat maps are network-first
 // with a cached fallback. The members API, audio and video always go to the network and are never cached.
-const CACHE = 'ovr-booth-v2';
+const CACHE = 'ovr-booth-v3';
 const SHELL = ['./index.html?app=1', './index.html', './manifest.webmanifest', './icons/app-192.png', './icons/app-512.png'];
 
 self.addEventListener('install', e => {
