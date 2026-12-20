@@ -3,13 +3,14 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { clearAdminToken, getAdminToken } from '@/lib/admin-client';
 import {
     Music, CheckCircle, AlertCircle, LogOut,
-    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, SlidersHorizontal, Wand2,
+    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, SlidersHorizontal, Wand2, UserPlus,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import BoothFrame from '../components/booth/BoothFrame';
 import StudioTab from './StudioTab';
+import ApplicationsTab from './ApplicationsTab';
 import { ARTISTS } from '@/lib/artists';
 
 type Track = {
@@ -33,7 +34,7 @@ type ScoreRow = {
     track_id?: string;
 };
 
-type Tab = 'upload' | 'library' | 'leaderboard' | 'booth' | 'studio';
+type Tab = 'upload' | 'library' | 'leaderboard' | 'booth' | 'studio' | 'applications';
 
 // ── Admin API helpers ───────────────────────────────────────────────────────
 function getAccessToken(): string {
@@ -670,6 +671,7 @@ export default function AdminPage() {
         { id: 'upload', label: 'Upload', Icon: Upload as IconComponent },
         { id: 'library', label: 'Library', Icon: Library as IconComponent },
         { id: 'leaderboard', label: 'Billboard', Icon: Trophy as IconComponent },
+        { id: 'applications', label: 'Applications', Icon: UserPlus as IconComponent },
         { id: 'studio', label: 'Studio', Icon: Wand2 as IconComponent },
         { id: 'booth', label: 'Booth', Icon: SlidersHorizontal as IconComponent },
     ];
@@ -754,6 +756,7 @@ export default function AdminPage() {
                 {tab === 'library' && <LibraryTab />}
                 {tab === 'leaderboard' && <LeaderboardTab />}
                 {tab === 'booth' && <BoothTab />}
+                {tab === 'applications' && <ApplicationsTab />}
                 {tab === 'studio' && <StudioTab />}
             </div>
         </div>

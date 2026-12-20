@@ -2,6 +2,7 @@
 // Server only (reads storage).
 import { ARTISTS, type ArtistProfile } from '@/lib/artists';
 import { getCollections, type Collection } from '@/lib/notebook';
+import { getLabelArtists } from '@/lib/label-artists';
 
 const ACCENTS = ['#38bdf8', '#f472b6', '#facc15', '#34d399', '#fb923c', '#c084fc'];
 
@@ -30,16 +31,18 @@ export interface Roster {
     albums: Collection[];
 }
 
-/** Fixed artists first, then playlist artists in the order they were imported. */
+/** Fixed artists first, then artists signed through an application, then playlist artists in the order they were imported. */
 export async function getRoster(): Promise<Roster> {
     let collections: Collection[] = [];
     try { collections = await getCollections(); } catch { collections = []; }
-    const taken = new Set(ARTISTS.map(a => a.slug));
-    const names = new Set(ARTISTS.map(a => a.name.toLowerCase()));
+    const signed = (await getLabelArtists()).filter(a => !ARTISTS.some(f => f.slug === a.slug));
+    const fixed = [...ARTISTS, ...signed];
+    const taken = new Set(fixed.map(a => a.slug));
+    const names = new Set(fixed.map(a => a.name.toLowerCase()));
     const extra = collections
         .filter(c => c.kind === 'artist' && !names.has(c.name.toLowerCase()))
         .map((c, i) => fromCollection(c, i, taken));
-    return { artists: [...ARTISTS, ...extra], albums: collections.filter(c => c.kind === 'album') };
+    return { artists: [...fixed, ...extra], albums: collections.filter(c => c.kind === 'album') };
 }
 
 export async function findRosterArtist(slug: string): Promise<{ artist: ArtistProfile; albums: Collection[] } | null> {

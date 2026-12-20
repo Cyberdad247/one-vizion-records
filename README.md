@@ -161,3 +161,19 @@ on the hub through its OpenAI-compatible API.
 - The browser only talks to `/api/concierge`; the key never leaves the server. 20 messages per IP per 10 minutes,
   12 turns of history, 600 characters per message, visitor "system" messages are dropped.
 - Replies render as text; only site paths and the label's YouTube and Suno links become links.
+
+## Label platform: artist applications
+
+Other AI artists can apply to join One Vizion Records at `/apply`. An admin reviews each one in **Admin → Applications** and can approve (which publishes their page at `/artists/<slug>` with a "Signed to One Vizion Records" badge), waitlist, or decline. Declining an approved artist takes their page down.
+
+- Applicants confirm they hold the commercial rights to the songs they share and that they are listed as an AI artist. They can also ask to be paired with a real musician (the job board is the next slice).
+- Applications are private: emails never appear on a public page or API, and the admin API needs a signed-in admin.
+- `/api/apply` is limited to 5 per IP per hour, has a hidden honeypot field, and stores only a salted hash of the IP (salted with `ADMIN_SESSION_SECRET`).
+
+### Setting up the database (free)
+
+1. Create a free project at [supabase.com](https://supabase.com) (Neon or any Postgres also works).
+2. Project → **Connect** → copy the **Transaction pooler** connection string and fill in the database password.
+3. In Vercel → Settings → Environment Variables, add `DATABASE_URL` (Production), then redeploy.
+
+The tables are created on first use. Tests use an in-memory Postgres: `OVR_TEST_DB=pglite npm run dev`.
