@@ -1,5 +1,5 @@
 import VenueGate from './components/VenueGate';
-import RhythmBooth from './components/booth/RhythmBooth';
+import BoothFrame from './components/booth/BoothFrame';
 
 export default function Home() {
     return (
@@ -10,7 +10,7 @@ export default function Home() {
                 className="overflow-hidden bg-black text-white"
                 style={{ height: 'calc(100dvh - 3.5rem)', marginBottom: '-7rem' }}
             >
-                <RhythmBooth />
+                <BoothFrame />
             </div>
         </>
     );

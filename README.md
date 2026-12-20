@@ -58,8 +58,8 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and
 
 ## Limits and headers
 
-- `/api/vote` POST: 30 writes per IP per minute. `/api/leaderboard` POST: 20 writes per IP per minute. `/api/admin/login` POST: 10 attempts per IP per 5 minutes. Extra requests get HTTP 429 with `Retry-After`. Counters live in server memory (per instance).
-- All responses send `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers (`next.config.ts`).
+- `/api/vote` POST: 30 writes per IP per minute. `/api/leaderboard` POST: 20 writes per IP per minute. `/api/admin/login` POST: 10 attempts per IP per 5 minutes. `/api/booth/media` GET: 30 requests per IP per minute. Extra requests get HTTP 429 with `Retry-After`. Counters live in server memory (per instance).
+- All responses send `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` and `Permissions-Policy` headers (`next.config.ts`). Pages send `X-Frame-Options: DENY`; `/booth/*` sends `SAMEORIGIN` and `frame-ancestors 'self'` so only this site can embed the booth.
 
 ## API routes
 
@@ -74,5 +74,32 @@ CI (`.github/workflows/ci.yml`) runs lint, typecheck and build on every push and
 | `/api/admin/me` | `GET` | admin token | Check admin access |
 | `/api/admin/tracks` | `POST`, `DELETE` | admin token | Create or delete a track |
 | `/api/onyx/albums` | `GET` | public | Album catalog |
+| `/api/booth-config` | `GET` | public | Rhythm booth settings |
+| `/api/admin/booth-config` | `PUT` | admin token | Save rhythm booth settings |
+| `/api/booth/media/[id]` | `GET` | public (rate-limited) | Same-origin copy of a catalog track's audio for beat analysis |
 
 Admin routes require `Authorization: Bearer <admin session token>`.
+
+## Rhythm booth
+
+The home page booth is a self-contained page, `public/booth/index.html`, embedded in a same-origin iframe by `src/app/components/booth/BoothFrame.tsx`. The page does all network calls; the booth only talks to it with `postMessage`.
+
+- **Settings:** stored as the `ovr:booth-config` note and read from `/api/booth-config`. `src/lib/booth-config.ts` holds the schema, defaults and the sanitizer. The booth applies the same rules (`cleanCfg`), so a bad value falls back to its default.
+- **Developer segment:** admin → **Booth** tab. It runs the live booth with its Developer panel open: theme (follow the date or fixed), which themes visitors can pick, header, banner and menu wording, default level, speed and no-fail, feature switches (upload, Chart Studio, Watch, Practice, export, WebGPU, stats badges), hit window, graduation thresholds, and which catalog songs appear. Changes preview immediately; **Save to site** publishes them.
+- **Songs:** the booth lists tracks from `/api/tracks`. It fetches a track's `audio_url` directly; when the host sends no CORS headers it falls back to `/api/booth/media/[id]`, which only serves tracks in the catalog. A track's `video_url` plays on the booth's screen and its cover shows when there is no video.
+- **Scores:** a finished set (not Watch mode, practice or a Chart Studio chart) offers **Post to Billboard**, which goes through `/api/leaderboard` with the visitor's guest id (`ovr_guest_id`).
+- **Default theme by date:** Christmas Dec 1–26, New Year's Eve Dec 27–Jan 1, Obsidian Gold otherwise. A visitor's own pick lasts until the season changes. A fixed theme in settings overrides both.
+
+Messages (same origin only):
+
+| Direction | Type | Payload |
+|---|---|---|
+| booth → page | `ovr:ready` | `{ version }` |
+| page → booth | `ovr:init` | `{ role: 'player' \| 'admin', config, tracks }` |
+| booth → page | `ovr:result` | score, accuracy, stars, rank, maxCombo, hit counts, level, theme, trackId, watch, studio |
+| booth → page | `ovr:submitScore` | `{ result, display_name }` → page replies `ovr:scoreSaved { ok, error? }` |
+| booth → page | `ovr:saveConfig` | `{ config }` (admin role) → page replies `ovr:saved { ok, error? }` |
+
+To update the booth, replace `public/booth/index.html` with the new single-file build. Opened on its own (outside the site), the booth keeps Developer settings in that browser only, which is handy for trying ideas before saving them here.
+
+The earlier React port (`src/app/components/booth/RhythmBooth.tsx`, `boothDraw.ts`, `src/lib/rhythm-booth/`) is no longer used by any page and can be removed in a later change.

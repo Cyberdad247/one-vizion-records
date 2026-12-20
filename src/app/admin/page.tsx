@@ -3,11 +3,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { clearAdminToken, getAdminToken } from '@/lib/admin-client';
 import {
     Music, CheckCircle, AlertCircle, LogOut,
-    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy,
+    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, SlidersHorizontal,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import BoothFrame from '../components/booth/BoothFrame';
 
 type Track = {
     id: string;
@@ -30,7 +31,7 @@ type ScoreRow = {
     track_id?: string;
 };
 
-type Tab = 'upload' | 'library' | 'leaderboard';
+type Tab = 'upload' | 'library' | 'leaderboard' | 'booth';
 
 // ── Admin API helpers ───────────────────────────────────────────────────────
 function getAccessToken(): string {
@@ -343,6 +344,22 @@ function LibraryTab() {
     );
 }
 
+// ── Booth Tab ─────────────────────────────────────────────
+// Developer segment: the live booth with its Developer panel open. Changes preview here;
+// "Save to site" stores them through /api/admin/booth-config for every visitor.
+function BoothTab() {
+    return (
+        <div>
+            <p className="font-mono text-xs mb-3" style={{ color: '#7A6230' }}>
+                Change settings in the Developer panel and play to preview them. Save to site publishes them to the home page booth.
+            </p>
+            <div style={{ height: '78vh', border: '1px solid #1a0f00' }}>
+                <BoothFrame role="admin" title="Rhythm booth developer preview" />
+            </div>
+        </div>
+    );
+}
+
 // ── Leaderboard Tab ─────────────────────────────────────────────────────────
 function LeaderboardTab() {
     const [scores, setScores] = useState<ScoreRow[]>([]);
@@ -541,6 +558,7 @@ export default function AdminPage() {
         { id: 'upload', label: 'Upload', Icon: Upload as IconComponent },
         { id: 'library', label: 'Library', Icon: Library as IconComponent },
         { id: 'leaderboard', label: 'Billboard', Icon: Trophy as IconComponent },
+        { id: 'booth', label: 'Booth', Icon: SlidersHorizontal as IconComponent },
     ];
 
     return (
@@ -622,6 +640,7 @@ export default function AdminPage() {
                 {tab === 'upload' && <UploadTab onSuccess={(title) => { setSuccessTitle(title); }} />}
                 {tab === 'library' && <LibraryTab />}
                 {tab === 'leaderboard' && <LeaderboardTab />}
+                {tab === 'booth' && <BoothTab />}
             </div>
         </div>
     );

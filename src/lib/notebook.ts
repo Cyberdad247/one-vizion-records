@@ -47,6 +47,7 @@ const NOTEBOOK_DESCRIPTION = 'One Vizion Records venue data (tracks, votes, scor
 const NOTE_TRACKS = 'ovr:tracks';
 const NOTE_VOTES = 'ovr:votes';
 const NOTE_SCORES = 'ovr:scores';
+const NOTE_BOOTH = 'ovr:booth-config';
 
 interface NotebookRow {
     id: string;
@@ -350,4 +351,16 @@ export async function submitScore(input: Omit<ScoreRecord, 'created_at'>): Promi
         await writeNoteRaw(NOTE_SCORES, JSON.stringify(scores));
         return record;
     });
+}
+
+// ── Rhythm booth config ─────────────────────────────────────────────────────
+
+/** Saved booth config as stored, or null when none has been saved. Sanitize before use. */
+export async function getBoothConfig(): Promise<unknown> {
+    const raw = await readNoteRaw(NOTE_BOOTH, '');
+    return raw ? parseJson<unknown>(raw, null) : null;
+}
+
+export async function saveBoothConfig(config: unknown): Promise<void> {
+    await withDataLock(() => writeNoteRaw(NOTE_BOOTH, JSON.stringify(config)));
 }
