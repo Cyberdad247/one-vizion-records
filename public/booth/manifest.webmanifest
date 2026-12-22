@@ -33,6 +33,14 @@
       "url": "/booth/index.html?app=1"
     },
     {
+      "name": "Artist merch",
+      "url": "/club.html#shop"
+    },
+    {
+      "name": "Masterclasses",
+      "url": "/club.html#learn"
+    },
+    {
       "name": "Listen online",
       "url": "/listen"
     }

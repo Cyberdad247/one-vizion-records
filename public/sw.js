@@ -1,7 +1,7 @@
 // Only immutable-in-this-version public game files. Never store arbitrary requests.
-const CACHE = 'ovr-booth-v5';
+const CACHE = 'ovr-booth-v6';
 const GAME = '/booth/index.html';
-const SHELL = [GAME, '/booth/rig.js', '/booth/live.js', '/booth/manifest.webmanifest',
+const SHELL = [GAME, '/club.html', '/register-game.js', '/booth/rig.js', '/booth/live.js', '/booth/manifest.webmanifest',
     '/booth/icons/app-192.png', '/booth/icons/app-180.png', '/booth/icons/app-512.png',
     '/booth/icons/app-maskable-512.png'];
 self.addEventListener('install', event => {
@@ -14,7 +14,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
     event.waitUntil((async () => {
         for (const name of await caches.keys()) {
-            if (/^ovr-booth-v[1-4]$/.test(name)) await caches.delete(name);
+            if (/^ovr-booth-v[1-5]$/.test(name)) await caches.delete(name);
         }
         await self.clients.claim();
     })());

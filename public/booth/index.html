@@ -139,6 +139,8 @@ header select option{background:#121217;color:#f1e7c8}
 <label><input type="checkbox" id="photoAck" required autocomplete="off">I have read and understand the seizure warning.</label>
 <button id="photoContinue" type="submit" disabled>Continue</button>
 <a target="_top" href="/listen">Leave game and listen to music</a>
+<a target="_top" href="/club.html#shop">Artist merch &amp; free wallpapers</a>
+<a target="_top" href="/club.html#learn">Masterclasses &amp; study group</a>
 </form></div>
 <div id="app" inert>
 <header><b id="brand">⬡ One Vizion Records</b><div class="hright"><select id="thm" aria-label="Party theme"></select><span id="hm">Rhythm Booth · 120 BPM</span><span id="gpu" class="pill">2D</span><span id="perf" class="pill">60 FPS</span><button class="hbtn" id="open-ed">Chart Studio</button><button class="hbtn" id="open-dev">Developer</button></div></header>
@@ -378,7 +380,7 @@ function end(){
  const acc=wsum/notes.length*100,r=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C',av=errN?errSum/errN*1000:0,tm=errN?`Average ${Math.abs(Math.round(av))} ms ${av>0?'late':'early'}`+(Math.abs(av)>=15?` <button class="sm" data-d="${Math.round(av)}">Apply ${av>0?'+':''}${Math.round(av)} ms</button>`:' · in sync'):'';
  let gm='';if(!auto){if(acc>=(LVL===0?CFG.gameplay.relaxGraduateAt:CFG.gameplay.graduateAt)&&LVL<3){gm='Graduated! Next up: '+LV[LVL+1].n+'.';$('#dif').value=LVL+1;try{localStorage.setItem('ovr-lv',LVL+1)}catch(e){}}else if(acc>=CFG.gameplay.graduateAt)gm='Top level cleared. You are playing at the highest level.';else if(acc<50&&LVL>0)gm='That was a tough one. A gentler level may feel better.'}
  const RES={score:sc,accuracy:+acc.toFixed(2),stars:Math.min(5,starN(sc)),rank:r,maxCombo:maxc,perfect:cnt.p,great:cnt.g,good:cnt.o,miss:cnt.m,level:LVL,levelName:LV[LVL].n,theme:themeKey,trackId:curTrackId,studio:!!studioChart,watch:auto};
- $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${completeTour()}${postRow(RES)}<button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
+ $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${completeTour()}${postRow(RES)}<p><a target="_top" style="color:#ffda87" href="/club.html#tips">Tip the label</a> · <a target="_top" style="color:#ffda87" href="/club.html#shop">Artist merch</a></p><button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
  $('#ov').style.display='grid';
  if(auto)$('#ov').innerHTML=`<div class="card"><h1>Watch complete</h1><p>That was the system playing the ${LV[LVL].n} level. Ready to try it yourself?</p><button id="go">Play this level</button><br><button id="wt" class="sm">Watch again</button></div>`;
  $('#go').before(optsEl);setOff(off);$('#go').onclick=()=>{auto=false;start()};const wt=$('#wt');if(wt)wt.onclick=()=>{auto=true;start()};
