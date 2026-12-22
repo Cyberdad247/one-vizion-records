@@ -113,7 +113,7 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every 8 hits changes the tunnel. Light up Vizionville as your streak grows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p><label>Scenery <select id="city-mode"><option value="tour">Vizionville</option><option value="still">Still skyline</option><option value="off">Classic</option></select></label></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
+<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every 8 hits changes the tunnel. Light up Vizionville as your streak grows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p><label>District <select id="destination"><option value="auto">Artist / auto tour</option><option value="tour">Tour all six</option><option value="0">Sovereign City</option><option value="1">December Boulevard</option><option value="2">Celestial Cathedral</option><option value="3">Royal District</option><option value="4">North Pole Arena</option><option value="5">Chaos Carnival</option></select></label><br><small>Auto follows the artist. Other songs travel every 16 beats.</small><br><small id="passport"></small></p><p><label>Scenery <select id="city-mode"><option value="tour">Vizionville</option><option value="still">Still skyline</option><option value="off">Classic</option></select></label></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
 <div id="edov"><div class="studio" role="dialog" aria-label="Chart Studio">
 <h2>Chart Studio</h2>
@@ -294,6 +294,7 @@ function scaleChart(ch,r){if(r===1)return;const k=1/r;ch.B*=k;ch.a*=k;ch.dur*=k;
 const mkN=(n,k)=>{const t=T0+n.t-curS0+(k?k*curL:0),d=n.d||0;return{t,l:n.l,d,e:t+d,s:0}};
 function addIter(k){for(const n of PR.nt)notes.push(mkN(n,k))}
 function start(){
+ beginDistrict();
  document.body.classList.add('playing');if(!ctx)initAudio();ctx.resume();clearInterval(timer);
  LVL=+$('#dif').value;{const q=LV[LVL];const hw=CFG.gameplay.hitWindow;W1=q.w[0]*hw;W2=q.w[1]*hw;W3=q.w[2]*hw;FG=LVL===0;TD=LVL<2}
  PR=nextPR;nextPR=null;const r=PR?PR.r:1,ch=makeChart(LVL);scaleChart(ch,r);
@@ -319,7 +320,7 @@ function end(){
  const acc=wsum/notes.length*100,r=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C',av=errN?errSum/errN*1000:0,tm=errN?`Average ${Math.abs(Math.round(av))} ms ${av>0?'late':'early'}`+(Math.abs(av)>=15?` <button class="sm" data-d="${Math.round(av)}">Apply ${av>0?'+':''}${Math.round(av)} ms</button>`:' · in sync'):'';
  let gm='';if(!auto){if(acc>=(LVL===0?CFG.gameplay.relaxGraduateAt:CFG.gameplay.graduateAt)&&LVL<3){gm='Graduated! Next up: '+LV[LVL+1].n+'.';$('#dif').value=LVL+1;try{localStorage.setItem('ovr-lv',LVL+1)}catch(e){}}else if(acc>=CFG.gameplay.graduateAt)gm='Top level cleared. You are playing at the highest level.';else if(acc<50&&LVL>0)gm='That was a tough one. A gentler level may feel better.'}
  const RES={score:sc,accuracy:+acc.toFixed(2),stars:Math.min(5,starN(sc)),rank:r,maxCombo:maxc,perfect:cnt.p,great:cnt.g,good:cnt.o,miss:cnt.m,level:LVL,levelName:LV[LVL].n,theme:themeKey,trackId:curTrackId,studio:!!studioChart,watch:auto};
- $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${postRow(RES)}<button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
+ $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${completeTour()}${postRow(RES)}<button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
  $('#ov').style.display='grid';
  if(auto)$('#ov').innerHTML=`<div class="card"><h1>Watch complete</h1><p>That was the system playing the ${LV[LVL].n} level. Ready to try it yourself?</p><button id="go">Play this level</button><br><button id="wt" class="sm">Watch again</button></div>`;
  $('#go').before(optsEl);setOff(off);$('#go').onclick=()=>{auto=false;start()};const wt=$('#wt');if(wt)wt.onclick=()=>{auto=true;start()};
@@ -334,6 +335,7 @@ function press(l,sys){
  best.s=1;if(best.d)best.holding=true;
  const g=bd<W1?'p':bd<W2?'g':'o',old=lv(),er=now-best.t;errSum+=er;errN++;errHist[errPtr]=er;errPtr=(errPtr+1)%12;if(errCount<12)errCount++;pulse=Math.min(1.2,pulse+(g==='p'?.5:.25));nod=1;hitL=l;hitT=clock();
  cnt[g]++;judged++;wsum+={p:1,g:.7,o:.4}[g];combo++;maxc=Math.max(maxc,combo);
+ if(combo>=8&&!auto&&!PR&&cityMode.value!=='off')earned.add(routeStop(cityBeat(clock())));
  if(combo%10===0&&combo<=30)fxAdd(2,'MULTIPLIER ×'+mult(),'#fff',true);
  sc+=Math.round({p:300,g:200,o:100}[g]*mult());rk=Math.min(1,rk+({p:.025,g:.02,o:.012}[g])*(surge?2:1));if(best.ph!==undefined){const q=phs[best.ph];q.h++;if(q.ok&&q.h===q.n){en=Math.min(1,en+.25);fxAdd(l,'+SURGE','#fff')}}
  pluck(LF[l],ctx.currentTime);fxAdd(l,{p:'PERFECT',g:'GREAT',o:'GOOD'}[g]+(g==='p'?'':er<0?' · early':' · late'),LC[l]);fx[fx.length-1].n=g==='p'?16:8;
@@ -698,13 +700,157 @@ const cityMode=$('#city-mode'),cityMotion=matchMedia('(prefers-reduced-motion: r
 try{const saved=localStorage.getItem('ovr-city');if(['tour','still','off'].includes(saved))cityMode.value=saved}catch{}
 cityMode.onchange=()=>{try{localStorage.setItem('ovr-city',cityMode.value)}catch{}};
 const cityStill=()=>cityMode.value==='still'||cityMotion.matches;
+// Artist districts. Only rendering consumes this state.
+const districts=[
+ ['Sovereign City','Vizion Wealth',/vizion[ _-]*wealth|sovereign/i,'#140927','#603160','#ffa33c','#ffe489','#52edff'],
+ ['December Boulevard','Julian Sol',/julian|alone december/i,'#050d29','#244888','#86d3f9','#e2faff','#ffbc67'],
+ ['Celestial Cathedral','Resonance',/resonance|sir jide|sir tayo|dame ife/i,'#0c0936','#573ab2','#e196ff','#fff0b8','#98fff5'],
+ ['Royal District','TRI Queens',/\btri\b|tri[_ -]*queens/i,'#19051f','#891547','#ff897b','#ffdb8b','#25ffc1'],
+ ['North Pole Arena','Mr. G & Breakout Boyz',/north pole|breakout|mr\.?[ _-]*g\b/i,'#021932','#00605b','#66edba','#fff1ce','#ff535b'],
+ ['Chaos Carnival','Chester Godfrey',/chester|godfre[ey]/i,'#200644','#7c227c','#ff6448','#ffde57','#35efff']
+];
+const destination=$('#destination');
+let artistStop=-1;
+function pickArtist(artist,title){
+ const i=districts.findIndex(d=>d[2].test(artist));
+ return i>=0?i:districts.findIndex(d=>d[2].test(title))
+}
+function routeStop(beat){
+ const choice=destination.value;
+ if(choice==='auto'&&artistStop>=0)return artistStop;
+ if(choice==='tour'||choice==='auto')return Math.floor(Math.max(0,beat)/16)%districts.length;
+ return Number(choice)||0
+}
+function cityBeat(now){return cityStill()?0:Math.max(0,(now-(playing?G0:0))/Math.max(.22,B))}
+function stopName(now){return districts[routeStop(cityBeat(now))][0]}
+try{const saved=localStorage.getItem('ovr-stop');if(['auto','tour','0','1','2','3','4','5'].includes(saved))destination.value=saved}catch{}
+destination.onchange=()=>{try{localStorage.setItem('ovr-stop',destination.value)}catch{}};
+const earned=new Set(),stamps=new Set();
+try{for(const n of JSON.parse(localStorage.getItem('ovr-passport')||'[]'))if(Number.isInteger(n)&&districts[n])stamps.add(n)}catch{}
+function showPassport(){
+ const out=$('#passport');
+ if(out)out.textContent='Tour passport · '+stamps.size+'/6 · '+(stamps.size===6?'All districts collected':stamps.size?[...stamps].map(i=>districts[i][0]).join(' / '):'Reach an 8-hit streak and finish the set to collect a district.');
+}
+showPassport();
+function completeTour(){
+ if(auto||PR||clock()<endT||!earned.size)return '';
+ const fresh=[...earned].filter(i=>!stamps.has(i));
+ if(!fresh.length)return '';
+ fresh.forEach(i=>stamps.add(i));showPassport();
+ try{localStorage.setItem('ovr-passport',JSON.stringify([...stamps]))}catch{}
+ return '<p class="gold">New stamps · '+fresh.map(i=>districts[i][0]).join(' / ')+'</p>'
+}
+function beginDistrict(){
+ earned.clear();
+ const song=visibleTracks().find(t=>t.id===curTrackId);
+ artistStop=pickArtist(song?.artist||'',song?.title||custom?.name||'');
+}
+function landmark(c,id,w,y,u,b,energy,level){
+ const [,,,night,,,gold,neon]=districts[id],pi=Math.PI;
+ c.save();c.translate(w/2+Math.sin(b*.105)*u*.026,y);c.scale(u/100,u/100);
+ const box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+ function path(p,f,width=0){
+  c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);
+  if(width){c.strokeStyle=f;c.lineWidth=width;c.stroke()}else{c.closePath();c.fillStyle=f;c.fill()}
+ }
+ function ring(x,y,r,f,width){c.lineWidth=width;c.strokeStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+ function spire(x,h,r,ink){
+  path([[x-r,0],[x-r,-h*.7],[x,-h],[x+r,-h*.7],[x+r,0]],night);
+  path([[x-r,-h*.7],[x,-h],[x+r,-h*.7]],ink,.42);
+  box(x-.23,-h,.46,h,ink);
+  for(let j=1;j<6;j++)box(x-r*.68,-h*.1*j,r*1.36,.3,ink)
+ }
+ if(id===0){
+  for(const s of [-1,1]){
+   spire(s*30,28,4,neon);spire(s*38,19,3,gold);spire(s*20,21,3,gold);
+   const x=s*30;
+   for(let j=1;j<5;j++)path([[x-4,-j*4],[x,-j*4+2],[x+4,-j*4]],gold,.42)
+  }
+  for(let j=0;j<3;j++){
+   const x=((b*5+j*31)%118)-59,Y=-23-j*3;
+   path([[x-9,Y],[x,Y]],neon,.18);path([[x-3,Y],[x,Y-1],[x+2,Y],[x,Y+.45]],gold)
+  }
+ }else if(id===1||id===4){
+  if(id===4){
+   for(let j=0;j<8;j++){
+    const p=[];for(let i=-55;i<=55;i+=2)p.push([i,-25+4*Math.sin(i*.09+b*.16)+Math.sin(i*.22)+j*.63]);
+    path(p,'#7bffd731',1)
+   }
+  }
+  for(const s of [-1,1]){
+   for(let j=0;j<4;j++){
+    const x=s*(14+j*10),h=(id===4?10:7)+j%2*4;
+    box(x-4,-h,8,h,night);path([[x-5,-h],[x,-h-5],[x+5,-h]],id===4?neon:'#354877');
+    path([[x-5,-h],[x,-h-5],[x+5,-h]],gold,.85);
+    for(let k=-1;k<=1;k++)box(x+k*2.3-.6,-h+1,1.25,2,'#ffca71')
+   }
+   const x=s*31;
+   if(id===4){
+    for(let k=0;k<4;k++){const Y=-28+k*5,r=4+k*1.4;
+     path([[x,Y],[x-r,Y+9],[x+r,Y+9]],'#073f37');path([[x-r,Y+9],[x,Y+10],[x+r,Y+9]],gold,.45);
+     for(let j=-1;j<2;j++)dot(x+j*r*.6,Y+7,.54,j?neon:gold)}
+    dot(x,-28,1+energy*.55,gold)
+   }else{
+    box(x-.4,-22,.8,22,night);box(x-3,-22,6,.6,night);
+    for(let j of [-2,2]){const g=c.createRadialGradient(x+j,-21,0,x+j,-21,5);g.addColorStop(0,'#ffd384');g.addColorStop(1,'#ff984000');dot(x+j,-21,5,g);dot(x+j,-21,.9,neon)}
+   }
+  }
+ }else if(id===2){
+  for(const s of [-1,1])for(let j=0;j<7;j++)spire(s*(16+j*4),16+15*Math.sin(j*pi/6),1.8,j%2?gold:neon);
+  for(let j=0;j<3;j++)ring(0,-16,10+j*1.6,j===1?gold:neon,.28);
+  for(let j=0;j<12;j++){const a=j*TAU/12+b*.07;ring(6*Math.cos(a),-16+6*Math.sin(a),3.6,gold,.35)}
+  dot(0,-16,1.5+energy,neon)
+ }else if(id===3){
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){const x=s*(21+j*10),h=j===1?22:14;
+    box(x-4,-h,8,h,night);dot(x,-h,4,gold);dot(x,-h,3.4,j===1?neon:'#ef3074');box(x-.2,-h-7,.4,5,gold);
+    for(let i=-1;i<2;i++)box(x+i*2-.35,-h+6,.7,6,gold)
+   }
+   for(let j=0;j<5;j++){const p=[];for(let i=0;i<=18;i++){
+    const t=i/18;p.push([s*(7+t*(9+j*2)),-t*(1-t)*(33+j*6+energy*10)])}
+    path(p,j%2?neon:gold,.26);dot(...p[Math.floor((b*.8+j*.2)%1*18)],.45,'white')
+   }
+  }
+ }else{
+  const x=-28,y=-15;
+  path([[x-7,0],[x,y],[x+7,0]],night,1.4);
+  for(let j=0;j<2;j++)ring(x,y,12+j,gold,.35);
+  for(let j=0;j<12;j++){
+   const a=j*pi/6+b*.12,X=x+13*Math.cos(a),Y=y+13*Math.sin(a);
+   path([[x,y],[X,Y]],neon,.18);box(X-1.25,Y,2.5,1.8,j%2?gold:neon)
+  }
+  dot(x,y,2,gold);
+  for(let j=0;j<3;j++){const x=14+j*13,h=j===1?24:16;
+   box(x-6,-10,12,10,night);
+   for(let k=-3;k<3;k++)path([[x,-h],[x+k*2.3,-10],[x+(k+1)*2.3,-10]],k%2?gold:'#ff2977');
+   path([[x,-h],[x,-h-4],[x+4,-h-3+Math.sin(b)]],neon)
+  }
+ }
+ c.restore()
+}
+function districtAir(c,id,w,h,b,level){
+ const d=districts[id],snow=id===1||id===4,n=snow?68:22;
+ c.save();
+ for(let i=0;i<n;i++){
+  const t=(i*.618+b*(.025+i%5*.006))%1;
+  const x=w*((i*.382+.023*Math.sin(i+b*.3)+1)%1),y=h*(snow?t:1-t);
+  c.globalAlpha=(.42+level*.09)*Math.sin(t*Math.PI);
+  c.fillStyle=snow?'#fff':d[6+i%2];
+  const r=(1+i%3)*Math.max(.65,w/950);
+  c.fillRect(x,y,r,snow?r:r*1.8)
+ }
+ c.restore()
+}
+
 function cityScene(c,w,h,now,stage=false){
  if(cityMode.value==='off'||w<60||h<60)return;
- const still=cityStill(),beat=still?0:(now-(playing?G0:0))/Math.max(.22,B);
+ const still=cityStill(),beat=cityBeat(now);
+ const id=routeStop(beat),d=districts[id];
  const level=still?0:Math.min(3,Math.max(0,vl)), surgeLight=still?0:od;
  const boost=still?0:Math.min(1,bass*.7+pulse*.65);
  const cx=w*.5,cy=h*(stage?.62:.30),unit=Math.min(w,h*1.25);
- const gold='#ffd685',accent=PC[Math.round(level)],light='#8cecff';
+ const gold=d[6],accent=level>2?PC[Math.round(level)]:d[7],light=d[7];
  // View translation and yaw. Project only positive depths with a fixed focal length.
  const yaw=.032*Math.sin(beat*.13),co=Math.cos(yaw),si=Math.sin(yaw);
  const eye=.44*Math.sin(beat*.105),f=unit*.82;
@@ -721,14 +867,14 @@ function cityScene(c,w,h,now,stage=false){
  }
  c.save();
  const sky=c.createLinearGradient(0,0,0,h);
- sky.addColorStop(0,'#060825');sky.addColorStop(stage?.54:.25,'#592454');
- sky.addColorStop(stage?.63:.31,'#ee825d');sky.addColorStop(stage?.7:.37,'#131330');sky.addColorStop(1,'#040512');
+ sky.addColorStop(0,d[3]);sky.addColorStop(stage?.54:.25,d[4]);
+ sky.addColorStop(stage?.63:.31,d[5]);sky.addColorStop(stage?.7:.37,'#131330');sky.addColorStop(1,'#040512');
  c.globalAlpha=stage?.98:.87;c.fillStyle=sky;c.fillRect(0,0,w,h);
  const sunX=cx+unit*(.19-yaw*.58),sunY=cy-Math.min(cy*.62,unit*.177),r=Math.min(cy*.24,unit*.063);
  const halo=c.createRadialGradient(sunX,sunY,0,sunX,sunY,r*2.8);
  halo.addColorStop(0,'#ffbc68');halo.addColorStop(1,'#ff704000');
  c.fillStyle=halo;c.fillRect(sunX-3*r,sunY-3*r,r*6,r*6);
- c.fillStyle='#ffe2aa';c.beginPath();c.arc(sunX,sunY,r,0,TAU);c.fill();
+ c.fillStyle=gold;c.beginPath();c.arc(sunX,sunY,r,0,TAU);c.fill();
  for(let i=0;i<52;i++){
   c.globalAlpha=.45+.23*Math.sin(beat*.6+i);
   c.fillStyle='#ffefcc';c.fillRect(((i*137.508)%101)/101*w,(i*29%79)/100*cy,1.5,1.5)
@@ -744,10 +890,11 @@ function cityScene(c,w,h,now,stage=false){
   c.fillStyle=seed%2?gold:light;c.globalAlpha=.28+.11*level+.14*boost;
   for(let l=1;l<=4;l++)c.fillRect(x+u*.2,y+H*l/5,u*.45,1.2)
  }
+ landmark(c,id,w,cy,Math.min(unit,cy*2.75),beat,boost,level);
  // A moving bridge. Recycle sections in camera space every four beats.
  // Reflections follow the road toward the horizon.
  const road=c.createLinearGradient(0,cy,0,h);
- road.addColorStop(0,'#613052');road.addColorStop(.32,'#211937');road.addColorStop(1,'#05091c');
+ road.addColorStop(0,d[4]);road.addColorStop(.32,'#211937');road.addColorStop(1,'#05091c');
  face([view(-3.6,-1.63,55),view(3.6,-1.63,55),view(3.6,-1.63,.8),view(-3.6,-1.63,.8)],road);
  const travel=((beat*.75%3)+3)%3;
  for(let i=13;i>=0;i--){
@@ -792,6 +939,15 @@ function cityScene(c,w,h,now,stage=false){
    const a=i*2.4,t=((i*.618+beat*.3)%1+1)%1;
    const ray=r=>[cx+Math.cos(a)*unit*r,cy+Math.sin(a)*unit*r];
    line(ray(.21+t*.46),ray(.22+t*.5),i%2?gold:light,1.4)
+  }
+ }
+ if(stage){
+  districtAir(c,id,w,h,beat,level);
+  const phase=beat%16;
+  if(!still&&beat>14&&routeStop(beat-2)!==routeStop(beat+2)){
+   const p=phase>8?(phase-14)/4:(phase+2)/4;
+   c.globalAlpha=.65*Math.sin(p*Math.PI);c.strokeStyle=gold;c.lineWidth=1.5+5*p;
+   c.beginPath();c.arc(cx,cy,unit*p*p,0,TAU);c.stroke();
   }
  }
  if(!stage){
@@ -879,13 +1035,14 @@ function drawB(now){
  c.fillStyle='#05030a';c.fillRect(sx,sy,sw,sh);
  g=c.createRadialGradient(cx,sy+sh/2,0,cx,sy+sh/2,sh*.9);g.addColorStop(0,col+(bass>.5?'88':'44'));g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(sx,sy,sw,sh);
  const hasV=vid&&custom&&vid.readyState>=2&&vid.videoWidth;
- if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{c.save();c.translate(sx,sy);cityScene(c,sw,sh,now,true);c.restore();gates(c,cx,sy+sh/2,sh*.6,now,.55);if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
+ if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{c.save();c.translate(sx,sy);cityScene(c,sw,sh,now,true);c.restore();c.save();if(cityMode.value!=='off')c.globalCompositeOperation='screen';gates(c,cx,sy+sh/2,sh*.6,now,cityMode.value==='off'?.55:.22);c.restore();if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
  const nb=36,bw=sw/nb;c.fillStyle=col;c.globalAlpha=vOn?.25:.55;
  for(let i=0;i<nb;i++){const v=an?fd[2+i*2]/255:.15+.1*Math.sin(now*3+i),bh=v*sh*(vOn?.14:.32);c.fillRect(sx+i*bw+1,sy+sh-bh,bw-2,bh)}
  c.globalAlpha=1;c.textAlign='center';c.fillStyle='#f1e7c8';c.letterSpacing='5px';
- if(!hasV){let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(CFG.branding.banner||T.banner).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(CFG.branding.banner||T.banner,cx,sy+sh*.14)}
+ if(!hasV){const heading=cityMode.value==='off'?(CFG.branding.banner||T.banner):stopName(now);let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(heading).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(heading,cx,sy+sh*.14)}
  c.letterSpacing='2px';c.font=`${Math.max(9,sh*.05)}px ui-monospace,Menlo,monospace`;c.fillStyle=col;
- if(!hasV)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
+ if(!hasV&&cityMode.value!=='off')c.fillText(districts[routeStop(cityBeat(now))][1].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22,sw*.88);
+ else if(!hasV)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
  if(playing&&combo>=8){c.globalAlpha=.9;c.fillStyle='#fff';c.font=`700 ${Math.max(16,sh*.14)}px ui-monospace,Menlo,monospace`;c.letterSpacing='0px';c.fillText('×'+combo,cx,sy+sh*.66);c.globalAlpha=1}
  if(!cityStill()&&flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
  if(!hasV){c.fillStyle='rgba(0,0,0,.18)';for(let y=sy;y<sy+sh;y+=4)c.fillRect(sx,y,sw,1)}
@@ -950,6 +1107,7 @@ function drawB(now){
   c.beginPath();c.arc(wx,spy+sph*.7,spw*.33*(1+bass*.22),0,6.2832);c.fillStyle='#15101e';c.fill();c.lineWidth=2;c.globalAlpha=.6+bass*.4;c.stroke();c.globalAlpha=1}
  {const n=Math.max(8,Math.round(w/34)),cr=Math.min(h*.035,w/n*.4);
   for(let i=0;i<n;i++){const x=(i+.5)/n*w,bb=Math.abs(Math.sin(now*Math.PI/B+i*1.7))*h*.014*(.3+rk)*(1+vl*.4),y=h*.995-bb;
+   if(cityMode.value!=='off'&&i%2===0){const wave=cityStill()?0:Math.sin(now*3+i);c.strokeStyle=districts[routeStop(cityBeat(now))][7];c.lineWidth=2;c.beginPath();c.moveTo(x,y-cr);c.lineTo(x+cr*wave,y-cr*(1.5+vl*.4));c.stroke()}
    c.fillStyle='#07050c';c.strokeStyle='rgba(217,178,90,.35)';c.lineWidth=1;c.beginPath();c.arc(x,y,cr,0,6.2832);c.fill();c.stroke();
    if(vl>.8||hype>.2){const wv=Math.sin(now*4+i)*cr*.8;c.lineWidth=cr*.45;c.strokeStyle='#07050c';c.beginPath();c.moveTo(x+cr*.6,y);c.lineTo(x+cr*.9+wv,y-cr*2.1);c.stroke();if(vl>1.6){c.beginPath();c.moveTo(x-cr*.6,y);c.lineTo(x-cr*.9-wv,y-cr*2.1);c.stroke()}}}}
  const dtb=Math.min(.05,(performance.now()-lastB)/1e3||.016);lastB=performance.now();
