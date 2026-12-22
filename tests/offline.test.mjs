@@ -60,5 +60,6 @@ test('installable game and Creator Club have all offline assets, including corre
   assert.equal(simulate('/booth/live.js','cors','POST'), undefined);
   assert.equal(simulate('/booth/live.js','cors','GET',{range:'bytes=0-5'}), undefined);
   assert.equal(simulate('/private.mp3','cors'), undefined);
-  assert.match(await (await simulate('/members')).text(), /Connection lost/);
+  assert.equal(await (await simulate('/members')).text(), '/offline.html');
+  assert.match(readFileSync(publicFile('/offline.html'),'utf8'), /Connection lost/);
 });

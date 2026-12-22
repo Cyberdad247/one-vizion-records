@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
 import Listening from './Listening';
-export const metadata={title:'Listen • One Vizion Records',description:'Discover the label, play releases and share a favorite moment.'};
+import {seo} from '@/lib/site';
+export const metadata=seo('/listen','Listening room | One Vizion Records','Listen to independent AI artists, build a queue and share a song or timestamp with friends.');
 export default function Page(){return <Suspense fallback={<p>Opening the listening room…</p>}><Listening/></Suspense>}

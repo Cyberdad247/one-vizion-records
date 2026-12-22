@@ -1,10 +1,8 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import Tour from './Tour';
 
-export const metadata: Metadata = {
-    title: 'Walk inside · One Vizion Records',
-    description: 'Take a tour of the label. Nine rooms: listen, play, vote, join, and find real musicians. Tap a room to see what it is for.',
-};
+export const metadata: Metadata = seo('/inside','Walk inside · One Vizion Records','Take a tour of the label. Nine rooms: listen, play, vote, join, and find real musicians. Tap a room to see what it is for.');
 
 export default function InsidePage() {
     return (

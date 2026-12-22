@@ -7,11 +7,21 @@ import ArtistTabs from '@/app/components/ArtistTabs';
 import { LABEL_LINKS } from '@/lib/label-links';
 import { sunoEmbedUrl, sunoIdFromAudioUrl } from '@/lib/suno';
 
+import {cache} from 'react';
+import {absolute,schema,seo} from '@/lib/site';
+const lookup=cache(findRosterArtist);
+export async function generateMetadata({params}:{params:Promise<{slug:string}>}){
+    const {slug}=await params;
+    const result=await lookup(slug);
+    if(!result)return {robots:{index:false}};
+    const {artist}=result;
+    return seo('/artists/'+encodeURIComponent(slug),artist.name+' | One Vizion Records',artist.bio.slice(0,170));
+}
 export const dynamic = 'force-dynamic';
 
 export default async function ArtistPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
-    const found = await findRosterArtist(slug);
+    const found = await lookup(slug);
     if (!found) notFound();
     const { artist, albums } = found;
 
@@ -41,6 +51,10 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
     return (
         <div className="min-h-screen bg-black text-white overflow-x-hidden">
 
+            <script type="application/ld+json" dangerouslySetInnerHTML={{__html:schema({
+                '@context':'https://schema.org','@type':'ProfilePage',url:absolute('/artists/'+encodeURIComponent(slug)),
+                mainEntity:{'@type':'MusicGroup',name:artist.name,genre:artist.genre,description:artist.bio}
+            })}}/>
             {/* Artist hero */}
             <div
                 className="relative h-[60vh] min-h-[420px] flex items-end overflow-hidden"

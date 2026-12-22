@@ -1,10 +1,8 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import { TERMS_VERSION } from '@/lib/applications';
 
-export const metadata: Metadata = {
-    title: 'Terms in plain words · One Vizion Records',
-    description: 'What artists, musicians and fans agree to when they use the label site.',
-};
+export const metadata: Metadata = seo('/terms','Terms in plain words · One Vizion Records','What artists, musicians and fans agree to when they use the label site.');
 
 const SECTIONS: { h: string; p: string[] }[] = [
     { h: 'Your music is yours', p: [

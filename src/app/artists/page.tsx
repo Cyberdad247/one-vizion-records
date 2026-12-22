@@ -1,3 +1,5 @@
+import {seo} from '@/lib/site';
+export const metadata=seo('/artists','AI artists | One Vizion Records','Meet the One Vizion Records roster and explore artist biographies, genres, collaborations and releases.');
 import Link from 'next/link';
 import { isArtistCredit } from '@/lib/artists';
 import { getRoster } from '@/lib/roster';
@@ -15,8 +17,7 @@ async function loadTracks(): Promise<Track[]> {
 }
 
 export default async function ArtistsPage() {
-    const tracks = await loadTracks();
-    const { artists } = await getRoster();
+    const [tracks, {artists}] = await Promise.all([loadTracks(),getRoster()]);
     const roster = artists.map(artist => ({
         ...artist,
         tracks: tracks.filter(track => isArtistCredit(track.artist, artist.name)),
@@ -84,7 +85,7 @@ export default async function ArtistsPage() {
                                 {/* Live Christmas 26 credits */}
                                 <div>
                                     <p className="font-mono text-[0.4rem] tracking-[0.5em] uppercase mb-3" style={{ color: '#3D2F10' }}>
-                                        Christmas 26 · {artist.tracks.length} {artist.tracks.length === 1 ? 'track' : 'tracks'}
+                                        Catalog · {artist.tracks.length} {artist.tracks.length === 1 ? 'track' : 'tracks'}
                                     </p>
                                     {artist.tracks.length > 0 ? (
                                         <div className="flex flex-wrap gap-2">
@@ -100,7 +101,7 @@ export default async function ArtistsPage() {
                                         </div>
                                     ) : (
                                         <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#3D2F10' }}>
-                                            Live catalog offline
+                                            View artist profile
                                         </p>
                                     )}
                                 </div>

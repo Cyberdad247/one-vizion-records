@@ -1,0 +1,8 @@
+import {seo,schema,absolute} from '@/lib/site';
+export const metadata=seo('/academy','Free AI music masterclasses | Creator Club','Study audio prompting, US royalty basics, system prompting and Camelot-OS in twelve hands-on labs from One Vizion Records.','/concert/art/14.jpg');
+const units=[['Audio prompting','Write a music brief, map an arrangement and compare two takes.'],['US royalty basics','Separate recording and composition rights, trace payments and reconcile a sample statement.'],['System prompting','Test instructions for a release editor and identify missing permissions.'],['Camelot-OS for everyone','Practice a planner, maker and reviewer workflow with a partner.']];
+export default function Academy(){
+ const course={'@context':'https://schema.org','@type':'Course',name:'From prompt to premiere',description:metadata.description,provider:{'@type':'Organization',name:'One Vizion Records',url:absolute('/')},isAccessibleForFree:true,url:absolute('/academy')};
+ return <div className="ov-wrap ov-page"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:schema(course)}}/><p className="ov-tag">Creator Club · Free masterclass</p><h1>From prompt to premiere</h1><p>Four weeks. Twelve self-paced labs. Build a release kit using a phone or computer. Your notes stay in this browser, and you can export your workbook.</p><div className="ov-actions"><a className="ov-cta" href="/club.html#learn">Start the first lab</a><a href="/club.html#circle" className="ov-alt">Host a study group</a></div>
+ <div className="ov-pair">{units.map(([title,body],i)=><div key={title}><p className="ov-tag">Week 0{i+1}</p><h2>{title}</h2><p>{body}</p></div>)}</div></div>
+}

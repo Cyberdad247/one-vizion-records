@@ -1,13 +1,11 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import { LABEL_LINKS } from '@/lib/label-links';
 import { getLatestVideos, type YouTubeVideo } from '@/lib/youtube';
 import WatchPlayer from './WatchPlayer';
 import ParallaxHero from '@/app/components/ParallaxHero';
 
-export const metadata: Metadata = {
-    title: 'Watch · ONE VIZION RECORDS',
-    description: 'Latest videos and visualizers from the One Vizion Records YouTube channel.',
-};
+export const metadata: Metadata = seo('/watch','Watch · ONE VIZION RECORDS','Latest videos and visualizers from the One Vizion Records YouTube channel.');
 
 // Rebuild at most every 30 minutes; the feed is also cached for 30 minutes.
 export const revalidate = 1800;

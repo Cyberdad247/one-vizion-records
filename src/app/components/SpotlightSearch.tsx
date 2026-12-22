@@ -53,7 +53,7 @@ type Item = {
 };
 
 const QUICK_LINKS: Item[] = [
-    { key: 'link-venue', kind: 'link', label: 'Venue', sub: 'Live stage, jukebox and rhythm arena', href: '/' },
+    { key: 'link-venue', kind: 'link', label: 'Venue', sub: 'Live stage, jukebox and rhythm arena', href: '/venue' },
     { key: 'link-artists', kind: 'link', label: 'Artists', sub: 'The Christmas 26 roster', href: '/artists' },
     { key: 'link-catalog', kind: 'link', label: 'Catalog', sub: 'Christmas 26 and the archive', href: '/catalog' },
     { key: 'link-about', kind: 'link', label: 'About', sub: 'One Vizion Records', href: '/about' },
@@ -128,18 +128,15 @@ export default function SpotlightSearch() {
 
     // Debounced search request.
     useEffect(() => {
-        if (!open || !trimmed) {
-            setResults(null);
-            setLoading(false);
-            return;
-        }
+        if (!open || !trimmed) return;
         const controller = new AbortController();
-        setLoading(true);
         const timer = window.setTimeout(async () => {
             try {
                 const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, { signal: controller.signal });
                 if (!res.ok) throw new Error(`Search failed: ${res.status}`);
                 const data = (await res.json()) as SearchResponse;
+                if (controller.signal.aborted) return;
+                setActiveIndex(0);
                 setResults(data);
             } catch (err) {
                 if (!(err instanceof DOMException && err.name === 'AbortError')) {
@@ -189,7 +186,7 @@ export default function SpotlightSearch() {
         return [...trackItems, ...artistItems, ...albumItems];
     }, [trimmed, results]);
 
-    useEffect(() => { setActiveIndex(0); }, [items]);
+
 
     const navigate = useCallback((item: Item | undefined) => {
         if (!item) return;
@@ -289,7 +286,15 @@ export default function SpotlightSearch() {
                                     ref={inputRef}
                                     type="text"
                                     value={query}
-                                    onChange={e => setQuery(e.target.value)}
+                                    onChange={e => {
+                                        const next = e.target.value;
+                                        if (next.trim() !== trimmed) {
+                                            setResults(null);
+                                            setActiveIndex(0);
+                                            setLoading(Boolean(next.trim()));
+                                        }
+                                        setQuery(next);
+                                    }}
                                     placeholder="Search tracks, artists, albums"
                                     aria-label="Search tracks, artists and albums"
                                     role="combobox"

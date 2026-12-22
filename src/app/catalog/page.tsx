@@ -15,8 +15,7 @@ export default function CatalogPage() {
         fetchOnyxAlbums().then(data => {
             setAlbums(data);
             if (initial) setSearch(initial);
-            setLoading(false);
-        });
+        }).catch(()=>setAlbums([])).finally(()=>setLoading(false));
     }, []);
 
     const genres = useMemo(() => {
@@ -48,13 +47,13 @@ export default function CatalogPage() {
                         className="inline-block font-mono text-[0.6rem] tracking-[0.5em] uppercase mb-6 transition-colors hover:text-[#C9A84C]"
                         style={{ color: '#7A6230' }}
                     >
-                        ← Exit to Lobby
+                        ← Label home
                     </Link>
 
                     <div className="flex items-center gap-3 mb-2">
                         <div className="h-px w-12" style={{ background: '#C9A84C' }} />
                         <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
-                            Onyx Customs Archive
+                            One Vizion Records
                         </span>
                     </div>
 
@@ -62,7 +61,7 @@ export default function CatalogPage() {
                         className="text-5xl md:text-7xl uppercase tracking-widest text-gold mb-2"
                         style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 600 }}
                     >
-                        The Vault
+                        Album catalog
                     </h1>
 
                     <p className="font-mono text-[0.6rem] tracking-[0.4em] uppercase" style={{ color: '#7A6230' }}>

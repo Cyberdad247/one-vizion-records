@@ -90,6 +90,7 @@ async function api<T>(path: string, init?: { method?: string; body?: unknown }):
 
     const res = await fetch(`${cfg.url}${path}`, {
         method: init?.method ?? 'GET',
+        signal: AbortSignal.timeout(init?.method && init.method !== 'GET' ? 30000 : 5000),
         headers: {
             Authorization: `Bearer ${cfg.password}`,
             ...(init?.body !== undefined ? { 'Content-Type': 'application/json' } : {}),

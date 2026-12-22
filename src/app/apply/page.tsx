@@ -1,10 +1,8 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import ApplyForm from './ApplyForm';
 
-export const metadata: Metadata = {
-    title: 'Join the label · One Vizion Records',
-    description: 'AI artists: apply to sign with One Vizion Records. Get your own artist page, publicity, and the option of a real musician behind your work.',
-};
+export const metadata: Metadata = seo('/apply','Join the label · One Vizion Records','AI artists: apply to sign with One Vizion Records. Get your own artist page, publicity, and the option of a real musician behind your work.');
 
 const PERKS = [
     { title: 'Your own artist page', body: 'A page on the label site with your songs, your links and the One Vizion seal.' },

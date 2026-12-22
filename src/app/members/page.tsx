@@ -1,3 +1,4 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import ParallaxHero from '@/app/components/ParallaxHero';
@@ -8,10 +9,7 @@ import MemberGate from './MemberGate';
 import ConcertLineup from './ConcertLineup';
 import SignOut from './SignOut';
 
-export const metadata: Metadata = {
-    title: 'Members · ONE VIZION RECORDS',
-    description: 'Christmas 26: The Animated Concert. Members stream the set list and play it in the 1VIZION app.',
-};
+export const metadata: Metadata = seo('/members','Members · ONE VIZION RECORDS','Christmas 26: The Animated Concert. Members stream the set list and play it in the 1VIZION app.');
 
 // Reads the member cookie on every request.
 export const dynamic = 'force-dynamic';

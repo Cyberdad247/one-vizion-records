@@ -2,14 +2,13 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
+import "./label.css";
+import {base} from "@/lib/site";
 import { EngineProvider } from "./context/EngineContext";
 import { ModeProvider } from "./context/ModeContext";
 import SirConstantine from "./components/governance/SirConstantine";
-import DoorSequence from "./components/entrance/DoorSequence";
 import DJBooth from "./components/lobby/DJBooth";
-import SpotlightCursor from "./components/cursor/SpotlightCursor";
 import GlobalNav from "./components/GlobalNav";
-import PageTransition from "./components/PageTransition";
 import SiteFooter from "./components/SiteFooter";
 import AskVizion from "./components/AskVizion";
 
@@ -23,11 +22,13 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
-    manifest: "/booth/manifest.webmanifest",
+    metadataBase: new URL(base),
+    manifest: "/label.webmanifest",
+    robots: process.env.VERCEL_ENV==="preview" ? {index:false,follow:false} : undefined,
     icons: { apple: "/booth/icons/app-180.png" },
     appleWebApp: { capable: true, title: "1VIZION" },
-    title: "ONE VIZION RECORDS | The Grand Experience",
-    description: "Luxury Strategy and Raw Energy in the Digital Frequency.",
+    title: "One Vizion Records",
+    description: "Discover AI artists, releases and music education at One Vizion Records.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -38,14 +39,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                 <EngineProvider>
                     <ModeProvider>
                         <SirConstantine>
-                            <SpotlightCursor />
-                            <DoorSequence />
                             <DJBooth>
+                            <a className="ov-skip" href="#content">Skip to content</a>
                             <GlobalNav />
-                            <main className="pt-14 pb-28">
-                                <PageTransition>
+                            <main id="content" className="pt-14 pb-28">
                                     {children}
-                                </PageTransition>
                                 <SiteFooter />
                             </main>
                             </DJBooth>

@@ -55,10 +55,10 @@ export default function Listening(){
         {d.track&&<div className="flex gap-3 items-center flex-wrap py-4">
             <button className={btn} onClick={()=>d.track&&d.share(d.track,d.elapsed)}>Share current moment</button>
             <button className={btn} aria-pressed={d.repeat} onClick={()=>d.loop(!d.repeat)}>Repeat {d.repeat?'on':'off'}</button>
-            <label>Volume <input aria-label="Volume" type="range" min="0" max="1" step=".01" defaultValue={d.audio.current?.volume??1} onChange={e=>{if(d.audio.current)d.audio.current.volume=Number(e.target.value)}}/></label>
+            <label>Volume <input aria-label="Volume" type="range" min="0" max="1" step=".01" value={d.volume} onChange={e=>d.setVolume(Number(e.target.value))}/></label>
         </div>}
         {!slug&&!view&&!id&&<SunoPlayer/>}
-        {error?<p role="alert">The catalog is offline. <a href="/listen" className="underline">Retry</a></p>:!data?<p>Loading releases…</p>:list.length===0?<div className="border-y border-white/15 py-7">
+        {error?<p role="alert">The catalog is offline. <a className={primary} href={LABEL_LINKS.suno}>Listen on Suno ↗</a> <Link className={btn} href="/christmas-26">Concert previews</Link> <a href="/listen" className="underline">Retry</a></p>:!data?<p>Loading releases…</p>:list.length===0?<div className="border-y border-white/15 py-7">
             <p className="text-lg">{view==='saved'?'Tap a heart to save songs on this device.':view==='queue'?'Play a song to start your queue.':archive?'Full tracks are not in the public catalog.':'Explore our music on Suno while the catalog is being prepared.'}</p>
             {slug==='christmas-26'?<><Link className={btn} href="/members">Member listening</Link> <Link className={btn} href="/charts">Vote on the chart</Link>
             <ol className="mt-4">{CONCERT_TRACKS.map(t=><li key={t.n} className="py-2 border-b border-white/10">{t.n}. {t.title} · {t.cast.join(', ')} · {t.duration}</li>)}</ol></>:<div className="mt-4"><a className={primary} href={LABEL_LINKS.suno}>Listen on Suno ↗</a> <Link className={btn} href="/watch">Watch videos</Link></div>}

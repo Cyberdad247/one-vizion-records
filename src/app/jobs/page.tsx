@@ -1,10 +1,8 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import JobBoard from './JobBoard';
 
-export const metadata: Metadata = {
-    title: 'Job Board · One Vizion Records',
-    description: 'Real musicians for hire, and artists who need them. List yourself as a musician, or find a player for your song.',
-};
+export const metadata: Metadata = seo('/jobs','Job Board · One Vizion Records','Real musicians for hire, and artists who need them. List yourself as a musician, or find a player for your song.');
 
 export default function JobsPage() {
     return (

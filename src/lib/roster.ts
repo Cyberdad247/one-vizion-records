@@ -35,7 +35,7 @@ export interface Roster {
 export async function getRoster(): Promise<Roster> {
     let collections: Collection[] = [];
     try { collections = await getCollections(); } catch { collections = []; }
-    const signed = (await getLabelArtists()).filter(a => !ARTISTS.some(f => f.slug === a.slug));
+    const signed = (await getLabelArtists().catch(()=>[])).filter(a => !ARTISTS.some(f => f.slug === a.slug));
     const fixed = [...ARTISTS, ...signed];
     const taken = new Set(fixed.map(a => a.slug));
     const names = new Set(fixed.map(a => a.name.toLowerCase()));

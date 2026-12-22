@@ -1,13 +1,11 @@
+import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import { getChart } from '@/lib/charts';
 import ChartBoard from './ChartBoard';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-    title: 'Billboard · One Vizion Records',
-    description: 'The weekly fan chart. Vote for your favorite songs and watch them climb. A new chart starts every Monday.',
-};
+export const metadata: Metadata = seo('/charts','Billboard · One Vizion Records','The weekly fan chart. Vote for your favorite songs and watch them climb. A new chart starts every Monday.');
 
 export default async function ChartsPage() {
     const chart = await getChart();

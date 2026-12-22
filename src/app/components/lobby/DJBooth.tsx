@@ -22,10 +22,15 @@ function useDeck() {
     const [saved,setSaved] = useState<string[]>([]);
     const [repeat,loop] = useState(false);
     useEffect(()=>{
-        try {
-            const ids=JSON.parse(localStorage.getItem('ovr-favorites')||'[]');
-            if(Array.isArray(ids)) setSaved(ids.filter(id=>typeof id==='string'));
-        } catch { /* session only */ }
+        let current = true;
+        queueMicrotask(() => {
+            if (!current) return;
+            try {
+                const ids=JSON.parse(localStorage.getItem('ovr-favorites')||'[]');
+                if(Array.isArray(ids)) setSaved(ids.filter(id=>typeof id==='string'));
+            } catch { /* session only */ }
+        });
+        return () => { current = false; };
     },[]);
     function save(id:string){
         const ids=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];
@@ -62,7 +67,12 @@ function useDeck() {
         }catch(e){if((e as Error).name!=='AbortError') window.prompt('Copy song link',url)}
     }
     function status(value:boolean){setPlaying(value);engine.setIsPlaying(value)}
-    return {audio,queue,setQueue,track,playing,elapsed,duration,notice,message,saved,repeat,loop,save,start,play,skip,share,status,setElapsed,setDuration};
+    const [volume, rememberVolume] = useState(1);
+    function setVolume(value:number) {
+        if (audio.current) audio.current.volume=value;
+        rememberVolume(value);
+    }
+    return {volume,setVolume,audio,queue,setQueue,track,playing,elapsed,duration,notice,message,saved,repeat,loop,save,start,play,skip,share,status,setElapsed,setDuration};
 }
 const Deck=createContext<ReturnType<typeof useDeck>|null>(null);
 export function usePlayer(){
@@ -73,7 +83,7 @@ export function usePlayer(){
 export default function DJBooth({children}:{children:ReactNode}){
     const d=useDeck();
     const path=usePathname();
-    const hidden=path==='/' || /^\/(admin|login|app|members|watch)(\/|$)/.test(path);
+    const hidden=path==='/venue' || /^\/(admin|login|app|members|watch)(\/|$)/.test(path);
     const {audio,track}=d;
     useEffect(()=>{
         if(hidden) audio.current?.pause();
