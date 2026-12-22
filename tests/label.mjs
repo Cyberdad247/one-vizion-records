@@ -15,6 +15,11 @@ for(const width of [1440,390,320]){
 }
 await page.click('[aria-label="Open menu"]')
 await page.click('[aria-label="Close menu"]')
+await page.click('[aria-label="Open menu"]')
+if(await page.locator(".ov-guide-link").isVisible()){
+ await page.click(".ov-guide-link")
+ await page.click('[aria-label="Close the site guide"]')
+}else await page.keyboard.press("Escape")
 await page.click('[aria-label="Next sleeve"]')
 await page.click('.ov-object')
 await page.waitForFunction(()=>document.querySelector('dialog video')?.currentTime>0)

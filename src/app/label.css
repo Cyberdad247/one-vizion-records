@@ -93,3 +93,8 @@ button,summary{cursor:pointer}
 @media(max-width:760px){.ov-hero-inner{display:flex;flex-direction:column;align-items:stretch;gap:36px;padding:36px 0}.ov-intro h1{font-size:clamp(62px,15.3vw,84px);margin:19px 0}.ov-intro h1 br{display:none}.ov-hero{background:radial-gradient(ellipse at 75% 68%,#78223b,transparent 63%),#180d12}.ov-copy{width:100%}.ov-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px}.ov-pair,.ov-tracks{grid-template-columns:1fr}.ov-showcase{width:min(100%,480px);margin:auto}.ov-tools{gap:3px}.ov-brand{font-size:15px;gap:2px}.ov-brand svg{width:24px}.ov-member{font-size:12px;padding:6px 10px}.ov-play{font-size:12px;padding:6px 10px}.ov-grid h3{font-size:17px}.ov-grid p{font-size:14px}.ov-picks .ov-between>a{font-size:13px}.ov-actions{margin-top:19px}.ov-selector{margin-top:17px}.ov-menu{padding:16px}.ov-selector small,.ov-tag{font-size:10px}.ov-film{font-size:7vw}.ov-selector strong{font-size:16px}.ov-vinyl span{font-size:19px}}
 @media(max-width:370px){.ov-member{display:none}.ov-intro .ov-alt svg{display:none}.ov-actions{gap:7px}.ov-alt,.ov-cta{font-size:13px;padding:0 12px}.ov-brand{font-size:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.ov-object:is(:hover,:focus-visible) span{transform:none}}
+.ov-guide-link{display:none;text-align:left;font-size:15px;padding:13px 0;color:var(--honey);border-bottom:1px solid var(--rule)}
+@media(max-width:760px){
+ body:has(button[aria-label="Ask Vizion, the site guide"]) .ov-guide-link{display:block}
+ @supports selector(:has(*)){body:has(.ov-guide-link) button[aria-label="Ask Vizion, the site guide"]{display:none}}
+}

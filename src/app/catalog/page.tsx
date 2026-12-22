@@ -146,6 +146,7 @@ export default function CatalogPage() {
 }
 
 function AlbumCard({ album }: { album: OnyxAlbum }) {
+    const [broken,setBroken]=useState(false);
     return (
         <Link href={`/listen?album=${encodeURIComponent(album.slug)}`}
             className="block group cursor-pointer transition-all duration-300 hover:scale-[1.03]"
@@ -156,9 +157,10 @@ function AlbumCard({ album }: { album: OnyxAlbum }) {
         >
             {/* Cover art */}
             <div className="aspect-square relative overflow-hidden" style={{ background: '#0D0D12' }}>
-                {album.coverUrl ? (
+                {album.coverUrl && !broken ? (
                     <Image
                         src={album.coverUrl}
+                        onError={()=>setBroken(true)}
                         alt={album.album}
                         fill
                         className="object-cover group-hover:scale-105 transition-transform duration-500"

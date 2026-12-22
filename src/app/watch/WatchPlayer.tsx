@@ -37,7 +37,7 @@ export default function WatchPlayer({ videos }: { videos: YouTubeVideo[] }) {
                             className="w-full text-left group"
                         >
                             <div className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9', border: `1px solid ${v.id === active.id ? '#C9A84C' : '#1a0f00'}` }}>
-                                <Image src={v.thumbnail} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                                <span aria-hidden="true" className="absolute inset-0 grid place-items-center text-amber-200">▶ Play video</span><Image onError={e=>{e.currentTarget.style.visibility="hidden"}} src={v.thumbnail} alt="" fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
                             </div>
                             <p className="mt-2 text-sm leading-snug" style={{ color: '#F5F0E8' }}>{v.title}</p>
                             {v.published && (
