@@ -1,4 +1,5 @@
 'use client';
+import SunoPlayer from './SunoPlayer';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -38,7 +39,7 @@ export default function Listening(){
         <h1 className="text-5xl sm:text-7xl font-serif mt-4 mb-6 break-words">{title}</h1>
         {selected&&<div className="mb-6 flex flex-wrap gap-3 items-center">
             <span>{selected.artist}</span>
-            <button className={primary} onClick={()=>d.play(selected,tracks,at)}>Play {at?'from '+at+'s':'song'}</button>
+            <button className={primary} onClick={()=>d.play(selected,[selected,...tracks.filter(t=>t.id!==selected.id)],at)}>Play {at?'from '+at+'s':'song'}</button>
             <button className={btn} onClick={()=>d.share(selected,at)}>Share</button>
         </div>}
         {data&&id&&!selected&&<p role="status">This song is unavailable. Explore the label below.</p>}
@@ -56,6 +57,7 @@ export default function Listening(){
             <button className={btn} aria-pressed={d.repeat} onClick={()=>d.loop(!d.repeat)}>Repeat {d.repeat?'on':'off'}</button>
             <label>Volume <input aria-label="Volume" type="range" min="0" max="1" step=".01" defaultValue={d.audio.current?.volume??1} onChange={e=>{if(d.audio.current)d.audio.current.volume=Number(e.target.value)}}/></label>
         </div>}
+        {!slug&&!view&&!id&&<SunoPlayer/>}
         {error?<p role="alert">The catalog is offline. <a href="/listen" className="underline">Retry</a></p>:!data?<p>Loading releases…</p>:list.length===0?<div className="border-y border-white/15 py-7">
             <p className="text-lg">{view==='saved'?'Tap a heart to save songs on this device.':view==='queue'?'Play a song to start your queue.':archive?'Full tracks are not in the public catalog.':'Explore our music on Suno while the catalog is being prepared.'}</p>
             {slug==='christmas-26'?<><Link className={btn} href="/members">Member listening</Link> <Link className={btn} href="/charts">Vote on the chart</Link>
@@ -70,7 +72,7 @@ export default function Listening(){
             {results.map(t=>{
                 const sid=sunoIdFromAudioUrl(t.audio_url);
                 return <article key={t.id} className="flex flex-wrap gap-3 items-center border-t border-white/15 py-4">
-                    <button className={btn} aria-label={'Play '+t.title} onClick={()=>d.play(t,list)}>▶</button>
+                    <button className={btn} aria-label={'Play '+t.title} onClick={()=>d.play(t,results)}>▶</button>
                     <Link className="flex-1 min-w-32" href={trackLink(t.id)}><strong className={d.track?.id===t.id?'text-gold':''}>{t.title}</strong><span className="block text-sm opacity-75">{t.artist}</span></Link>
                     <div className="flex flex-wrap items-center gap-2 text-sm">
                     {sid&&<a className={btn} href={sunoSongUrl(sid)} target="_blank" rel="noreferrer">Suno ↗</a>}

@@ -47,7 +47,7 @@ export default function AskVizion() {
     const field = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        fetch('/api/concierge').then(r => r.json()).then(d => {setDirectory(d.mode==='directory');setEnabled(!!d.enabled)}).catch(() => setEnabled(false));
+        fetch('/api/concierge').then(r => r.json()).then(d => {setDirectory(d.mode==='directory');if(d.mode==='directory')setMsgs([{role:'assistant',content:'I’m the directory guide. Choose music, artists, membership or voting for a quick link. Live AI chat is offline.'}]);setEnabled(!!d.enabled)}).catch(() => setEnabled(false));
     }, []);
     // Other parts of the site (the tour) can open the chat with: window.dispatchEvent(new CustomEvent('ovr:open-guide')).
     useEffect(() => {

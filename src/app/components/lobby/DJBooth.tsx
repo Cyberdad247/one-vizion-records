@@ -43,6 +43,9 @@ function useDeck() {
         setQueue(list); setTrack(song); setElapsed(seconds); setDuration(0);
         engine.setCurrentTrack(song); engine.setBpm(song.bpm||120);
         el.src=song.audio_url;
+        if('mediaSession' in navigator && typeof MediaMetadata!=='undefined'){
+            navigator.mediaSession.metadata=new MediaMetadata({title:song.title,artist:song.artist,album:'One Vizion Records'});
+        }
         if(seconds>0) el.currentTime=seconds;
         start();
     }
@@ -80,6 +83,13 @@ export default function DJBooth({children}:{children:ReactNode}){
         function eager(e:Event){if(e.target instanceof HTMLMediaElement && e.target!==audio.current)pause()}
         return ()=>{document.removeEventListener('play',eager,true);window.removeEventListener('ovr:pause',pause)}
     },[path,hidden,audio]);
+    useEffect(()=>{
+        if(!track||hidden||!('mediaSession' in navigator))return;
+        const session=navigator.mediaSession;
+        session.setActionHandler('nexttrack',()=>d.skip(1));
+        session.setActionHandler('previoustrack',()=>d.skip(-1));
+        return ()=>{session.setActionHandler('nexttrack',null);session.setActionHandler('previoustrack',null)};
+    },[track,hidden,d]);
     const sid=sunoIdFromAudioUrl(track?.audio_url);
     return <Deck.Provider value={d}>
         {children}

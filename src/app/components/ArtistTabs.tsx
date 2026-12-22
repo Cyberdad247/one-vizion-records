@@ -1,7 +1,6 @@
 "use client";
 import { useRef, useState } from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { usePlayer } from './lobby/DJBooth';
 import { Play } from 'lucide-react';
 import type { ArtistProfile } from '@/lib/artists';

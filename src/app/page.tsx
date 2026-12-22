@@ -1,7 +1,11 @@
 import VenueGate from './components/VenueGate';
 import BoothFrame from './components/booth/BoothFrame';
 
-export default function Home() {
+import { redirect } from 'next/navigation';
+
+export default async function Home({searchParams}:{searchParams:Promise<{play?:string}>}) {
+    const {play}=await searchParams;
+    if(typeof play==='string'&&play)redirect('/listen?play='+encodeURIComponent(play));
     return (
         <>
             <VenueGate />
