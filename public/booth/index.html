@@ -113,7 +113,7 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
+<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every 8 hits changes the tunnel. Light up Vizionville as your streak grows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p><label>Scenery <select id="city-mode"><option value="tour">Vizionville</option><option value="still">Still skyline</option><option value="off">Classic</option></select></label></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
 <div id="edov"><div class="studio" role="dialog" aria-label="Chart Studio">
 <h2>Chart Studio</h2>
@@ -693,12 +693,122 @@ function gates(c,cx,cy,R,now,w){
  c.globalAlpha=1;c.shadowBlur=0;
 }
 
+// Vizionville • a single decorative pass behind the game. No calls to the chart RNG.
+const cityMode=$('#city-mode'),cityMotion=matchMedia('(prefers-reduced-motion: reduce)');
+try{const saved=localStorage.getItem('ovr-city');if(['tour','still','off'].includes(saved))cityMode.value=saved}catch{}
+cityMode.onchange=()=>{try{localStorage.setItem('ovr-city',cityMode.value)}catch{}};
+const cityStill=()=>cityMode.value==='still'||cityMotion.matches;
+function cityScene(c,w,h,now,stage=false){
+ if(cityMode.value==='off'||w<60||h<60)return;
+ const still=cityStill(),beat=still?0:(now-(playing?G0:0))/Math.max(.22,B);
+ const level=still?0:Math.min(3,Math.max(0,vl)), surgeLight=still?0:od;
+ const boost=still?0:Math.min(1,bass*.7+pulse*.65);
+ const cx=w*.5,cy=h*(stage?.62:.30),unit=Math.min(w,h*1.25);
+ const gold='#ffd685',accent=PC[Math.round(level)],light='#8cecff';
+ // View translation and yaw. Project only positive depths with a fixed focal length.
+ const yaw=.032*Math.sin(beat*.13),co=Math.cos(yaw),si=Math.sin(yaw);
+ const eye=.44*Math.sin(beat*.105),f=unit*.82;
+ function view(x,y,z){
+  const dx=x-eye,depth=si*dx+co*z;
+  const k=f/Math.max(.5,depth);
+  return [cx+(co*dx-si*z)*k,cy-y*k];
+ }
+ function line(a,b,color,width=1){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
+ }
+ function face(points,color){
+  c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();c.fill()
+ }
+ c.save();
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,'#060825');sky.addColorStop(stage?.54:.25,'#592454');
+ sky.addColorStop(stage?.63:.31,'#ee825d');sky.addColorStop(stage?.7:.37,'#131330');sky.addColorStop(1,'#040512');
+ c.globalAlpha=stage?.98:.87;c.fillStyle=sky;c.fillRect(0,0,w,h);
+ const sunX=cx+unit*(.19-yaw*.58),sunY=cy-Math.min(cy*.62,unit*.177),r=Math.min(cy*.24,unit*.063);
+ const halo=c.createRadialGradient(sunX,sunY,0,sunX,sunY,r*2.8);
+ halo.addColorStop(0,'#ffbc68');halo.addColorStop(1,'#ff704000');
+ c.fillStyle=halo;c.fillRect(sunX-3*r,sunY-3*r,r*6,r*6);
+ c.fillStyle='#ffe2aa';c.beginPath();c.arc(sunX,sunY,r,0,TAU);c.fill();
+ for(let i=0;i<52;i++){
+  c.globalAlpha=.45+.23*Math.sin(beat*.6+i);
+  c.fillStyle='#ffefcc';c.fillRect(((i*137.508)%101)/101*w,(i*29%79)/100*cy,1.5,1.5)
+ }
+ // Two parallax layers, stable silhouettes and illuminated roof spires.
+ for(let j=0;j<2;j++)for(let i=-19;i<=19;i++){
+  const u=w/34,x=cx+i*u-yaw*unit*(.4+j*.6),seed=(i+26)*31+j*13;
+  const H=Math.min(cy*.83,unit*(.035+(seed%11)*.009+Math.abs(i)*.003)*(j?.8:1.15));
+  const y=cy-H;
+  c.globalAlpha=1;c.fillStyle=j?'#100f29':'#372245';
+  c.fillRect(x,y,u+1,H+2);c.fillRect(x+.2*u,y-H*.15,u*.6,H*.18);
+  if(seed%4===0)line([x+u/2,y],[x+u/2,y-H*.4],gold,.9);
+  c.fillStyle=seed%2?gold:light;c.globalAlpha=.28+.11*level+.14*boost;
+  for(let l=1;l<=4;l++)c.fillRect(x+u*.2,y+H*l/5,u*.45,1.2)
+ }
+ // A moving bridge. Recycle sections in camera space every four beats.
+ // Reflections follow the road toward the horizon.
+ const road=c.createLinearGradient(0,cy,0,h);
+ road.addColorStop(0,'#613052');road.addColorStop(.32,'#211937');road.addColorStop(1,'#05091c');
+ face([view(-3.6,-1.63,55),view(3.6,-1.63,55),view(3.6,-1.63,.8),view(-3.6,-1.63,.8)],road);
+ const travel=((beat*.75%3)+3)%3;
+ for(let i=13;i>=0;i--){
+  const z=5.5+i*3-travel;
+  c.globalAlpha=.1+.09*boost;
+  line(view(-3.6,-1.63,z),view(3.6,-1.63,z),light,1);
+  c.globalAlpha=.42;
+  for(const stripe of [-1,1]){
+   line(view(stripe*2.85,-1.63,z),view(stripe*2.85,-1.63,z+1.3),gold,Math.max(1,9/z))
+  }
+  for(const side of [-1,1]){
+   const x=side*3.6;
+   const base=view(x,-2.6,z),top=view(x,1.85,z),far=view(x,1.85,z+3);
+   c.globalAlpha=.8;
+   face([base,top,view(x+side*.5,2.1,z),view(x+side*.5,-2.6,z)],'#0b0922');
+   c.globalAlpha=.4+.1*level;
+   line(top,base,accent,Math.max(1,13/z));
+   line(top,far,gold,Math.max(1,8/z));
+   for(let n=0;n<2;n++){
+    const y=-1.2-n*.43;
+    line(view(x,y,z),view(x,y,z+3),n?accent:light,Math.max(1,12/z))
+   }
+   c.globalAlpha=.34+.22*boost;
+   line(view(x,-1.63,z),view(side*5.5,-1.63,z),light,1);
+   if(level>.35){
+    c.globalAlpha=Math.min(.14,level*.055)+.055*surgeLight;
+    face([top,view(side*1.5+Math.sin(beat*.29+i),6,z),view(side*3+Math.sin(beat*.29+i),6,z)],accent)
+   }
+  }
+ }
+ // A rotating diamond beacon on each side, built from local vertices.
+ if(level>1||surgeLight>.1)for(const side of [-1,1]){
+  const a=beat*.27+side,s=Math.sin(a),k=Math.cos(a);
+  const vertex=(x,y,z)=>view(side*3.65+k*x-s*z,2.6+y,8+s*x+k*z);
+  const ring=[[.46,0],[0,.46],[-.46,0],[0,-.46]].map(([x,z])=>vertex(x,0,z));
+  c.globalAlpha=Math.min(.85,Math.max(0,level-1)*.35+surgeLight*.6);
+  for(let j=0;j<4;j++)for(const tip of [-1,1])line(ring[j],vertex(0,tip*.76,0),tip>0?gold:light,1.5)
+ }
+ if(surgeLight>.02){
+  c.globalAlpha=surgeLight*.52;
+  for(let i=0;i<30;i++){
+   const a=i*2.4,t=((i*.618+beat*.3)%1+1)%1;
+   const ray=r=>[cx+Math.cos(a)*unit*r,cy+Math.sin(a)*unit*r];
+   line(ray(.21+t*.46),ray(.22+t*.5),i%2?gold:light,1.4)
+  }
+ }
+ if(!stage){
+  const shade=c.createLinearGradient(0,0,0,h);
+  shade.addColorStop(0,'#05041765');shade.addColorStop(.31,'#06041899');shade.addColorStop(.8,'#040516ed');
+  c.globalAlpha=1;c.fillStyle=shade;c.fillRect(0,0,w,h)
+ }
+ c.restore()
+}
+
 function drawJ(now){
  const{c,w,h}=J;if(!w)return;
  const col=PC[Math.min(3,Math.round(vl))],cx=w/2,vy=h*.27,hy=h-102,W=Math.min(w*.94,520),LW=W/5;
  c.save();c.clearRect(0,0,w,h);
  if(!gpu.on){c.fillStyle=J.bgG;c.fillRect(0,0,w,h);const g=c.createRadialGradient(cx,vy,0,cx,vy,h*.7);g.addColorStop(0,col+'44');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,w,h)}
- if(shake>.2)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ cityScene(c,w,h,now);
+ if(!cityStill()&&shake>.2)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  drawAmbient(c,w,h,now,DT,ambJ);
  {const L=Math.round(vl),n=70+L*70+Math.round(od*90),R=Math.min(w,h)*.42,ga=GA[cth];
   if(vl>.3){c.strokeStyle=col;c.lineWidth=1.2;c.globalAlpha=.22+.1*bass;c.beginPath();for(let i=0;i<=260;i++){const t=i/260*6.2832,x=cx+Math.sin((L+2)*t+now*.5)*R*1.1,y=vy+Math.sin((L+3)*t)*R*.8;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
@@ -743,7 +853,7 @@ function drawJ(now){
  c.globalAlpha=1;
  if(playing&&now<T0){c.fillStyle='#f1e7c8';c.globalAlpha=.85;c.font='700 64px Georgia,serif';c.fillText(Math.ceil(T0-now),cx,vy+90);c.globalAlpha=1}
  if(shock>.01){const n=3+lv(),r0=(1-shock)*Math.max(w,h)*.9;c.strokeStyle=col;c.globalAlpha=shock;c.lineWidth=2+8*shock;c.shadowColor=col;c.shadowBlur=16;c.beginPath();for(let i=0;i<n;i++){const t=now*.5+i*6.2832/n,px=cx+Math.cos(t)*r0,py=vy+Math.sin(t)*r0;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.stroke();c.shadowBlur=0;c.globalAlpha=1;shock*=.94}
- if(flash>.01){c.fillStyle=col;c.globalAlpha=flash*.18;c.fillRect(-20,-20,w+40,h+40);c.globalAlpha=1;flash*=.92}
+ if(!cityStill()&&flash>.01){c.fillStyle=col;c.globalAlpha=flash*.18;c.fillRect(-20,-20,w+40,h+40);c.globalAlpha=1;flash*=.92}
  if(playing){const mh=h*.3,mx0=2,my0=hy-mh-14,g3=c.createLinearGradient(0,my0+mh,0,my0);g3.addColorStop(0,'#ff4f4f');g3.addColorStop(.5,'#f5c453');g3.addColorStop(1,'#52e08a');
   c.fillStyle='rgba(10,8,16,.6)';c.fillRect(mx0-2,my0-2,10,mh+4);c.fillStyle=g3;c.globalAlpha=.9;c.fillRect(mx0,my0,6,mh);c.globalAlpha=1;
   const ny=my0+mh*(1-rk);c.fillStyle='#fff';c.beginPath();c.moveTo(mx0+8,ny);c.lineTo(mx0+15,ny-5);c.lineTo(mx0+15,ny+5);c.closePath();c.fill();
@@ -769,7 +879,7 @@ function drawB(now){
  c.fillStyle='#05030a';c.fillRect(sx,sy,sw,sh);
  g=c.createRadialGradient(cx,sy+sh/2,0,cx,sy+sh/2,sh*.9);g.addColorStop(0,col+(bass>.5?'88':'44'));g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(sx,sy,sw,sh);
  const hasV=vid&&custom&&vid.readyState>=2&&vid.videoWidth;
- if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{gates(c,cx,sy+sh/2,sh*.6,now,.55);if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
+ if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{c.save();c.translate(sx,sy);cityScene(c,sw,sh,now,true);c.restore();gates(c,cx,sy+sh/2,sh*.6,now,.55);if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
  const nb=36,bw=sw/nb;c.fillStyle=col;c.globalAlpha=vOn?.25:.55;
  for(let i=0;i<nb;i++){const v=an?fd[2+i*2]/255:.15+.1*Math.sin(now*3+i),bh=v*sh*(vOn?.14:.32);c.fillRect(sx+i*bw+1,sy+sh-bh,bw-2,bh)}
  c.globalAlpha=1;c.textAlign='center';c.fillStyle='#f1e7c8';c.letterSpacing='5px';
@@ -777,7 +887,7 @@ function drawB(now){
  c.letterSpacing='2px';c.font=`${Math.max(9,sh*.05)}px ui-monospace,Menlo,monospace`;c.fillStyle=col;
  if(!hasV)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
  if(playing&&combo>=8){c.globalAlpha=.9;c.fillStyle='#fff';c.font=`700 ${Math.max(16,sh*.14)}px ui-monospace,Menlo,monospace`;c.letterSpacing='0px';c.fillText('×'+combo,cx,sy+sh*.66);c.globalAlpha=1}
- if(flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
+ if(!cityStill()&&flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
  if(!hasV){c.fillStyle='rgba(0,0,0,.18)';for(let y=sy;y<sy+sh;y+=4)c.fillRect(sx,y,sw,1)}
  c.restore();
  if(T.mode===1){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy+10);c.quadraticCurveTo(cx,sy+26,sx+sw,sy+10);c.stroke();for(let i=1;i<=11;i++){const t=i/12,lx=sx+sw*t,ly=sy+10+Math.sin(t*Math.PI)*10;c.globalAlpha=.55+.45*Math.sin(now*5+i*1.3);c.fillStyle=LC[i%5];c.beginPath();c.arc(lx,ly+3,4.2,0,TAU);c.fill()}c.globalAlpha=1}
