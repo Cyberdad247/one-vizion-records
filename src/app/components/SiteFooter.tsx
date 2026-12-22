@@ -20,7 +20,12 @@ export default function SiteFooter() {
                 <Link href="/watch" className={link} style={{ color: '#7A6230' }}>Watch</Link>
                 <Link href="/artists" className={link} style={{ color: '#7A6230' }}>Artists</Link>
                 <Link href="/catalog" className={link} style={{ color: '#7A6230' }}>Catalog</Link>
+                <Link href="/inside" className={link} style={{ color: '#F6DC8A' }}>Walk inside</Link>
+                <Link href="/charts" className={link} style={{ color: '#7A6230' }}>Charts</Link>
+                <Link href="/jobs" className={link} style={{ color: '#7A6230' }}>Job board</Link>
                 <Link href="/apply" className={link} style={{ color: '#7A6230' }}>Join the label</Link>
+                <Link href="/about" className={link} style={{ color: '#7A6230' }}>About</Link>
+                <Link href="/terms" className={link} style={{ color: '#7A6230' }}>Terms</Link>
             </nav>
             <p className="font-mono text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: '#3D2F10' }}>
                 One Vizion Records · All rights reserved

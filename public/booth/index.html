@@ -5,14 +5,14 @@
 <title>One Vizion Records · Rhythm Booth</title>
 <meta name="claude:search" content="Rhythm game and phone app for One Vizion Records, with the Christmas 26 set list built in: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, the label's crimson-and-gold Vizion look, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/booth/manifest.webmanifest">
 <meta name="theme-color" content="#3d0711">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="1VIZION">
-<link rel="apple-touch-icon" href="icons/app-180.png">
-<link rel="icon" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="/booth/icons/app-180.png">
+<link rel="icon" href="/booth/icons/app-192.png">
 <style>
 :root{--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark}}
@@ -104,7 +104,45 @@ header select option{background:#121217;color:#f1e7c8}
 </style>
 </head>
 <body>
-<div id="app">
+<style>
+#photoGate{position:fixed;inset:0;z-index:2147483647;overflow:auto;background:#080711;color:#fff8e8;font:16px/1.5 system-ui;padding:clamp(14px,5vh,54px) 16px;text-align:left;color-scheme:dark}
+#photoGate[hidden]{display:none}
+#photoGate form{max-width:510px;margin:0 auto;padding:clamp(16px,4vw,32px);background:#161222;border:1px solid #705635;border-radius:20px}
+#photoGate h1{font:700 clamp(23px,5vw,32px)/1.2 system-ui;letter-spacing:0;margin:12px 0;color:#ffda87}
+#photoGate p{font-size:16px;color:#f5efea;margin:14px 0}
+#photoGate label{display:flex;gap:12px;align-items:flex-start;padding:15px 0;cursor:pointer;font-weight:600}
+#photoGate input{flex:none;width:24px;height:24px;margin:0;accent-color:#eec055}
+#photoGate button,#photoGate a{display:block;text-align:center;width:100%;padding:14px 10px;font:600 16px system-ui;border-radius:14px;letter-spacing:0}
+#photoGate button{background:#ffdc89;color:#161222;border:none;cursor:pointer}
+#photoGate a{color:#eee2cb;margin-top:6px}
+#photoGate button:disabled{background:#423c4a;color:#cac4cf;cursor:not-allowed}
+#app[inert]{visibility:hidden}
+</style>
+<div id="photoGate" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-describedby="photoInfo">
+<form id="photoForm" autocomplete="off">
+<strong>ONE VIZION RECORDS</strong>
+<div id="installHelp" hidden style="margin-top:12px;border-block:1px solid #705635;padding:12px 0">
+<details><summary style="cursor:pointer;color:#ffda87">Install Vizionville for free</summary>
+<div id="installSteps">
+<p data-device="ios"><strong>iPhone &amp; iPad</strong><br>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.</p>
+<p data-device="android"><strong>Android</strong><br>In Chrome, tap ⋮ → Add to Home screen → Install. Some versions show Install app directly.</p>
+<p data-device="pc"><strong>PC · Chrome</strong><br>Choose ⋮ → Cast, save, and share → Install page as app.</p>
+<p data-device="pc"><strong>PC · Edge</strong><br>Choose … → More tools → Apps → Install this site as an app.</p>
+</div>
+<p>Inside YouTube? Open this page in your phone’s browser first. You can also play without installing.</p></details>
+<button type="button" id="nativeInstall" style="display:none">Install Vizionville</button>
+</div>
+<div id="offlineStatus" role="status" style="margin-top:8px;font-size:14px"></div>
+<h1 id="photoTitle">Epilepsy and seizure warning</h1>
+<p id="photoInfo">This game and its animated stages contain flashing lights, rapid movement and high-contrast patterns. These effects can trigger seizures, including in people who have never had one.</p>
+<p>If you are sensitive to flashing lights or patterns, do not play. Stop immediately if you feel unwell or notice unusual visual symptoms.</p>
+<label><input type="checkbox" id="photoAck" required autocomplete="off">I have read and understand the seizure warning.</label>
+<button id="photoContinue" type="submit" disabled>Continue</button>
+<a target="_top" href="/listen">Leave game and listen to music</a>
+<a target="_top" href="/club.html#shop">Artist merch &amp; free wallpapers</a>
+<a target="_top" href="/club.html#learn">Masterclasses &amp; study group</a>
+</form></div>
+<div id="app" inert>
 <header><b id="brand">⬡ One Vizion Records</b><div class="hright"><select id="thm" aria-label="Party theme"></select><span id="hm">Rhythm Booth · 120 BPM</span><span id="gpu" class="pill">2D</span><span id="perf" class="pill">60 FPS</span><button class="hbtn" id="open-ed">Chart Studio</button><button class="hbtn" id="open-dev">Developer</button></div></header>
 <main>
 <section><canvas id="cb"></canvas><div id="bh">tap the screen to enlarge · tap the DJ to hype him up</div></section>
@@ -113,7 +151,7 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
+<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every 8 hits changes the tunnel. Light up Vizionville as your streak grows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><button type="button" id="openWorld" class="sm">City map · Radio · Parties</button><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p><label>District <select id="destination"><option value="auto">Artist / auto tour</option><option value="tour">Tour all six</option><option value="0">Sovereign City</option><option value="1">December Boulevard</option><option value="2">Celestial Cathedral</option><option value="3">Royal District</option><option value="4">North Pole Arena</option><option value="5">Chaos Carnival</option></select></label><br><small>Auto follows the artist. Other songs travel every 16 beats.</small><br><small id="passport"></small></p><p><label>Scenery <select id="city-mode"><option value="tour">Vizionville</option><option value="still">Still skyline</option><option value="off">Classic</option></select></label></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
 <div id="edov"><div class="studio" role="dialog" aria-label="Chart Studio">
 <h2>Chart Studio</h2>
@@ -153,6 +191,26 @@ header select option{background:#121217;color:#f1e7c8}
 </div>
 <script>
 const $=s=>document.querySelector(s);
+// Consent is never stored. Each new set requires a fresh acknowledgement.
+let warningAccepted=false,renewWarning=false,afterWarning=null,animationStarted=false;
+const warningBox=$('#photoAck'),warningButton=$('#photoContinue'),warningPanel=$('#photoGate');
+function warnBefore(callback){
+ warningAccepted=false;afterWarning=callback;warningBox.checked=false;warningButton.disabled=true;
+ $('#app').inert=true;warningPanel.hidden=false;warningPanel.scrollTop=0;
+ warningBox.focus({preventScroll:true})
+}
+warningBox.addEventListener('change',()=>{warningButton.disabled=!warningBox.checked});
+$('#photoForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ if(!warningBox.checked||warningButton.disabled||warningPanel.hidden)return;
+ warningAccepted=true;renewWarning=false;warningPanel.hidden=true;$('#app').inert=false;
+ const proceed=afterWarning;afterWarning=null;
+ if(!animationStarted){animationStarted=true;requestAnimationFrame(frame)}
+ if(proceed)proceed();else $('#go').focus({preventScroll:true})
+});
+for(const ev of ['keydown','keyup'])window.addEventListener(ev,e=>{if(!warningAccepted)e.stopImmediatePropagation()},true);
+warnBefore(null);
+
 /* ---------- party themes: the default follows the calendar ---------- */
 const TAU=6.2832;
 const THEMES={
@@ -213,7 +271,7 @@ const GK=[['g0','g1','g2','g3','g4'],['orb'],['g4'],['ring'],['g1'],['g3']];let 
 const mult=()=>Math.min(4,1+Math.floor(combo/10))*(surge?2:1);
 function starN(s){const q=s/(300*Math.max(1,notes.length));return q>=4.3?6:q>=3.7?5:q>=2.9?4:q>=1.9?3:q>=1?2:q>=.35?1:0}
 function starTxt(){const n=Math.min(5,starN(sc));return'\u2605'.repeat(n)+'\u2606'.repeat(5-n)}
-function surgeOn(){if(!playing||paused||surge||en<.5)return;surge=true;if(rk<.35)rk=Math.min(1,rk+.35);flash=1;shock=1;hype=1;cfN+=14;fxAdd(2,T.mode===1?'HOLIDAY SURGE!':'SURGE!','#fff',true)}
+function surgeOn(){if(!playing||paused||surge||en<.5)return;surge=true;window.VizionRig?.begin(clock(),B,en,routeStop(cityBeat(clock())),T.mode===1);if(rk<.35)rk=Math.min(1,rk+.35);flash=1;shock=1;hype=1;cfN+=14;fxAdd(2,'PERFECT SURGE!','#fff',true)}
 function markPhrases(){phs=[];const sz=LVL===0?3:4;for(let i=5;i+sz<=notes.length;i+=sz+7){phs.push({n:sz,h:0,ok:true});for(let j=0;j<sz;j++)notes[i+j].ph=phs.length-1}}
 function fail(){playing=false;clearInterval(timer);stopSrc();if(vid)vid.pause();$('#pz').style.display='none';$('#sg').style.display='none';surge=false;
  $('#ov').innerHTML=`<div class="card"><h1>Booed off stage</h1><p>The crowd meter hit zero. Use Surge when the meter dips, because it can save the set. You can also switch on No fail in the options below.</p><button id="go">Try again</button></div>`;
@@ -294,6 +352,9 @@ function scaleChart(ch,r){if(r===1)return;const k=1/r;ch.B*=k;ch.a*=k;ch.dur*=k;
 const mkN=(n,k)=>{const t=T0+n.t-curS0+(k?k*curL:0),d=n.d||0;return{t,l:n.l,d,e:t+d,s:0}};
 function addIter(k){for(const n of PR.nt)notes.push(mkN(n,k))}
 function start(){
+ if(!warningAccepted||renewWarning){warnBefore(start);return}
+ renewWarning=true;window.VizionRig?.reset();
+ beginDistrict();
  document.body.classList.add('playing');if(!ctx)initAudio();ctx.resume();clearInterval(timer);
  LVL=+$('#dif').value;{const q=LV[LVL];const hw=CFG.gameplay.hitWindow;W1=q.w[0]*hw;W2=q.w[1]*hw;W3=q.w[2]*hw;FG=LVL===0;TD=LVL<2}
  PR=nextPR;nextPR=null;const r=PR?PR.r:1,ch=makeChart(LVL);scaleChart(ch,r);
@@ -319,7 +380,7 @@ function end(){
  const acc=wsum/notes.length*100,r=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C',av=errN?errSum/errN*1000:0,tm=errN?`Average ${Math.abs(Math.round(av))} ms ${av>0?'late':'early'}`+(Math.abs(av)>=15?` <button class="sm" data-d="${Math.round(av)}">Apply ${av>0?'+':''}${Math.round(av)} ms</button>`:' · in sync'):'';
  let gm='';if(!auto){if(acc>=(LVL===0?CFG.gameplay.relaxGraduateAt:CFG.gameplay.graduateAt)&&LVL<3){gm='Graduated! Next up: '+LV[LVL+1].n+'.';$('#dif').value=LVL+1;try{localStorage.setItem('ovr-lv',LVL+1)}catch(e){}}else if(acc>=CFG.gameplay.graduateAt)gm='Top level cleared. You are playing at the highest level.';else if(acc<50&&LVL>0)gm='That was a tough one. A gentler level may feel better.'}
  const RES={score:sc,accuracy:+acc.toFixed(2),stars:Math.min(5,starN(sc)),rank:r,maxCombo:maxc,perfect:cnt.p,great:cnt.g,good:cnt.o,miss:cnt.m,level:LVL,levelName:LV[LVL].n,theme:themeKey,trackId:curTrackId,studio:!!studioChart,watch:auto};
- $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${postRow(RES)}<button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
+ $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${completeTour()}${postRow(RES)}<p><a target="_top" style="color:#ffda87" href="/club.html#tips">Tip the label</a> · <a target="_top" style="color:#ffda87" href="/club.html#shop">Artist merch</a></p><button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
  $('#ov').style.display='grid';
  if(auto)$('#ov').innerHTML=`<div class="card"><h1>Watch complete</h1><p>That was the system playing the ${LV[LVL].n} level. Ready to try it yourself?</p><button id="go">Play this level</button><br><button id="wt" class="sm">Watch again</button></div>`;
  $('#go').before(optsEl);setOff(off);$('#go').onclick=()=>{auto=false;start()};const wt=$('#wt');if(wt)wt.onclick=()=>{auto=true;start()};
@@ -332,8 +393,9 @@ function press(l,sys){
  for(let i=noteHead;i<notes.length;i++){const n=notes[i];if(n.t>now+W3+.03)break;if(n.l!==l||n.s)continue;const d=Math.abs(n.t-now);if(d<bd){bd=d;best=n}}
  if(!best){osc('sine',90,ctx.currentTime,.005,.1,.2);if(!FG)combo=Math.floor(combo*.75);fxAdd(l,'OFF BEAT','#8a8299');return}
  best.s=1;if(best.d)best.holding=true;
- const g=bd<W1?'p':bd<W2?'g':'o',old=lv(),er=now-best.t;errSum+=er;errN++;errHist[errPtr]=er;errPtr=(errPtr+1)%12;if(errCount<12)errCount++;pulse=Math.min(1.2,pulse+(g==='p'?.5:.25));nod=1;hitL=l;hitT=clock();
+ const g=(surge||bd<W1)?'p':bd<W2?'g':'o',old=lv(),er=now-best.t;errSum+=er;errN++;errHist[errPtr]=er;errPtr=(errPtr+1)%12;if(errCount<12)errCount++;pulse=Math.min(1.2,pulse+(g==='p'?.5:.25));nod=1;hitL=l;hitT=clock();
  cnt[g]++;judged++;wsum+={p:1,g:.7,o:.4}[g];combo++;maxc=Math.max(maxc,combo);
+ if(combo>=8&&!auto&&!PR&&cityMode.value!=='off')earned.add(routeStop(cityBeat(clock())));
  if(combo%10===0&&combo<=30)fxAdd(2,'MULTIPLIER ×'+mult(),'#fff',true);
  sc+=Math.round({p:300,g:200,o:100}[g]*mult());rk=Math.min(1,rk+({p:.025,g:.02,o:.012}[g])*(surge?2:1));if(best.ph!==undefined){const q=phs[best.ph];q.h++;if(q.ok&&q.h===q.n){en=Math.min(1,en+.25);fxAdd(l,'+SURGE','#fff')}}
  pluck(LF[l],ctx.currentTime);fxAdd(l,{p:'PERFECT',g:'GREAT',o:'GOOD'}[g]+(g==='p'?'':er<0?' · early':' · late'),LC[l]);fx[fx.length-1].n=g==='p'?16:8;
@@ -469,7 +531,7 @@ $('#song').onchange=e=>{const v=e.target.value;if(v!=='file')loadTrack(v)};
 
 
 $('#cb').addEventListener('pointerdown',e=>{const r=e.target.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- if(Math.abs(x-r.width/2)<r.width*.17&&y>r.height*.28&&y<r.height*.8){hype=1;cfN+=26;mvK=Math.random()*4|0;mvT=clock();flash=Math.max(flash,.3)}else theater=!theater});
+ if(Math.abs(x-r.width/2)<r.width*.17&&y>r.height*.28&&y<r.height*.8){hype=1;cfN+=26;mvK=window.VizionRig?.move()??0;mvT=clock();flash=Math.max(flash,.3)}else theater=!theater});
 
 $('#sg').onpointerdown=e=>{e.preventDefault();surgeOn()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();surgeOn()}});
@@ -693,12 +755,277 @@ function gates(c,cx,cy,R,now,w){
  c.globalAlpha=1;c.shadowBlur=0;
 }
 
+// Vizionville • a single decorative pass behind the game. No calls to the chart RNG.
+const cityMode=$('#city-mode'),cityMotion=matchMedia('(prefers-reduced-motion: reduce)');
+try{const saved=localStorage.getItem('ovr-city');if(['tour','still','off'].includes(saved))cityMode.value=saved}catch{}
+cityMode.onchange=()=>{try{localStorage.setItem('ovr-city',cityMode.value)}catch{}};
+const cityStill=()=>cityMode.value==='still'||cityMotion.matches;
+// Artist districts. Only rendering consumes this state.
+const districts=[
+ ['Sovereign City','Vizion Wealth',/vizion[ _-]*wealth|sovereign/i,'#140927','#603160','#ffa33c','#ffe489','#52edff'],
+ ['December Boulevard','Julian Sol',/julian|alone december/i,'#050d29','#244888','#86d3f9','#e2faff','#ffbc67'],
+ ['Celestial Cathedral','Resonance',/resonance|sir jide|sir tayo|dame ife/i,'#0c0936','#573ab2','#e196ff','#fff0b8','#98fff5'],
+ ['Royal District','TRI Queens',/\btri\b|tri[_ -]*queens/i,'#19051f','#891547','#ff897b','#ffdb8b','#25ffc1'],
+ ['North Pole Arena','Mr. G & Breakout Boyz',/north pole|breakout|mr\.?[ _-]*g\b/i,'#021932','#00605b','#66edba','#fff1ce','#ff535b'],
+ ['Chaos Carnival','Chester Godfrey',/chester|godfre[ey]/i,'#200644','#7c227c','#ff6448','#ffde57','#35efff']
+];
+const destination=$('#destination');
+let artistStop=-1;
+function pickArtist(artist,title){
+ const i=districts.findIndex(d=>d[2].test(artist));
+ return i>=0?i:districts.findIndex(d=>d[2].test(title))
+}
+function routeStop(beat){
+ const choice=destination.value;
+ if(choice==='auto'&&artistStop>=0)return artistStop;
+ if(choice==='tour'||choice==='auto')return Math.floor(Math.max(0,beat)/16)%districts.length;
+ return Number(choice)||0
+}
+function cityBeat(now){return cityStill()?0:Math.max(0,(now-(playing?G0:0))/Math.max(.22,B))}
+function stopName(now){return districts[routeStop(cityBeat(now))][0]}
+try{const saved=localStorage.getItem('ovr-stop');if(['auto','tour','0','1','2','3','4','5'].includes(saved))destination.value=saved}catch{}
+destination.onchange=()=>{try{localStorage.setItem('ovr-stop',destination.value)}catch{}};
+const earned=new Set(),stamps=new Set();
+try{for(const n of JSON.parse(localStorage.getItem('ovr-passport')||'[]'))if(Number.isInteger(n)&&districts[n])stamps.add(n)}catch{}
+function showPassport(){
+ const out=$('#passport');
+ if(out)out.textContent='Tour passport · '+stamps.size+'/6 · '+(stamps.size===6?'All districts collected':stamps.size?[...stamps].map(i=>districts[i][0]).join(' / '):'Reach an 8-hit streak and finish the set to collect a district.');
+}
+showPassport();
+function completeTour(){
+ if(auto||PR||clock()<endT||!earned.size)return '';
+ const fresh=[...earned].filter(i=>!stamps.has(i));
+ if(!fresh.length)return '';
+ fresh.forEach(i=>stamps.add(i));showPassport();
+ try{localStorage.setItem('ovr-passport',JSON.stringify([...stamps]))}catch{}
+ return '<p class="gold">New stamps · '+fresh.map(i=>districts[i][0]).join(' / ')+'</p>'
+}
+function beginDistrict(){
+ earned.clear();
+ const song=visibleTracks().find(t=>t.id===curTrackId);
+ artistStop=pickArtist(song?.artist||'',song?.title||custom?.name||'');
+}
+function landmark(c,id,w,y,u,b,energy,level){
+ const [,,,night,,,gold,neon]=districts[id],pi=Math.PI;
+ c.save();c.translate(w/2+Math.sin(b*.105)*u*.026,y);c.scale(u/100,u/100);
+ const box=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.fill()}
+ function path(p,f,width=0){
+  c.beginPath();c.moveTo(...p[0]);for(let i=1;i<p.length;i++)c.lineTo(...p[i]);
+  if(width){c.strokeStyle=f;c.lineWidth=width;c.stroke()}else{c.closePath();c.fillStyle=f;c.fill()}
+ }
+ function ring(x,y,r,f,width){c.lineWidth=width;c.strokeStyle=f;c.beginPath();c.arc(x,y,r,0,TAU);c.stroke()}
+ function spire(x,h,r,ink){
+  path([[x-r,0],[x-r,-h*.7],[x,-h],[x+r,-h*.7],[x+r,0]],night);
+  path([[x-r,-h*.7],[x,-h],[x+r,-h*.7]],ink,.42);
+  box(x-.23,-h,.46,h,ink);
+  for(let j=1;j<6;j++)box(x-r*.68,-h*.1*j,r*1.36,.3,ink)
+ }
+ if(id===0){
+  for(const s of [-1,1]){
+   spire(s*30,28,4,neon);spire(s*38,19,3,gold);spire(s*20,21,3,gold);
+   const x=s*30;
+   for(let j=1;j<5;j++)path([[x-4,-j*4],[x,-j*4+2],[x+4,-j*4]],gold,.42)
+  }
+  for(let j=0;j<3;j++){
+   const x=((b*5+j*31)%118)-59,Y=-23-j*3;
+   path([[x-9,Y],[x,Y]],neon,.18);path([[x-3,Y],[x,Y-1],[x+2,Y],[x,Y+.45]],gold)
+  }
+ }else if(id===1||id===4){
+  if(id===4){
+   for(let j=0;j<8;j++){
+    const p=[];for(let i=-55;i<=55;i+=2)p.push([i,-25+4*Math.sin(i*.09+b*.16)+Math.sin(i*.22)+j*.63]);
+    path(p,'#7bffd731',1)
+   }
+  }
+  for(const s of [-1,1]){
+   for(let j=0;j<4;j++){
+    const x=s*(14+j*10),h=(id===4?10:7)+j%2*4;
+    box(x-4,-h,8,h,night);path([[x-5,-h],[x,-h-5],[x+5,-h]],id===4?neon:'#354877');
+    path([[x-5,-h],[x,-h-5],[x+5,-h]],gold,.85);
+    for(let k=-1;k<=1;k++)box(x+k*2.3-.6,-h+1,1.25,2,'#ffca71')
+   }
+   const x=s*31;
+   if(id===4){
+    for(let k=0;k<4;k++){const Y=-28+k*5,r=4+k*1.4;
+     path([[x,Y],[x-r,Y+9],[x+r,Y+9]],'#073f37');path([[x-r,Y+9],[x,Y+10],[x+r,Y+9]],gold,.45);
+     for(let j=-1;j<2;j++)dot(x+j*r*.6,Y+7,.54,j?neon:gold)}
+    dot(x,-28,1+energy*.55,gold)
+   }else{
+    box(x-.4,-22,.8,22,night);box(x-3,-22,6,.6,night);
+    for(let j of [-2,2]){const g=c.createRadialGradient(x+j,-21,0,x+j,-21,5);g.addColorStop(0,'#ffd384');g.addColorStop(1,'#ff984000');dot(x+j,-21,5,g);dot(x+j,-21,.9,neon)}
+   }
+  }
+ }else if(id===2){
+  for(const s of [-1,1])for(let j=0;j<7;j++)spire(s*(16+j*4),16+15*Math.sin(j*pi/6),1.8,j%2?gold:neon);
+  for(let j=0;j<3;j++)ring(0,-16,10+j*1.6,j===1?gold:neon,.28);
+  for(let j=0;j<12;j++){const a=j*TAU/12+b*.07;ring(6*Math.cos(a),-16+6*Math.sin(a),3.6,gold,.35)}
+  dot(0,-16,1.5+energy,neon)
+ }else if(id===3){
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++){const x=s*(21+j*10),h=j===1?22:14;
+    box(x-4,-h,8,h,night);dot(x,-h,4,gold);dot(x,-h,3.4,j===1?neon:'#ef3074');box(x-.2,-h-7,.4,5,gold);
+    for(let i=-1;i<2;i++)box(x+i*2-.35,-h+6,.7,6,gold)
+   }
+   for(let j=0;j<5;j++){const p=[];for(let i=0;i<=18;i++){
+    const t=i/18;p.push([s*(7+t*(9+j*2)),-t*(1-t)*(33+j*6+energy*10)])}
+    path(p,j%2?neon:gold,.26);dot(...p[Math.floor((b*.8+j*.2)%1*18)],.45,'white')
+   }
+  }
+ }else{
+  const x=-28,y=-15;
+  path([[x-7,0],[x,y],[x+7,0]],night,1.4);
+  for(let j=0;j<2;j++)ring(x,y,12+j,gold,.35);
+  for(let j=0;j<12;j++){
+   const a=j*pi/6+b*.12,X=x+13*Math.cos(a),Y=y+13*Math.sin(a);
+   path([[x,y],[X,Y]],neon,.18);box(X-1.25,Y,2.5,1.8,j%2?gold:neon)
+  }
+  dot(x,y,2,gold);
+  for(let j=0;j<3;j++){const x=14+j*13,h=j===1?24:16;
+   box(x-6,-10,12,10,night);
+   for(let k=-3;k<3;k++)path([[x,-h],[x+k*2.3,-10],[x+(k+1)*2.3,-10]],k%2?gold:'#ff2977');
+   path([[x,-h],[x,-h-4],[x+4,-h-3+Math.sin(b)]],neon)
+  }
+ }
+ c.restore()
+}
+function districtAir(c,id,w,h,b,level){
+ const d=districts[id],snow=id===1||id===4,n=snow?68:22;
+ c.save();
+ for(let i=0;i<n;i++){
+  const t=(i*.618+b*(.025+i%5*.006))%1;
+  const x=w*((i*.382+.023*Math.sin(i+b*.3)+1)%1),y=h*(snow?t:1-t);
+  c.globalAlpha=(.42+level*.09)*Math.sin(t*Math.PI);
+  c.fillStyle=snow?'#fff':d[6+i%2];
+  const r=(1+i%3)*Math.max(.65,w/950);
+  c.fillRect(x,y,r,snow?r:r*1.8)
+ }
+ c.restore()
+}
+
+function cityScene(c,w,h,now,stage=false,venue=null,intensity=0,kick=0){
+ if((venue===null&&cityMode.value==='off')||w<60||h<60)return;
+ const still=cityStill(),beat=cityBeat(now);
+ const id=venue??routeStop(beat),d=districts[id];
+ const level=still?0:venue===null?Math.min(3,Math.max(0,vl)):intensity, surgeLight=still?0:venue===null?od:0;
+ const boost=still?0:venue===null?Math.min(1,bass*.7+pulse*.65):kick;
+ const cx=w*.5,cy=h*(stage?.62:.30),unit=Math.min(w,h*1.25);
+ const gold=d[6],accent=level>2?PC[Math.round(level)]:d[7],light=d[7];
+ // View translation and yaw. Project only positive depths with a fixed focal length.
+ const yaw=.032*Math.sin(beat*.13),co=Math.cos(yaw),si=Math.sin(yaw);
+ const eye=.44*Math.sin(beat*.105),f=unit*.82;
+ function view(x,y,z){
+  const dx=x-eye,depth=si*dx+co*z;
+  const k=f/Math.max(.5,depth);
+  return [cx+(co*dx-si*z)*k,cy-y*k];
+ }
+ function line(a,b,color,width=1){
+  c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke()
+ }
+ function face(points,color){
+  c.fillStyle=color;c.beginPath();c.moveTo(...points[0]);for(let i=1;i<points.length;i++)c.lineTo(...points[i]);c.closePath();c.fill()
+ }
+ c.save();
+ const sky=c.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,d[3]);sky.addColorStop(stage?.54:.25,d[4]);
+ sky.addColorStop(stage?.63:.31,d[5]);sky.addColorStop(stage?.7:.37,'#131330');sky.addColorStop(1,'#040512');
+ c.globalAlpha=stage?.98:.87;c.fillStyle=sky;c.fillRect(0,0,w,h);
+ const sunX=cx+unit*(.19-yaw*.58),sunY=cy-Math.min(cy*.62,unit*.177),r=Math.min(cy*.24,unit*.063);
+ const halo=c.createRadialGradient(sunX,sunY,0,sunX,sunY,r*2.8);
+ halo.addColorStop(0,'#ffbc68');halo.addColorStop(1,'#ff704000');
+ c.fillStyle=halo;c.fillRect(sunX-3*r,sunY-3*r,r*6,r*6);
+ c.fillStyle=gold;c.beginPath();c.arc(sunX,sunY,r,0,TAU);c.fill();
+ for(let i=0;i<52;i++){
+  c.globalAlpha=.45+.23*Math.sin(beat*.6+i);
+  c.fillStyle='#ffefcc';c.fillRect(((i*137.508)%101)/101*w,(i*29%79)/100*cy,1.5,1.5)
+ }
+ // Two parallax layers, stable silhouettes and illuminated roof spires.
+ for(let j=0;j<2;j++)for(let i=-19;i<=19;i++){
+  const u=w/34,x=cx+i*u-yaw*unit*(.4+j*.6),seed=(i+26)*31+j*13;
+  const H=Math.min(cy*.83,unit*(.035+(seed%11)*.009+Math.abs(i)*.003)*(j?.8:1.15));
+  const y=cy-H;
+  c.globalAlpha=1;c.fillStyle=j?'#100f29':'#372245';
+  c.fillRect(x,y,u+1,H+2);c.fillRect(x+.2*u,y-H*.15,u*.6,H*.18);
+  if(seed%4===0)line([x+u/2,y],[x+u/2,y-H*.4],gold,.9);
+  c.fillStyle=seed%2?gold:light;c.globalAlpha=.28+.11*level+.14*boost;
+  for(let l=1;l<=4;l++)c.fillRect(x+u*.2,y+H*l/5,u*.45,1.2)
+ }
+ landmark(c,id,w,cy,Math.min(unit,cy*2.75),beat,boost,level);
+ // A moving bridge. Recycle sections in camera space every four beats.
+ // Reflections follow the road toward the horizon.
+ const road=c.createLinearGradient(0,cy,0,h);
+ road.addColorStop(0,d[4]);road.addColorStop(.32,'#211937');road.addColorStop(1,'#05091c');
+ face([view(-3.6,-1.63,55),view(3.6,-1.63,55),view(3.6,-1.63,.8),view(-3.6,-1.63,.8)],road);
+ const travel=((beat*.75%3)+3)%3;
+ for(let i=13;i>=0;i--){
+  const z=5.5+i*3-travel;
+  c.globalAlpha=.1+.09*boost;
+  line(view(-3.6,-1.63,z),view(3.6,-1.63,z),light,1);
+  c.globalAlpha=.42;
+  for(const stripe of [-1,1]){
+   line(view(stripe*2.85,-1.63,z),view(stripe*2.85,-1.63,z+1.3),gold,Math.max(1,9/z))
+  }
+  for(const side of [-1,1]){
+   const x=side*3.6;
+   const base=view(x,-2.6,z),top=view(x,1.85,z),far=view(x,1.85,z+3);
+   c.globalAlpha=.8;
+   face([base,top,view(x+side*.5,2.1,z),view(x+side*.5,-2.6,z)],'#0b0922');
+   c.globalAlpha=.4+.1*level;
+   line(top,base,accent,Math.max(1,13/z));
+   line(top,far,gold,Math.max(1,8/z));
+   for(let n=0;n<2;n++){
+    const y=-1.2-n*.43;
+    line(view(x,y,z),view(x,y,z+3),n?accent:light,Math.max(1,12/z))
+   }
+   c.globalAlpha=.34+.22*boost;
+   line(view(x,-1.63,z),view(side*5.5,-1.63,z),light,1);
+   if(level>.35){
+    c.globalAlpha=Math.min(.14,level*.055)+.055*surgeLight;
+    face([top,view(side*1.5+Math.sin(beat*.29+i),6,z),view(side*3+Math.sin(beat*.29+i),6,z)],accent)
+   }
+  }
+ }
+ // A rotating diamond beacon on each side, built from local vertices.
+ if(level>1||surgeLight>.1)for(const side of [-1,1]){
+  const a=beat*.27+side,s=Math.sin(a),k=Math.cos(a);
+  const vertex=(x,y,z)=>view(side*3.65+k*x-s*z,2.6+y,8+s*x+k*z);
+  const ring=[[.46,0],[0,.46],[-.46,0],[0,-.46]].map(([x,z])=>vertex(x,0,z));
+  c.globalAlpha=Math.min(.85,Math.max(0,level-1)*.35+surgeLight*.6);
+  for(let j=0;j<4;j++)for(const tip of [-1,1])line(ring[j],vertex(0,tip*.76,0),tip>0?gold:light,1.5)
+ }
+ if(surgeLight>.02){
+  c.globalAlpha=surgeLight*.52;
+  for(let i=0;i<30;i++){
+   const a=i*2.4,t=((i*.618+beat*.3)%1+1)%1;
+   const ray=r=>[cx+Math.cos(a)*unit*r,cy+Math.sin(a)*unit*r];
+   line(ray(.21+t*.46),ray(.22+t*.5),i%2?gold:light,1.4)
+  }
+ }
+ window.VizionRig?.road(c,w,h,beat,still);
+ if(stage){
+  districtAir(c,id,w,h,beat,level);
+  const phase=beat%16;
+  if(venue===null&&!still&&beat>14&&routeStop(beat-2)!==routeStop(beat+2)){
+   const p=phase>8?(phase-14)/4:(phase+2)/4;
+   c.globalAlpha=.65*Math.sin(p*Math.PI);c.strokeStyle=gold;c.lineWidth=1.5+5*p;
+   c.beginPath();c.arc(cx,cy,unit*p*p,0,TAU);c.stroke();
+  }
+ }
+ if(!stage){
+  const shade=c.createLinearGradient(0,0,0,h);
+  shade.addColorStop(0,'#05041765');shade.addColorStop(.31,'#06041899');shade.addColorStop(.8,'#040516ed');
+  c.globalAlpha=1;c.fillStyle=shade;c.fillRect(0,0,w,h)
+ }
+ c.restore()
+}
+
 function drawJ(now){
  const{c,w,h}=J;if(!w)return;
  const col=PC[Math.min(3,Math.round(vl))],cx=w/2,vy=h*.27,hy=h-102,W=Math.min(w*.94,520),LW=W/5;
  c.save();c.clearRect(0,0,w,h);
  if(!gpu.on){c.fillStyle=J.bgG;c.fillRect(0,0,w,h);const g=c.createRadialGradient(cx,vy,0,cx,vy,h*.7);g.addColorStop(0,col+'44');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(0,0,w,h)}
- if(shake>.2)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
+ cityScene(c,w,h,now);
+ if(!cityStill()&&shake>.2)c.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
  drawAmbient(c,w,h,now,DT,ambJ);
  {const L=Math.round(vl),n=70+L*70+Math.round(od*90),R=Math.min(w,h)*.42,ga=GA[cth];
   if(vl>.3){c.strokeStyle=col;c.lineWidth=1.2;c.globalAlpha=.22+.1*bass;c.beginPath();for(let i=0;i<=260;i++){const t=i/260*6.2832,x=cx+Math.sin((L+2)*t+now*.5)*R*1.1,y=vy+Math.sin((L+3)*t)*R*.8;i?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()}
@@ -743,7 +1070,7 @@ function drawJ(now){
  c.globalAlpha=1;
  if(playing&&now<T0){c.fillStyle='#f1e7c8';c.globalAlpha=.85;c.font='700 64px Georgia,serif';c.fillText(Math.ceil(T0-now),cx,vy+90);c.globalAlpha=1}
  if(shock>.01){const n=3+lv(),r0=(1-shock)*Math.max(w,h)*.9;c.strokeStyle=col;c.globalAlpha=shock;c.lineWidth=2+8*shock;c.shadowColor=col;c.shadowBlur=16;c.beginPath();for(let i=0;i<n;i++){const t=now*.5+i*6.2832/n,px=cx+Math.cos(t)*r0,py=vy+Math.sin(t)*r0;i?c.lineTo(px,py):c.moveTo(px,py)}c.closePath();c.stroke();c.shadowBlur=0;c.globalAlpha=1;shock*=.94}
- if(flash>.01){c.fillStyle=col;c.globalAlpha=flash*.18;c.fillRect(-20,-20,w+40,h+40);c.globalAlpha=1;flash*=.92}
+ if(!cityStill()&&flash>.01){c.fillStyle=col;c.globalAlpha=flash*.18;c.fillRect(-20,-20,w+40,h+40);c.globalAlpha=1;flash*=.92}
  if(playing){const mh=h*.3,mx0=2,my0=hy-mh-14,g3=c.createLinearGradient(0,my0+mh,0,my0);g3.addColorStop(0,'#ff4f4f');g3.addColorStop(.5,'#f5c453');g3.addColorStop(1,'#52e08a');
   c.fillStyle='rgba(10,8,16,.6)';c.fillRect(mx0-2,my0-2,10,mh+4);c.fillStyle=g3;c.globalAlpha=.9;c.fillRect(mx0,my0,6,mh);c.globalAlpha=1;
   const ny=my0+mh*(1-rk);c.fillStyle='#fff';c.beginPath();c.moveTo(mx0+8,ny);c.lineTo(mx0+15,ny-5);c.lineTo(mx0+15,ny+5);c.closePath();c.fill();
@@ -769,15 +1096,17 @@ function drawB(now){
  c.fillStyle='#05030a';c.fillRect(sx,sy,sw,sh);
  g=c.createRadialGradient(cx,sy+sh/2,0,cx,sy+sh/2,sh*.9);g.addColorStop(0,col+(bass>.5?'88':'44'));g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(sx,sy,sw,sh);
  const hasV=vid&&custom&&vid.readyState>=2&&vid.videoWidth;
- if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{gates(c,cx,sy+sh/2,sh*.6,now,.55);if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
+ if(hasV){const r=Math.max(sw/vid.videoWidth,sh/vid.videoHeight),vw=vid.videoWidth*r,vh=vid.videoHeight*r;c.drawImage(vid,sx+(sw-vw)/2,sy+(sh-vh)/2,vw,vh);c.fillStyle='rgba(5,3,10,.06)';c.fillRect(sx,sy,sw,sh)}else{c.save();c.translate(sx,sy);cityScene(c,sw,sh,now,true);c.restore();c.save();if(cityMode.value!=='off')c.globalCompositeOperation='screen';gates(c,cx,sy+sh/2,sh*.6,now,cityMode.value==='off'?.55:.22);c.restore();if(coverImg&&coverImg.complete&&coverImg.naturalWidth){const s0=sh*.46;c.globalAlpha=.5;try{c.drawImage(coverImg,cx-s0/2,sy+sh*.56-s0/2,s0,s0)}catch(e){}c.globalAlpha=1}}
+ if(!hasV&&cityMode.value!=='off'&&window.vizionCast){c.save();c.translate(sx,sy);window.vizionCast(c,sw,sh,routeStop(cityBeat(now)),cityBeat(now),bass);c.restore()}
  const nb=36,bw=sw/nb;c.fillStyle=col;c.globalAlpha=vOn?.25:.55;
  for(let i=0;i<nb;i++){const v=an?fd[2+i*2]/255:.15+.1*Math.sin(now*3+i),bh=v*sh*(vOn?.14:.32);c.fillRect(sx+i*bw+1,sy+sh-bh,bw-2,bh)}
  c.globalAlpha=1;c.textAlign='center';c.fillStyle='#f1e7c8';c.letterSpacing='5px';
- if(!hasV){let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(CFG.branding.banner||T.banner).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(CFG.branding.banner||T.banner,cx,sy+sh*.14)}
+ if(!hasV&&!surge){const heading=cityMode.value==='off'?(CFG.branding.banner||T.banner):stopName(now);let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(heading).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(heading,cx,sy+sh*.14)}
  c.letterSpacing='2px';c.font=`${Math.max(9,sh*.05)}px ui-monospace,Menlo,monospace`;c.fillStyle=col;
- if(!hasV)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
+ if(!hasV&&!surge&&cityMode.value!=='off')c.fillText(districts[routeStop(cityBeat(now))][1].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22,sw*.88);
+ else if(!hasV&&!surge)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
  if(playing&&combo>=8){c.globalAlpha=.9;c.fillStyle='#fff';c.font=`700 ${Math.max(16,sh*.14)}px ui-monospace,Menlo,monospace`;c.letterSpacing='0px';c.fillText('×'+combo,cx,sy+sh*.66);c.globalAlpha=1}
- if(flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
+ if(!cityStill()&&flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
  if(!hasV){c.fillStyle='rgba(0,0,0,.18)';for(let y=sy;y<sy+sh;y+=4)c.fillRect(sx,y,sw,1)}
  c.restore();
  if(T.mode===1){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy+10);c.quadraticCurveTo(cx,sy+26,sx+sw,sy+10);c.stroke();for(let i=1;i<=11;i++){const t=i/12,lx=sx+sw*t,ly=sy+10+Math.sin(t*Math.PI)*10;c.globalAlpha=.55+.45*Math.sin(now*5+i*1.3);c.fillStyle=LC[i%5];c.beginPath();c.arc(lx,ly+3,4.2,0,TAU);c.fill()}c.globalAlpha=1}
@@ -787,7 +1116,7 @@ function drawB(now){
  const ty=h*.79,tw=Math.min(w*.7,h*1.5),th=h*.1,sdx=Math.min(h*.14,tw*.2);
  const bob=Math.abs(Math.sin(now*Math.PI/B))*(2+vl)*h/300+nod*h*.012,hyy=h*.45+bob,shy=h*.545+bob*.5;
  const act=Math.max(0,1-(now-hitT)/.28),side=hitL<2?-1:hitL>2?1:0,lean=Math.sin(now*Math.PI/B/2)*.035*(1+vl*.3)+side*act*.05,btt=(now-G0)/B,phr=Math.floor(btt/16);
- if(btt-phr*16>=12&&phr!==lastPh){lastPh=phr;mvK=((phr%4)+4)%4;mvT=now}
+ if(btt-phr*16>=12&&phr!==lastPh){lastPh=phr;mvK=window.VizionRig?.move()??((phr%4)+4)%4;mvT=now}
  const mp=mvK<0?0:Math.max(0,Math.sin(Math.PI*Math.min(1,(now-mvT)/mvD)));hype*=.96;
  const rim='rgba(217,178,90,.65)',sil='#0d0a15';
  c.save();c.translate(cx,ty);c.rotate(lean);c.translate(-cx,-ty);
@@ -802,10 +1131,10 @@ function drawB(now){
  c.beginPath();c.ellipse(cx,hyy,h*.052,h*.062,0,0,6.2832);c.fill();c.stroke();
  c.strokeStyle=T.gold;c.lineWidth=3;c.beginPath();c.arc(cx,hyy-h*.005,h*.066,Math.PI*1.05,Math.PI*1.95);c.stroke();
  for(const s of[-1,1]){c.fillStyle='#1a1426';c.lineWidth=1.5;c.beginPath();c.ellipse(cx+s*h*.066,hyy+h*.005,h*.014,h*.026,0,0,6.2832);c.fill();c.stroke()}
- if(T.mode===1&&vl<2.5){const hw=h*.06,htop=hyy-h*.048,tipX=cx+h*.08+Math.sin(now*4)*h*.012,tipY=htop-h*.06;c.globalAlpha=Math.min(1,(2.5-vl)*2);c.fillStyle='#ff2e43';c.beginPath();c.moveTo(cx-hw,htop);c.quadraticCurveTo(cx,htop-h*.11,tipX,tipY);c.lineTo(cx+hw,htop);c.closePath();c.fill();c.fillStyle='#fff';rr(c,cx-hw*1.05,htop-h*.015,hw*2.1,h*.026,6);c.fill();c.beginPath();c.arc(tipX,tipY,h*.017,0,TAU);c.fill();c.globalAlpha=1}
+ if(window.VizionRig)window.VizionRig.outfit(c,cx,hyy,h,btt,T.gold,cityStill(),surge);else if(T.mode===1&&vl<2.5){const hw=h*.06,htop=hyy-h*.048,tipX=cx+h*.08+Math.sin(now*4)*h*.012,tipY=htop-h*.06;c.globalAlpha=Math.min(1,(2.5-vl)*2);c.fillStyle='#ff2e43';c.beginPath();c.moveTo(cx-hw,htop);c.quadraticCurveTo(cx,htop-h*.11,tipX,tipY);c.lineTo(cx+hw,htop);c.closePath();c.fill();c.fillStyle='#fff';rr(c,cx-hw*1.05,htop-h*.015,hw*2.1,h*.026,6);c.fill();c.beginPath();c.arc(tipX,tipY,h*.017,0,TAU);c.fill();c.globalAlpha=1}
  if(vl>.5){c.globalAlpha=Math.min(1,vl-.2);c.fillStyle=T.gold;c.beginPath();c.moveTo(cx-h*.046,hyy-h*.012);c.lineTo(cx+h*.046,hyy-h*.012);c.lineTo(cx+h*.038,hyy+h*.014);c.lineTo(cx-h*.038,hyy+h*.014);c.closePath();c.fill();c.fillStyle='#fff';c.fillRect(cx+Math.sin(now*1.3)*h*.03-h*.004,hyy-h*.01,h*.008,h*.022);c.globalAlpha=1}
  if(vl>1.5){c.globalAlpha=Math.min(1,vl-1.4);c.strokeStyle=T.gold;c.lineWidth=2;c.beginPath();c.moveTo(cx-h*.03,hyy+h*.085);c.quadraticCurveTo(cx,shy+h*.07,cx+h*.03,hyy+h*.085);c.stroke();hex(c,cx+Math.sin(now*2)*2,shy+h*.045,h*.016,0);c.fillStyle=col;c.fill();c.stroke();c.globalAlpha=1}
- if(vl>2.5){const cw=h*.05,cy2=hyy-h*.066;c.globalAlpha=Math.min(1,(vl-2.5)*2);c.fillStyle=T.gold;c.shadowColor='#fff';c.shadowBlur=10;c.beginPath();c.moveTo(cx-cw,cy2);c.lineTo(cx-cw,cy2-h*.035);c.lineTo(cx-cw*.5,cy2-h*.015);c.lineTo(cx,cy2-h*.05);c.lineTo(cx+cw*.5,cy2-h*.015);c.lineTo(cx+cw,cy2-h*.035);c.lineTo(cx+cw,cy2);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle=col;c.beginPath();c.arc(cx,cy2-h*.015,h*.007,0,6.2832);c.fill();c.globalAlpha=1}
+ if(!window.VizionRig&&vl>2.5){const cw=h*.05,cy2=hyy-h*.066;c.globalAlpha=Math.min(1,(vl-2.5)*2);c.fillStyle=T.gold;c.shadowColor='#fff';c.shadowBlur=10;c.beginPath();c.moveTo(cx-cw,cy2);c.lineTo(cx-cw,cy2-h*.035);c.lineTo(cx-cw*.5,cy2-h*.015);c.lineTo(cx,cy2-h*.05);c.lineTo(cx+cw*.5,cy2-h*.015);c.lineTo(cx+cw,cy2-h*.035);c.lineTo(cx+cw,cy2);c.closePath();c.fill();c.shadowBlur=0;c.fillStyle=col;c.beginPath();c.arc(cx,cy2-h*.015,h*.007,0,6.2832);c.fill();c.globalAlpha=1}
  c.restore();
  /* table, decks, mixer */
  rr(c,cx-tw/2,ty,tw,th,6);c.fillStyle='#15101e';c.fill();c.strokeStyle=T.gold;c.globalAlpha=.7;c.lineWidth=1.5;c.stroke();c.globalAlpha=1;
@@ -824,6 +1153,8 @@ function drawB(now){
   let hx=cx+s*tw*.29+Math.sin(now*(s<0?3.3:2.7)*(1+ae*2+sc3*2))*tw*.02*(1+vl*.5+ae*3+sc3*3)+up*tw*.08*s,hy2=ty+th*.35-up*h*.32;
   if(s>0&&mvK===1){hx+=(cx+h*.066-hx)*mp;hy2+=(hyy+h*.02-hy2)*mp}
   if(s>0&&mvK===2){hx+=(cx+tw*.42-hx)*mp;hy2+=(shy-h*.24-hy2)*mp}
+  if(mvK===4){hx+=(cx+s*tw*.07-hx)*mp;hy2-=h*.42*mp}
+  if(mvK===5){hx+=s*mp*tw*.12;hy2-=h*.33*mp*(.6+.4*Math.sin(now*9+s*1.5))}
   const ex=cx+s*tw*.36,ey=(shy+hy2)/2+h*.02;
   for(const[lw,st]of[[ah+3,rim],[ah,sil],...(vl>1.5?[[Math.max(1.5,ah*.2),col]]:[])]){c.lineWidth=lw;c.strokeStyle=st;c.beginPath();c.moveTo(cx+s*sdx-(shy-ty)*lean,shy+s*sdx*lean);c.quadraticCurveTo(ex,ey,hx,hy2);c.stroke()}
  }
@@ -840,12 +1171,14 @@ function drawB(now){
   c.beginPath();c.arc(wx,spy+sph*.7,spw*.33*(1+bass*.22),0,6.2832);c.fillStyle='#15101e';c.fill();c.lineWidth=2;c.globalAlpha=.6+bass*.4;c.stroke();c.globalAlpha=1}
  {const n=Math.max(8,Math.round(w/34)),cr=Math.min(h*.035,w/n*.4);
   for(let i=0;i<n;i++){const x=(i+.5)/n*w,bb=Math.abs(Math.sin(now*Math.PI/B+i*1.7))*h*.014*(.3+rk)*(1+vl*.4),y=h*.995-bb;
+   if(cityMode.value!=='off'&&i%2===0){const wave=cityStill()?0:Math.sin(now*3+i);c.strokeStyle=districts[routeStop(cityBeat(now))][7];c.lineWidth=2;c.beginPath();c.moveTo(x,y-cr);c.lineTo(x+cr*wave,y-cr*(1.5+vl*.4));c.stroke()}
    c.fillStyle='#07050c';c.strokeStyle='rgba(217,178,90,.35)';c.lineWidth=1;c.beginPath();c.arc(x,y,cr,0,6.2832);c.fill();c.stroke();
    if(vl>.8||hype>.2){const wv=Math.sin(now*4+i)*cr*.8;c.lineWidth=cr*.45;c.strokeStyle='#07050c';c.beginPath();c.moveTo(x+cr*.6,y);c.lineTo(x+cr*.9+wv,y-cr*2.1);c.stroke();if(vl>1.6){c.beginPath();c.moveTo(x-cr*.6,y);c.lineTo(x-cr*.9-wv,y-cr*2.1);c.stroke()}}}}
  const dtb=Math.min(.05,(performance.now()-lastB)/1e3||.016);lastB=performance.now();
  while(cfN>0){cfN--;const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=h*(.5+Math.random()*.6);cf.push({x:cx,y:hyy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:Math.random()*5|0,life:1.6,r:Math.random()*6})}
  for(let i=cf.length-1;i>=0;i--){const p=cf[i];p.life-=dtb;if(p.life<=0){cf.splice(i,1);continue}p.vy+=h*1.2*dtb;p.x+=p.vx*dtb;p.y+=p.vy*dtb;p.r+=dtb*6;c.globalAlpha=Math.min(1,p.life);c.fillStyle=LC[p.l];shp(c,p.x,p.y,h*.016,p.l,p.r,cth);c.fill()}c.globalAlpha=1;
  drawAmbient(c,w,h,now,DT,ambB);
+ if(surge)window.VizionRig?.fly(c,w,h,now,cityStill());
  c.restore();
 }
 
@@ -853,6 +1186,8 @@ const hudEl={sc:$('#sc'),cmb:$('#cmb'),mx:$('#mx'),sgf:$('#sgf'),sg:$('#sg'),st:
 const hudC={};const setT=(k,v)=>{if(hudC[k]!==v){hudC[k]=v;hudEl[k].textContent=v}};
 let last=0,fpsN=0,fpsT=performance.now();
 function frame(ts){
+ if(!warningAccepted){last=ts;requestAnimationFrame(frame);return}
+ if(document.getElementById('cityHub')?.open){last=ts;requestAnimationFrame(frame);return}
  const dt=Math.min(.05,(ts-last)/1e3||.016);last=ts;DT=dt;const now=clock();
  fpsN++;if(ts-fpsT>=500){setT('perf',Math.round(fpsN*1000/(ts-fpsT))+' FPS');fpsN=0;fpsT=ts}
  if(an){an.getByteFrequencyData(fd);let b=0,t=0;for(let i=1;i<6;i++)b+=fd[i];for(let i=30;i<60;i++)t+=fd[i];bass=b/1275;hi=t/7650}
@@ -876,15 +1211,14 @@ function frame(ts){
  setT('sc',sc.toLocaleString());setT('st',starTxt());setT('cmb',String(combo));setT('mx','×'+(playing?mult():1));
  setT('pn',(auto&&playing?'WATCH · ':'')+'◆ '+PN[Math.min(3,Math.round(vl))]+' · '+TH[cth]+(od>.5?' · overdrive':''));
  {const w1=Math.round(en*100)+'%',c1=surge?'act':en>=.5?'rdy':'',w2=(playing?(lv()<3?Math.round((combo%8)/8*100):100):0)+'%',b2=PC[Math.min(3,Math.round(vl))];
-  if(hudC.sgW!==w1){hudC.sgW=w1;hudEl.sgf.style.width=w1}if(hudC.sgC!==c1){hudC.sgC=c1;hudEl.sg.className=c1}
+  if(hudC.sgW!==w1){hudC.sgW=w1;hudEl.sgf.style.width=w1}if(hudC.sgC!==c1){hudC.sgC=c1;hudEl.sg.className=c1;hudEl.sg.querySelector("span").textContent=surge?"PERFECT":"SURGE"}
   if(hudC.pmW!==w2){hudC.pmW=w2;hudEl.pm.style.width=w2}if(hudC.pmB!==b2){hudC.pmB=b2;hudEl.pm.style.background=b2}}
  if(!paused||!playing)renderGPU(now);
  drawB(now);drawJ(now);requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);
 
 /* ---------- site bridge: only talks to a same-origin parent page (the Vercel site) ---------- */
-const APP=new URLSearchParams(location.search).has('app')||matchMedia('(display-mode: standalone)').matches;
+const APP=new URLSearchParams(location.search).has('app')||(window.top===window&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||!navigator.onLine));
 let SET=[],SET_NAME='';
 const PARENT=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();
 let ROLE='solo';
@@ -993,21 +1327,52 @@ function appNotice(head,text,label,href){
 /* ---------- phone app: install prompt and offline shell ---------- */
 function setupApp(){
  document.body.classList.add('app');document.title='1VIZION RCRDS';
- const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
- let dismissed=false;try{dismissed=localStorage.getItem('ovr-install-x')==='1'}catch(e){}
- if(standalone||dismissed)return;
- const bar=$('#install'),go=$('#install-go'),msg=$('#install-msg');let deferred=null;
- const show=(text,canInstall)=>{msg.textContent=text;go.style.display=canInstall?'':'none';bar.style.display='flex'};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('Put 1VIZION RCRDS on your home screen.',true)});
- go.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;bar.style.display='none'};
- $('#install-x').onclick=()=>{bar.style.display='none';try{localStorage.setItem('ovr-install-x','1')}catch(e){}};
- if(/iphone|ipad|ipod/i.test(navigator.userAgent))setTimeout(()=>show('To install: tap the Share button, then Add to Home Screen.',false),1500)}
+ if(PARENT)return;
+ const help=$('#installHelp'),button=$('#nativeInstall');
+ const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ help.hidden=installed;
+ const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const device=apple?'ios':/Android/i.test(navigator.userAgent)?'android':'pc';
+ const steps=$('#installSteps');
+ const preferred=steps.querySelectorAll('[data-device="'+device+'"]');
+ if(preferred.length){
+  const others=document.createElement('details');
+  const label=document.createElement('summary');label.textContent='Other devices';others.append(label);
+  for(const row of Array.from(steps.children))if(row.dataset.device!==device)others.append(row);
+  steps.append(others);
+ }
+
+ let promptEvent=null;
+ addEventListener('beforeinstallprompt',e=>{
+  if(installed)return;
+  e.preventDefault();promptEvent=e;button.style.display='block';
+ });
+ button.onclick=async()=>{
+  if(!promptEvent)return;
+  const current=promptEvent;promptEvent=null;button.style.display='none';
+  try{await current.prompt()}catch{help.querySelector('details').open=true}
+ };
+ addEventListener('appinstalled',()=>{help.hidden=true});
+}
+if(!PARENT&&'serviceWorker' in navigator&&window.isSecureContext){
+ const status=$('#offlineStatus');
+ status.textContent='Preparing offline play…';
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(async registration=>{
+  const worker=registration.installing||registration.waiting||registration.active;
+  const check=()=>{
+   if(worker?.state==='activated')status.textContent='Built-in beat ready offline. Member songs and live rooms need internet.';
+   else if(!worker||worker.state==='redundant')status.textContent='Offline setup unavailable. Try again online.';
+  };
+  worker?.addEventListener('statechange',check);check();
+ }).catch(()=>{status.textContent='Offline setup unavailable. You can still play online.'});
+}
 
 {let local=null;if(!PARENT&&!APP)try{local=JSON.parse(localStorage.getItem('ovr-dev-config')||'null')}catch(e){}
  if(APP){setupApp();setInterval(()=>document.body.classList.toggle('playing',!!playing),400)}
  applyConfig(APP?{features:{upload:false,studio:false,exportBeatmap:false,stats:false},catalog:{builtIn:false}}:(local||{}));devBtn();loadSetlist();if(location.hash==='#developer'){fillDev();$('#devov').style.display='block'}
  post({type:'ovr:ready',version:1})}
 </script>
+<script src="/booth/rig.js"></script>
+<script src="/booth/live.js"></script>
 </body>
 </html>

@@ -12,12 +12,11 @@ const MAX_TURNS = 12;
 const MAX_CHARS = 600;
 
 export async function GET() {
-    return NextResponse.json({ enabled: hermesConfig() !== null }, { headers: { 'Cache-Control': 'no-store' } });
+    return NextResponse.json({ enabled: true, mode: hermesConfig() ? "ai" : "directory" }, { headers: { 'Cache-Control': 'no-store' } });
 }
 
 export async function POST(req: NextRequest) {
     const hermes = hermesConfig();
-    if (!hermes) return NextResponse.json({ error: 'The guide is offline right now' }, { status: 503 });
 
     const limit = rateLimit(`concierge:${getClientIp(req)}`, LIMIT, WINDOW_MS);
     if (!limit.ok) {
@@ -39,6 +38,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Ask a question' }, { status: 400 });
     }
 
+    if(!hermes){
+        const q=messages[messages.length-1].content.toLowerCase();
+        const answer=/vote|chart/.test(q)?'Pick a song on the [weekly chart](/charts) and vote there.':
+            /musician|job|hire/.test(q)?'Visit the [musician board](/jobs) to find collaborators.':
+            /join|apply/.test(q)?'Start with the [label application](/apply).':
+            /member|christmas/.test(q)?'Visit [members](/members) for the concert or [watch videos](/watch).':
+            /artist/.test(q)?'Meet the [artist roster](/artists).':
+            /song|play|music|listen|suno/.test(q)?'Open the [listening room](/listen) or [listen on Suno](https://suno.com/@1vizionrecords).':
+            'Try the [venue tour](/inside), [listening room](/listen) or [artist roster](/artists).';
+        return new Response(answer,{headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    }
     let upstream: Response;
     try {
         upstream = await fetch(`${hermes.base}/chat/completions`, {

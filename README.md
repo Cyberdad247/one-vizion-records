@@ -177,3 +177,11 @@ Other AI artists can apply to join One Vizion Records at `/apply`. An admin revi
 3. In Vercel → Settings → Environment Variables, add `DATABASE_URL` (Production), then redeploy.
 
 The tables are created on first use. Tests use an in-memory Postgres: `OVR_TEST_DB=pglite npm run dev`.
+
+## Walking into the label: tour, charts and job board
+
+- **`/inside` (Walk inside):** a three-floor floor plan of the label. Visitors pick "I want to…" or tap a room and a "You" marker walks there. Room names and wording live in `src/lib/rooms.ts`, which also feeds the Ask Vizion guide so they never disagree.
+- **`/charts` (Billboard):** the weekly fan chart of the 24 Christmas 26 songs. 10 votes per person per week, one vote per song, fresh chart every Monday (UTC), movement arrows against last week. Needs `DATABASE_URL`; without it the lineup shows and voting says "opens soon".
+- **`/jobs` (Job Board):** real musicians list themselves (admin approves), artists tap "Ask to work together". Requests go to **Admin → Job board → Requests**, where the team passes them on. Emails are never shown publicly. There is no payment or contract handling yet.
+- **`/terms`:** plain-language draft terms. Have a lawyer review before many artists sign up.
+- Everything on these pages is written at a low reading level and uses large tap targets, so a 12-year-old can use it without help.

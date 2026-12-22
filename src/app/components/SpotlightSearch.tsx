@@ -164,7 +164,7 @@ export default function SpotlightSearch() {
             kind: 'track',
             label: track.title,
             sub: `${track.artist} · ${track.bpm} BPM`,
-            href: `/?play=${encodeURIComponent(track.id)}`,
+            href: `/listen?play=${encodeURIComponent(track.id)}`,
             cover: track.cover_url,
             accent: '#C9A84C',
             trackId: track.id,
@@ -194,9 +194,7 @@ export default function SpotlightSearch() {
     const navigate = useCallback((item: Item | undefined) => {
         if (!item) return;
         close(false);
-        if (item.kind === 'track' && item.trackId) {
-            window.dispatchEvent(new CustomEvent<string>('ovr:play', { detail: item.trackId }));
-        }
+
         router.push(item.href);
     }, [close, router]);
 

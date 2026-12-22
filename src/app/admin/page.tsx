@@ -1,9 +1,12 @@
 "use client";
+import { parseSunoUrl, sunoEmbedUrl } from '@/lib/suno';
+import { LABEL_LINKS } from '@/lib/label-links';
+
 import React, { useState, useEffect, useCallback } from 'react';
 import { clearAdminToken, getAdminToken } from '@/lib/admin-client';
 import {
     Music, CheckCircle, AlertCircle, LogOut,
-    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, SlidersHorizontal, Wand2, UserPlus,
+    ShieldCheck, Trash2, RefreshCw, Upload, Library, Trophy, SlidersHorizontal, Wand2, UserPlus, Briefcase,
 } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -11,6 +14,7 @@ import { useRouter } from 'next/navigation';
 import BoothFrame from '../components/booth/BoothFrame';
 import StudioTab from './StudioTab';
 import ApplicationsTab from './ApplicationsTab';
+import JobsTab from './JobsTab';
 import { ARTISTS } from '@/lib/artists';
 
 type Track = {
@@ -34,7 +38,7 @@ type ScoreRow = {
     track_id?: string;
 };
 
-type Tab = 'upload' | 'library' | 'leaderboard' | 'booth' | 'studio' | 'applications';
+type Tab = 'upload' | 'library' | 'leaderboard' | 'booth' | 'studio' | 'applications' | 'jobs';
 
 // ── Admin API helpers ───────────────────────────────────────────────────────
 function getAccessToken(): string {
@@ -114,6 +118,19 @@ function SunoImport({ onSuccess }: { onSuccess: (title: string) => void }) {
             .catch(() => {});
         return () => { alive = false; };
     }, []);
+    const preview=parseSunoUrl(url);
+    const [choices,setChoices]=useState<string[]>([]);
+    async function discover(){
+        setBusy(true);setNote(null);
+        try {
+            const res=await fetch('/api/admin/suno/discover',{headers:{Authorization:'Bearer '+getAccessToken()}});
+            if(!res.ok)throw Error();
+            const data=await res.json();
+            setChoices(data.links);
+            if(!data.links.length)throw Error();
+        }catch{setNote({ok:false,text:'No public links found. Copy a song or playlist link from Suno and paste it below.'})}
+        finally{setBusy(false)}
+    }
     const isPlaylist = /suno\.(com|ai)\/playlist\//i.test(url);
     const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -153,6 +170,18 @@ function SunoImport({ onSuccess }: { onSuccess: (title: string) => void }) {
             <p className="font-mono text-xs" style={{ color: '#7A6230' }}>
                 Paste a public Suno song or playlist link (up to 30 songs per playlist). Each playlist can become a new artist or an album. Songs already in the catalog are skipped.
             </p>
+            <div className="flex flex-wrap gap-4 text-sm text-[#edcf85]">
+                <a href="https://suno.com/me" target="_blank" rel="noreferrer">My Suno ↗</a>
+                <a href={LABEL_LINKS.suno} target="_blank" rel="noreferrer">Label profile ↗</a>
+                <button type="button" disabled={busy} onClick={discover}>Find public releases</button>
+            </div>
+            {choices.length>0&&<select className="w-full bg-black text-white p-3" aria-label="Select a public Suno release" value={choices.includes(url)?url:''} onChange={e=>{setUrl(e.target.value);setTitle('')}}>
+                <option value="">Choose a link to review</option>
+                {choices.map(link=><option key={link} value={link}>{link.slice(17)}</option>)}
+            </select>}
+            <p className="text-sm text-stone-300">Review the artist and release before importing. Imported songs appear in the public listening room. Never paste account credentials.</p>
+            {preview?.kind==='song'&&<iframe key={preview.id} title="Preview Suno song" src={sunoEmbedUrl(preview.id)} className="w-full h-60" allow="encrypted-media"/>}
+            {preview?.kind==='playlist'&&<a className="text-gold underline" target="_blank" rel="noreferrer" href={'https://suno.com/playlist/'+preview.id}>Review playlist on Suno ↗</a>}
             <Field label="Suno link">
                 <GoldInput required type="url" placeholder="https://suno.com/song/… or /playlist/…" value={url} onChange={e => setUrl(e.target.value)} />
             </Field>
@@ -672,6 +701,7 @@ export default function AdminPage() {
         { id: 'library', label: 'Library', Icon: Library as IconComponent },
         { id: 'leaderboard', label: 'Billboard', Icon: Trophy as IconComponent },
         { id: 'applications', label: 'Applications', Icon: UserPlus as IconComponent },
+        { id: 'jobs', label: 'Job board', Icon: Briefcase as IconComponent },
         { id: 'studio', label: 'Studio', Icon: Wand2 as IconComponent },
         { id: 'booth', label: 'Booth', Icon: SlidersHorizontal as IconComponent },
     ];
@@ -757,6 +787,7 @@ export default function AdminPage() {
                 {tab === 'leaderboard' && <LeaderboardTab />}
                 {tab === 'booth' && <BoothTab />}
                 {tab === 'applications' && <ApplicationsTab />}
+                {tab === 'jobs' && <JobsTab />}
                 {tab === 'studio' && <StudioTab />}
             </div>
         </div>

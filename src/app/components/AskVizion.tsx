@@ -8,7 +8,7 @@ import { LABEL_LINKS } from '@/lib/label-links';
 type Msg = { role: 'user' | 'assistant'; content: string };
 
 const HIDDEN = ['/admin', '/login'];
-const STARTERS = ["What's new?", 'Who are the artists?', 'What is Christmas 26?', 'How do I get the app?'];
+const STARTERS = ['Play music', 'How do I vote?', 'How do I join the label?', 'I need a musician'];
 const GREETING: Msg = { role: 'assistant', content: "I'm Vizion. I can show you around, introduce the artists and point you to the newest songs. What are you in the mood for?" };
 const OUTSIDE = new Set<string>([LABEL_LINKS.youtube, LABEL_LINKS.suno]);
 
@@ -37,6 +37,7 @@ function Rich({ text, onNav }: { text: string; onNav: () => void }) {
 
 export default function AskVizion() {
     const pathname = usePathname();
+    const [directory,setDirectory]=useState(false);
     const [enabled, setEnabled] = useState(false);
     const [open, setOpen] = useState(false);
     const [msgs, setMsgs] = useState<Msg[]>([GREETING]);
@@ -46,7 +47,13 @@ export default function AskVizion() {
     const field = useRef<HTMLInputElement>(null);
 
     useEffect(() => {
-        fetch('/api/concierge').then(r => r.json()).then(d => setEnabled(!!d.enabled)).catch(() => setEnabled(false));
+        fetch('/api/concierge').then(r => r.json()).then(d => {setDirectory(d.mode==='directory');if(d.mode==='directory')setMsgs([{role:'assistant',content:'I’m the directory guide. Choose music, artists, membership or voting for a quick link. Live AI chat is offline.'}]);setEnabled(!!d.enabled)}).catch(() => setEnabled(false));
+    }, []);
+    // Other parts of the site (the tour) can open the chat with: window.dispatchEvent(new CustomEvent('ovr:open-guide')).
+    useEffect(() => {
+        const openIt = () => setOpen(true);
+        window.addEventListener('ovr:open-guide', openIt);
+        return () => window.removeEventListener('ovr:open-guide', openIt);
     }, []);
     useEffect(() => { list.current?.scrollTo({ top: list.current.scrollHeight }); }, [msgs, open]);
     useEffect(() => { if (open) field.current?.focus(); }, [open]);
@@ -100,11 +107,11 @@ export default function AskVizion() {
                 <div
                     role="dialog"
                     aria-label="Ask Vizion, the site guide"
-                    className="fixed z-[60] flex flex-col right-3 sm:right-6 w-[min(92vw,380px)] h-[min(70vh,560px)]"
-                    style={{ bottom: 'calc(84px + env(safe-area-inset-bottom, 0px))', background: 'rgba(14,3,9,.97)', border: '1px solid #D4AF37', boxShadow: '0 20px 60px rgba(0,0,0,.6)' }}
+                    className="fixed z-[60] flex flex-col right-3 sm:right-6 w-[min(92vw,380px)] h-[min(58dvh,560px)]"
+                    style={{ bottom: 'calc(180px + env(safe-area-inset-bottom, 0px))', background: 'rgba(14,3,9,.97)', border: '1px solid #D4AF37', boxShadow: '0 20px 60px rgba(0,0,0,.6)' }}
                 >
                     <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: '1px solid #3D0711' }}>
-                        <span className="font-serif text-lg text-gold">Ask Vizion</span>
+                        <span className="font-serif text-lg text-gold">{directory?'Vizion · Directory':'Ask Vizion'}</span>
                         <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="px-2 text-lg" style={{ color: '#C9A84C' }}>✕</button>
                     </div>
                     <div ref={list} className="flex-1 overflow-y-auto px-4 py-3 space-y-3" aria-live="polite">
@@ -155,10 +162,10 @@ export default function AskVizion() {
                 aria-expanded={open}
                 aria-label={open ? 'Close the site guide' : 'Ask Vizion, the site guide'}
                 className="fixed z-[60] right-3 sm:right-6 flex items-center gap-2 pl-3 pr-4 py-3 rounded-full transition-transform hover:scale-105"
-                style={{ bottom: 'calc(20px + env(safe-area-inset-bottom, 0px))', background: 'linear-gradient(135deg,#F6DC8A,#D4AF37 55%,#8A6A1C)', color: '#12030a', boxShadow: '0 8px 24px rgba(0,0,0,.5)' }}
+                style={{ bottom: 'calc(116px + env(safe-area-inset-bottom, 0px))', background: 'linear-gradient(135deg,#F6DC8A,#D4AF37 55%,#8A6A1C)', color: '#12030a', boxShadow: '0 8px 24px rgba(0,0,0,.5)' }}
             >
                 <span aria-hidden="true" className="text-lg leading-none">✦</span>
-                <span className="font-mono text-[0.65rem] tracking-[0.25em] uppercase">{open ? 'Close' : 'Ask Vizion'}</span>
+                <span className="font-mono text-[0.65rem] tracking-[0.25em] uppercase">{open ? 'Close' : directory?'Guide':'Ask Vizion'}</span>
             </button>
         </>
     );
