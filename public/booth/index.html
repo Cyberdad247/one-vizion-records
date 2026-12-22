@@ -1087,10 +1087,10 @@ function drawB(now){
  const nb=36,bw=sw/nb;c.fillStyle=col;c.globalAlpha=vOn?.25:.55;
  for(let i=0;i<nb;i++){const v=an?fd[2+i*2]/255:.15+.1*Math.sin(now*3+i),bh=v*sh*(vOn?.14:.32);c.fillRect(sx+i*bw+1,sy+sh-bh,bw-2,bh)}
  c.globalAlpha=1;c.textAlign='center';c.fillStyle='#f1e7c8';c.letterSpacing='5px';
- if(!hasV){const heading=cityMode.value==='off'?(CFG.branding.banner||T.banner):stopName(now);let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(heading).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(heading,cx,sy+sh*.14)}
+ if(!hasV&&!surge){const heading=cityMode.value==='off'?(CFG.branding.banner||T.banner):stopName(now);let fz=Math.max(11,sh*.075);c.font=`600 ${fz}px Georgia,serif`;const mw=c.measureText(heading).width;if(mw>sw*.88){fz*=sw*.88/mw;c.font=`600 ${fz}px Georgia,serif`}c.fillText(heading,cx,sy+sh*.14)}
  c.letterSpacing='2px';c.font=`${Math.max(9,sh*.05)}px ui-monospace,Menlo,monospace`;c.fillStyle=col;
- if(!hasV&&cityMode.value!=='off')c.fillText(districts[routeStop(cityBeat(now))][1].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22,sw*.88);
- else if(!hasV)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
+ if(!hasV&&!surge&&cityMode.value!=='off')c.fillText(districts[routeStop(cityBeat(now))][1].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22,sw*.88);
+ else if(!hasV&&!surge)c.fillText('◆ '+PN[Math.min(3,Math.round(vl))].toUpperCase()+' · '+TH[cth].toUpperCase()+' · '+Math.round(60/B)+' BPM',cx,sy+sh*.22);
  if(playing&&combo>=8){c.globalAlpha=.9;c.fillStyle='#fff';c.font=`700 ${Math.max(16,sh*.14)}px ui-monospace,Menlo,monospace`;c.letterSpacing='0px';c.fillText('×'+combo,cx,sy+sh*.66);c.globalAlpha=1}
  if(!cityStill()&&flash>.01){c.globalAlpha=flash*(hasV?.15:.35);c.fillStyle=col;c.fillRect(sx,sy,sw,sh);c.globalAlpha=1}
  if(!hasV){c.fillStyle='rgba(0,0,0,.18)';for(let y=sy;y<sy+sh;y+=4)c.fillRect(sx,y,sw,1)}
