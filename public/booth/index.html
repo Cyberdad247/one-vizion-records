@@ -5,14 +5,14 @@
 <title>One Vizion Records · Rhythm Booth</title>
 <meta name="claude:search" content="Rhythm game and phone app for One Vizion Records, with the Christmas 26 set list built in: a silhouetted DJ works the decks under a media screen that can play your own .mp4, while a geometric tunnel of 3D gems rushes toward five lanes you tap with A S D F J. Party themes follow the calendar (Christmas snow and a Santa hat, New Year champagne, the label's crimson-and-gold Vizion look, neon club lasers, obsidian gold). Includes star-power style Surge, a crowd meter, practice loops, a watch mode and a Chart Studio for writing your own note charts, similar to Guitar Hero or Rock Band.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/booth/manifest.webmanifest">
 <meta name="theme-color" content="#3d0711">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="1VIZION">
-<link rel="apple-touch-icon" href="icons/app-180.png">
-<link rel="icon" href="icons/app-192.png">
+<link rel="apple-touch-icon" href="/booth/icons/app-180.png">
+<link rel="icon" href="/booth/icons/app-192.png">
 <style>
 :root{--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a0810;--ink:#f1e7c8;--mute:#9a8f73;--gold:#d9b25a;--line:#3a2f18;color-scheme:dark}}
@@ -121,6 +121,13 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="photoGate" role="dialog" aria-modal="true" aria-labelledby="photoTitle" aria-describedby="photoInfo">
 <form id="photoForm" autocomplete="off">
 <strong>ONE VIZION RECORDS</strong>
+<div id="installHelp" hidden style="margin-top:12px;border-block:1px solid #705635;padding:12px 0">
+<details><summary style="cursor:pointer;color:#ffda87">Install Vizionville for free</summary>
+<p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. On Android or desktop, open the browser menu and choose Install app or Add to Home screen if available.</p>
+<p>Inside YouTube? Open this page in your phone’s browser first. You can also play without installing.</p></details>
+<button type="button" id="nativeInstall" style="display:none">Install Vizionville</button>
+</div>
+<div id="offlineStatus" role="status" style="margin-top:8px;font-size:14px"></div>
 <h1 id="photoTitle">Epilepsy and seizure warning</h1>
 <p id="photoInfo">This game and its animated stages contain flashing lights, rapid movement and high-contrast patterns. These effects can trigger seizures, including in people who have never had one.</p>
 <p>If you are sensitive to flashing lights or patterns, do not play. Stop immediately if you feel unwell or notice unusual visual symptoms.</p>
@@ -1204,7 +1211,7 @@ function frame(ts){
 }
 
 /* ---------- site bridge: only talks to a same-origin parent page (the Vercel site) ---------- */
-const APP=new URLSearchParams(location.search).has('app')||matchMedia('(display-mode: standalone)').matches;
+const APP=new URLSearchParams(location.search).has('app')||(window.top===window&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||!navigator.onLine));
 let SET=[],SET_NAME='';
 const PARENT=(()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin}catch(e){return false}})();
 let ROLE='solo';
@@ -1313,23 +1320,41 @@ function appNotice(head,text,label,href){
 /* ---------- phone app: install prompt and offline shell ---------- */
 function setupApp(){
  document.body.classList.add('app');document.title='1VIZION RCRDS';
- const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
- if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
- let dismissed=false;try{dismissed=localStorage.getItem('ovr-install-x')==='1'}catch(e){}
- if(standalone||dismissed)return;
- const bar=$('#install'),go=$('#install-go'),msg=$('#install-msg');let deferred=null;
- const show=(text,canInstall)=>{msg.textContent=text;go.style.display=canInstall?'':'none';bar.style.display='flex'};
- addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;show('Put 1VIZION RCRDS on your home screen.',true)});
- go.onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;bar.style.display='none'};
- $('#install-x').onclick=()=>{bar.style.display='none';try{localStorage.setItem('ovr-install-x','1')}catch(e){}};
- if(/iphone|ipad|ipod/i.test(navigator.userAgent))setTimeout(()=>show('To install: tap the Share button, then Add to Home Screen.',false),1500)}
+ if(PARENT)return;
+ const help=$('#installHelp'),button=$('#nativeInstall');
+ const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ help.hidden=installed;
+ let promptEvent=null;
+ addEventListener('beforeinstallprompt',e=>{
+  if(installed)return;
+  e.preventDefault();promptEvent=e;button.style.display='block';
+ });
+ button.onclick=async()=>{
+  if(!promptEvent)return;
+  const current=promptEvent;promptEvent=null;button.style.display='none';
+  try{await current.prompt()}catch{help.querySelector('details').open=true}
+ };
+ addEventListener('appinstalled',()=>{help.hidden=true});
+}
+if(!PARENT&&'serviceWorker' in navigator&&window.isSecureContext){
+ const status=$('#offlineStatus');
+ status.textContent='Preparing offline play…';
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(async registration=>{
+  const worker=registration.installing||registration.waiting||registration.active;
+  const check=()=>{
+   if(worker?.state==='activated')status.textContent='Built-in beat ready offline. Member songs and live rooms need internet.';
+   else if(!worker||worker.state==='redundant')status.textContent='Offline setup unavailable. Try again online.';
+  };
+  worker?.addEventListener('statechange',check);check();
+ }).catch(()=>{status.textContent='Offline setup unavailable. You can still play online.'});
+}
 
 {let local=null;if(!PARENT&&!APP)try{local=JSON.parse(localStorage.getItem('ovr-dev-config')||'null')}catch(e){}
  if(APP){setupApp();setInterval(()=>document.body.classList.toggle('playing',!!playing),400)}
  applyConfig(APP?{features:{upload:false,studio:false,exportBeatmap:false,stats:false},catalog:{builtIn:false}}:(local||{}));devBtn();loadSetlist();if(location.hash==='#developer'){fillDev();$('#devov').style.display='block'}
  post({type:'ovr:ready',version:1})}
 </script>
-<script src="./rig.js"></script>
-<script src="./live.js"></script>
+<script src="/booth/rig.js"></script>
+<script src="/booth/live.js"></script>
 </body>
 </html>

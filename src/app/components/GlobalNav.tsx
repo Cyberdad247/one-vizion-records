@@ -58,6 +58,7 @@ export default function GlobalNav() {
 
             {/* Nav links */}
             <div className="flex items-center gap-4 sm:gap-7 min-w-0 overflow-x-auto whitespace-nowrap py-3 pr-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [mask-image:linear-gradient(to_right,black_85%,transparent)] sm:[mask-image:none]">
+                <a href="/app" className="text-xs font-semibold text-[#F6DC8A]">Play / Install</a>
                 {NAV_LINKS.map(({ href, label }) => (
                     <NavLink key={href} href={href} label={label} />
                 ))}

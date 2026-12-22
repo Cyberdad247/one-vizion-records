@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { EngineProvider } from "./context/EngineContext";
 import { ModeProvider } from "./context/ModeContext";
@@ -22,6 +23,9 @@ const cormorant = Cormorant_Garamond({
 });
 
 export const metadata: Metadata = {
+    manifest: "/booth/manifest.webmanifest",
+    icons: { apple: "/booth/icons/app-180.png" },
+    appleWebApp: { capable: true, title: "1VIZION" },
     title: "ONE VIZION RECORDS | The Grand Experience",
     description: "Luxury Strategy and Raw Energy in the Digital Frequency.",
 };
@@ -30,6 +34,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     return (
         <html lang="en">
             <body className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} antialiased`}>
+                <Script src="/register-game.js" />
                 <EngineProvider>
                     <ModeProvider>
                         <SirConstantine>
