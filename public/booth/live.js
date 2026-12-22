@@ -4,6 +4,7 @@
 const $=s=>document.querySelector(s);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function cast(c,w,h,id,beat,power,full=false){
+ if(window.VizionRig)return window.VizionRig.cast(c,w,h,id,beat,power,full,cityStill());
  const [, , , , , ,gold,accent]=districts[id],t=cityStill()?0:beat*Math.PI;
  const ink='#0b071c',skin=['#89452e','#ad6848','#653529','#9d5034','#663420','#b86f47'][id];
  c.save();c.lineCap='round';c.lineJoin='round';
@@ -299,6 +300,7 @@ function paint(ts){
 }
 async function openCity(){
  if(playing||hub.open)return;
+ if(!warningAccepted||renewWarning){warnBefore(openCity);return}
  hub.showModal();select(pinned>=0?pinned:0);requestAnimationFrame(paint);
  const started=Date.now();
  try{
