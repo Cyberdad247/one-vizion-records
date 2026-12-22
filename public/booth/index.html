@@ -123,7 +123,12 @@ header select option{background:#121217;color:#f1e7c8}
 <strong>ONE VIZION RECORDS</strong>
 <div id="installHelp" hidden style="margin-top:12px;border-block:1px solid #705635;padding:12px 0">
 <details><summary style="cursor:pointer;color:#ffda87">Install Vizionville for free</summary>
-<p>On iPhone or iPad, open in Safari and choose Share → Add to Home Screen. On Android or desktop, open the browser menu and choose Install app or Add to Home screen if available.</p>
+<div id="installSteps">
+<p data-device="ios"><strong>iPhone &amp; iPad</strong><br>In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.</p>
+<p data-device="android"><strong>Android</strong><br>In Chrome, tap ⋮ → Add to Home screen → Install. Some versions show Install app directly.</p>
+<p data-device="pc"><strong>PC · Chrome</strong><br>Choose ⋮ → Cast, save, and share → Install page as app.</p>
+<p data-device="pc"><strong>PC · Edge</strong><br>Choose … → More tools → Apps → Install this site as an app.</p>
+</div>
 <p>Inside YouTube? Open this page in your phone’s browser first. You can also play without installing.</p></details>
 <button type="button" id="nativeInstall" style="display:none">Install Vizionville</button>
 </div>
@@ -1324,6 +1329,17 @@ function setupApp(){
  const help=$('#installHelp'),button=$('#nativeInstall');
  const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
  help.hidden=installed;
+ const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const device=apple?'ios':/Android/i.test(navigator.userAgent)?'android':'pc';
+ const steps=$('#installSteps');
+ const preferred=steps.querySelectorAll('[data-device="'+device+'"]');
+ if(preferred.length){
+  const others=document.createElement('details');
+  const label=document.createElement('summary');label.textContent='Other devices';others.append(label);
+  for(const row of Array.from(steps.children))if(row.dataset.device!==device)others.append(row);
+  steps.append(others);
+ }
+
  let promptEvent=null;
  addEventListener('beforeinstallprompt',e=>{
   if(installed)return;
