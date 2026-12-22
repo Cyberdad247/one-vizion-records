@@ -6,6 +6,7 @@ import SpotlightSearch from './SpotlightSearch';
 
 const NAV_LINKS = [
     { href: '/', label: 'Venue' },
+    { href: '/booth/index.html?city=1', label: 'City' },
     { href: '/inside', label: 'Tour' },
     { href: '/artists', label: 'Artists' },
     { href: '/charts', label: 'Charts' },

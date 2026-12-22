@@ -82,6 +82,7 @@ export default function VenueGate() {
 
                                 <nav className="grid gap-3 text-center" aria-label="Enter One Vizion">
                                     <Link className="rounded-full bg-[#edcf85] py-3 font-semibold text-black" href="/listen">▶ Listen now</Link>
+                                    <a href="/booth/index.html?city=1" className="rounded-full border border-[#edcf85] text-[#edcf85] py-3">Vizionville · Radio &amp; parties</a>
                                     <Link className="text-[#edcf85] py-2" href="/inside">Explore the label</Link>
                                     <Link className="text-white py-2" href="/members">Members entrance</Link>
                                 </nav>
