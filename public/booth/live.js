@@ -137,7 +137,22 @@ async function intro(i){
  const ticket=++serial;
  const lines=['Watch the gold towers light up on the downbeat.','Streetlights on. Snow coming down. Let this one breathe.','Follow the halo above the spires.','Catch the fountain on the next kick.','Hands up for the lights above the trees.','The wheel spins faster than it looks.'];
  const local='Vizion FM · '+districts[i][0]+'. '+lines[i];
- if(!config.ai){say(local);return}
+ if(!config.ai){
+  $('#hostText').textContent=local;
+  let session;
+  try{
+   const model=window.LanguageModel, options={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
+   if(model&&await model.availability(options)==='available'&&ticket===serial){
+    const signal=AbortSignal.timeout(5500);
+    session=await model.create({...options,signal});
+    const line=(await session.prompt('Write a single family-friendly Vizion FM introduction in English under 20 words. Mention '+districts[i][0]+'. No artist claims or links.',{signal})).trim();
+    if(line.includes(districts[i][0])&&line.length<=180&&!/https?:|www\.|[<>]/i.test(line)){
+     if(ticket===serial)say(line);return
+    }
+   }
+  }catch{}finally{session?.destroy?.()}
+  if(ticket===serial)say(local);return
+ }
  $('#hostText').textContent=local;
  try{
   const r=await fetch('/api/vizion-radio?district='+i,{signal:AbortSignal.timeout(6500)});
@@ -174,7 +189,7 @@ function stop(){
 function tune(){
  stop();
  try{radio=new AudioContext();radio.resume().catch(()=>{stop();say('Audio paused. Tap Start radio to reconnect.')});
- if(!epoch)epoch=now();next=Math.ceil(beats()*4);lastCue=-1;$('#tune').textContent='■ Stop radio';
+ if(!epoch||now()-epoch>86400000)epoch=now();next=Math.ceil(beats()*4);lastCue=-1;$('#tune').textContent='■ Stop radio';
  pumpRadio();timer=setInterval(pumpRadio,55)
  }catch{stop();say('Audio unavailable in this browser.')}
 }
@@ -308,6 +323,12 @@ $('#visit').onclick=()=>{
  stop();hub.close();if(!$('#go').disabled)$('#go').click()
 };
 $('#openWorld').onclick=openCity;
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&radio&&hub.open){
+  next=Math.ceil(beats()*4);pumpRadio();
+  if(radio.state==='suspended')radio.resume().catch(()=>{stop();say('Tap Start radio to rejoin.')})
+ }
+});
 window.addEventListener('pagehide',()=>{stop();disconnect()});
 window.addEventListener('pageshow',()=>{if(hub.open&&room)connect()});
 if(new URLSearchParams(location.search).get('city')==='1')openCity()

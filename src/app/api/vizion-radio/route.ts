@@ -12,6 +12,10 @@ export async function GET(req: NextRequest) {
         const url=process.env.OVR_REALTIME_URL||'';
         const key=process.env.OVR_REALTIME_PUBLISHABLE_KEY||'';
         const ready=/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(url)&&key.startsWith('sb_publishable_');
+        if(ready&&process.env.VERCEL_ENV==='preview'&&req.nextUrl.searchParams.get('probe')==='party'){
+            if(!rateLimit('party-probe:'+getClientIp(req),2,60000).ok)return NextResponse.json({error:'Retry later'},{status:429});
+            return NextResponse.json({delivery:await checkRoom(url,key)},{headers});
+        }
         return NextResponse.json({time:Date.now(),ai:!!cfg,...(ready?{url,key}:{})},{headers});
     }
     if(!/^[0-5]$/.test(id))return NextResponse.json({error:'Unknown district'},{status:400});
@@ -30,4 +34,38 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({line},{headers});
     }catch{ /* The station continues with a local intro. */ }
     return NextResponse.json({line:null},{headers});
+}
+
+// Protected previews can verify the full broadcast path in a disposable, isolated channel.
+async function checkRoom(url:string,key:string):Promise<string>{
+    const topic='realtime:vizion-'+crypto.randomUUID();
+    return new Promise(resolve=>{
+        const sockets:WebSocket[]=[];
+        let joined=0,closed=false;
+        function finish(result:string){
+            if(closed)return;
+            closed=true;clearTimeout(timer);
+            sockets.forEach(s=>{try{s.close()}catch{}});
+            resolve(result);
+        }
+        const timer=setTimeout(()=>finish('timeout-'+joined),7500);
+        try{
+            for(let i=0;i<2;i++){
+                const ws=new WebSocket(url.replace('https:','wss:')+'/realtime/v1/websocket?apikey='+encodeURIComponent(key)+'&vsn=1.0.0');
+                sockets.push(ws);
+                ws.onerror=()=>finish('connection-error');
+                ws.onopen=()=>ws.send(JSON.stringify({topic,event:'phx_join',ref:'join',payload:{config:{broadcast:{self:false,ack:false},presence:{enabled:false},postgres_changes:[],private:false}}}));
+                ws.onmessage=e=>{
+                    if(closed)return;
+                    const m=JSON.parse(String(e.data));
+                    if(m.topic!==topic)return;
+                    if(m.event==='phx_reply'&&m.ref==='join'){
+                        if(m.payload?.status!=='ok')return finish('join-denied');
+                        if(++joined===2)sockets[0].send(JSON.stringify({topic,event:'broadcast',ref:'1',payload:{type:'broadcast',event:'cheer',payload:{k:1}}}));
+                    }
+                    if(i===1&&m.event==='broadcast'&&m.payload?.event==='cheer'&&m.payload?.payload?.k===1)finish('received');
+                };
+            }
+        }catch{finish('socket-unavailable')}
+    });
 }
