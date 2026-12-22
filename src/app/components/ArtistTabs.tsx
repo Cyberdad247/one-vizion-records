@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { usePlayer } from './lobby/DJBooth';
 import { Play } from 'lucide-react';
 import type { ArtistProfile } from '@/lib/artists';
 import type { Track } from '@/lib/notebook';
@@ -10,6 +11,7 @@ type TabId = 'tracks' | 'archive' | 'about';
 
 export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; tracks: Track[] }) {
     const [tab, setTab] = useState<TabId>('tracks');
+    const player=usePlayer();
     const tabRefs = useRef<Record<TabId, HTMLButtonElement | null>>({
         tracks: null,
         archive: null,
@@ -142,9 +144,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                                             <p className="font-mono text-[0.45rem] tracking-widest" style={{ color: '#3D2F10' }}>
                                                 {track.bpm} BPM
                                             </p>
-                                            <Link
-                                                href={`/?play=${encodeURIComponent(track.id)}`}
-                                                aria-label={`Play ${track.title} in the venue`}
+                                            <button onClick={()=>player.play(track,tracks)} aria-label={`Play ${track.title}`}
                                                 className="inline-flex items-center gap-1.5 min-h-[36px] px-3 font-mono text-[0.45rem] tracking-[0.3em] uppercase transition-colors duration-150 hover:text-black"
                                                 style={{
                                                     border: `1px solid ${artist.accent}55`,
@@ -154,7 +154,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                                             >
                                                 <Play size={10} fill="currentColor" aria-hidden="true" />
                                                 Play
-                                            </Link>
+                                            </button>
                                         </div>
                                     </div>
                                 </div>

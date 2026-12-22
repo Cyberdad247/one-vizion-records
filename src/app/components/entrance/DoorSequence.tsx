@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const noopSubscribe = () => () => {};
 
 export default function DoorSequence() {
     // false on the server and during hydration, true on the client after mount.
+    const path=usePathname();
     const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
     const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>(() => {
         if (typeof window !== 'undefined' && sessionStorage.getItem('ovr_entered')) return 'done';
@@ -27,7 +29,7 @@ export default function DoorSequence() {
         return () => { clearTimeout(t1); clearTimeout(t2); };
     }, [mounted]);
 
-    if (!mounted || phase === 'done') return null;
+    if (path!=="/" || !mounted || phase === 'done') return null;
 
     return (
         <AnimatePresence>

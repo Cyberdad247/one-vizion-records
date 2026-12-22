@@ -35,6 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                         <SirConstantine>
                             <SpotlightCursor />
                             <DoorSequence />
+                            <DJBooth>
                             <GlobalNav />
                             <main className="pt-14 pb-28">
                                 <PageTransition>
@@ -42,7 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                                 </PageTransition>
                                 <SiteFooter />
                             </main>
-                            <DJBooth />
+                            </DJBooth>
                             <AskVizion />
                         </SirConstantine>
                     </ModeProvider>

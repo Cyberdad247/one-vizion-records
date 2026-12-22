@@ -1,4 +1,5 @@
 "use client";
+import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
@@ -51,7 +52,7 @@ export default function VenueGate() {
                     <div className="absolute pointer-events-none" style={{ top: '15%', left: '50%', transform: 'translateX(-50%)', width: '600px', height: '300px', background: 'radial-gradient(ellipse, rgba(201,168,76,0.06) 0%, transparent 70%)', filter: 'blur(40px)' }} />
 
                     <motion.div
-                        className="w-full max-w-sm relative"
+                        className="w-full max-w-sm relative max-h-[92dvh] overflow-y-auto"
                         initial={{ opacity: 0, y: 24 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -12 }}
@@ -72,14 +73,19 @@ export default function VenueGate() {
                                         className="text-4xl tracking-[0.2em] uppercase mb-1 text-gold"
                                         style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 600 }}
                                     >
-                                        The VIP Lounge
+                                        One Vizion Records
                                     </h1>
                                     <p className="font-mono text-[0.5rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
-                                        One Vizion Records · Authorized Access
+                                        Music · Artists · Live
                                     </p>
                                 </div>
 
-                                {/* Form */}
+                                <nav className="grid gap-3 text-center" aria-label="Enter One Vizion">
+                                    <Link className="rounded-full bg-[#edcf85] py-3 font-semibold text-black" href="/listen">▶ Listen now</Link>
+                                    <Link className="text-[#edcf85] py-2" href="/inside">Explore the label</Link>
+                                    <Link className="text-white py-2" href="/members">Members entrance</Link>
+                                </nav>
+                                <details className="mt-4"><summary className="cursor-pointer text-sm text-stone-400">Staff sign-in</summary>
                                 <form onSubmit={handleLogin} className="space-y-5">
                                     <div className="space-y-1.5">
                                         <label className="font-mono text-[0.5rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Identity</label>
@@ -127,7 +133,7 @@ export default function VenueGate() {
                                     >
                                         {loading ? <><Loader2 className="w-3.5 h-3.5 animate-spin" /> Verifying</> : 'Open the Doors'}
                                     </button>
-                                </form>
+                                </form></details>
 
                                 {/* Divider */}
                                 <div className="my-5 flex items-center gap-3">
@@ -140,9 +146,9 @@ export default function VenueGate() {
                                 <button
                                     onClick={() => setVisible(false)}
                                     className="w-full py-3 font-mono text-[0.55rem] tracking-[0.4em] uppercase transition-all duration-300 hover:scale-[1.01]"
-                                    style={{ background: 'transparent', border: '1px solid #3D2F10', color: '#7A6230' }}
+                                    style={{ background: 'transparent', border: '1px solid #3D2F10', color: '#edcf85' }}
                                 >
-                                    Enter as Guest
+                                    Play the rhythm game
                                 </button>
                             </div>
                         </div>

@@ -9,7 +9,7 @@ const NAV_LINKS = [
     { href: '/inside', label: 'Tour' },
     { href: '/artists', label: 'Artists' },
     { href: '/charts', label: 'Charts' },
-    { href: '/catalog', label: 'Listen' },
+    { href: '/listen', label: 'Listen' },
     { href: '/watch', label: 'Watch' },
     { href: '/jobs', label: 'Jobs' },
     { href: '/members', label: 'Members' },

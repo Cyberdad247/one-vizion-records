@@ -71,6 +71,7 @@ export default function CatalogPage() {
                 </div>
             </div>
 
+            <Link href="/listen" className="inline-block mx-8 my-4 text-gold underline">Open the listening room →</Link>
             {/* Filters */}
             <div className="px-8 lg:px-16 py-6 flex flex-col sm:flex-row gap-4 border-b border-white/5">
                 <input
@@ -147,8 +148,8 @@ export default function CatalogPage() {
 
 function AlbumCard({ album }: { album: OnyxAlbum }) {
     return (
-        <div
-            className="group cursor-pointer transition-all duration-300 hover:scale-[1.03]"
+        <Link href={`/listen?album=${encodeURIComponent(album.slug)}`}
+            className="block group cursor-pointer transition-all duration-300 hover:scale-[1.03]"
             style={{
                 border: '1px solid rgba(201,168,76,0.12)',
                 background: 'linear-gradient(135deg, #0A0A0F 0%, #060606 100%)',
@@ -221,6 +222,6 @@ function AlbumCard({ album }: { album: OnyxAlbum }) {
                     </span>
                 </div>
             </div>
-        </div>
+        </Link>
     );
 }
