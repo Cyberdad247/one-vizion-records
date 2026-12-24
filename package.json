@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/offline.test.mjs tests/production.test.mjs && node tests/webflow.mjs",
+    "test": "node --test tests/offline.test.mjs tests/production.test.mjs && node tests/webflow.mjs && node tests/data-isolation.mjs && node tests/catalog.mjs",
     "test:browser": "node tests/browser.mjs",
     "verify:release": "npm run typecheck && npm test && npm run test:browser && npm run build && npm run test:production && npm run lint",
     "test:production": "node tests/serve.mjs",

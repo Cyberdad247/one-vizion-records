@@ -1,7 +1,7 @@
 import {seo} from '@/lib/site';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import {isDbConfigured} from '@/lib/db';
+import {canAcceptApplications} from '@/lib/db';
 export const dynamic='force-dynamic';
 import ApplyForm from './ApplyForm';
 
@@ -13,7 +13,7 @@ const PERKS = [
     { title: 'A real musician, if you want one', body: 'Pair with a human player, producer or vocalist who works on your tracks and is credited on them.' },
 ];
 
-export default function ApplyPage() {
+export default async function ApplyPage() {
     return (
         <div className="min-h-screen px-6 lg:px-16 pt-28 pb-24" style={{ background: 'var(--void)' }}>
             <div className="max-w-3xl mx-auto">
@@ -33,7 +33,7 @@ export default function ApplyPage() {
                         </li>
                     ))}
                 </ul>
-                {isDbConfigured()?<ApplyForm />:<section className="ov-answers">
+                {await canAcceptApplications()?<ApplyForm />:<section className="ov-answers">
                     <h2>Applications are closed</h2>
                     <p>While you wait, meet the roster or take a free class on preparing your next release.</p>
                     <div className="ov-actions"><Link className="ov-cta" href="/artists">Meet the artists</Link>

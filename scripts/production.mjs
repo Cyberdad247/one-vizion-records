@@ -9,6 +9,7 @@ export function readiness(env){
  const https=v=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&!['localhost','127.0.0.1'].includes(u.hostname)}catch{return false}}
  need('SITE_URL',v=>https(v)&&new URL(v).pathname==='/')
  need('DATABASE_URL',v=>{try{return ['postgres:','postgresql:'].includes(new URL(v).protocol)&&!!new URL(v).hostname}catch{return false}})
+ if(env.VERCEL_ENV==='production'&&env.OVR_DB_SCHEMA!=='ovr_label')issues.push('OVR_DB_SCHEMA')
  need('ADMIN_PASSWORD',v=>v.length>=16)
  need('ADMIN_SESSION_SECRET',v=>v.length>=32)
  need('MEMBERS_ACCESS_CODES',v=>v.split(/[,\n]/).some(c=>c.trim().length>=6))
@@ -21,7 +22,7 @@ export function readiness(env){
   need('WEBFLOW_COLLECTION_ID',v=>/^[a-f0-9]{24}$/i.test(v))
   need('WEBFLOW_API_TOKEN')
  }
- {
+ if(env.OVR_CATALOG_STORE!=='postgres'){
   need('OPEN_NOTEBOOK_URL',https)
   need('OPEN_NOTEBOOK_PASSWORD')
  }

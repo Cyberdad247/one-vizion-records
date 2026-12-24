@@ -9,3 +9,9 @@ test('essential full-launch configuration',()=>{
 test('reject partial integrations, test settings and reused secrets',()=>{
  for(const patch of [{WEBFLOW_API_TOKEN:'demo'},{OPEN_NOTEBOOK_URL:'http://label.example'},{CLUB_TIPS_ENABLED:'true'},{OVR_TEST_DB:'pglite'},{SITE_URL:'http://localhost'},{ADMIN_SESSION_SECRET:fixture.MEMBERS_SESSION_SECRET}])assert.ok(readiness({...fixture,...patch}).length)
 })
+
+test('Postgres catalog replaces the separate notebook credentials',()=>{
+ const env={...fixture,VERCEL_ENV:'production',OVR_CATALOG_STORE:'postgres',OVR_DB_SCHEMA:'ovr_label',OPEN_NOTEBOOK_URL:'',OPEN_NOTEBOOK_PASSWORD:''}
+ assert.deepEqual(readiness(env),[])
+ assert.ok(readiness({...env,OVR_DB_SCHEMA:'ovr_review'}).includes('OVR_DB_SCHEMA'))
+})

@@ -1,5 +1,10 @@
 // Tables for the label platform. Safe to run on every cold start (everything is "if not exists").
 export const SCHEMA_SQL = `
+create table if not exists label_documents (
+    title text primary key,
+    content text not null,
+    updated_at timestamptz not null default now()
+);
 create table if not exists artist_applications (
     id uuid primary key default gen_random_uuid(),
     created_at timestamptz not null default now(),

@@ -1,3 +1,6 @@
+import {catalogWrite,isDbConfigured,query} from '@/lib/db';
+function usePostgres(){return process.env.OVR_CATALOG_STORE==='postgres'}
+
 // Server-only data layer. Persists venue data as JSON notes in an Open Notebook
 // instance (self-hosted on the Camelot-OS VPS hub).
 // Never import this module from a "use client" component — the API password stays on the server.
@@ -68,6 +71,7 @@ const noteIdCache = new Map<string, string>();
 // Serialize writes inside this server instance so read-modify-write cannot race.
 let dataChain: Promise<unknown> = Promise.resolve();
 function withDataLock<T>(fn: () => Promise<T>): Promise<T> {
+    if(usePostgres())return catalogWrite(fn);
     const run = dataChain.then(fn, fn);
     dataChain = run.catch(() => undefined);
     return run;
@@ -81,7 +85,7 @@ function config(): { url: string; password: string } | null {
 }
 
 export function isNotebookConfigured(): boolean {
-    return config() !== null;
+    return usePostgres()?isDbConfigured():config() !== null;
 }
 
 async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -137,6 +141,10 @@ async function resolveNoteId(title: string): Promise<string | null> {
 }
 
 async function readNoteRaw(title: string, fallback: string): Promise<string> {
+    if(usePostgres()){
+        const [row]=await query<{content:string}>('select content from label_documents where title=$1::text',[title]);
+        return row?.content??fallback;
+    }
     const id = await resolveNoteId(title);
     if (!id) return fallback;
 
@@ -153,6 +161,10 @@ async function readNoteRaw(title: string, fallback: string): Promise<string> {
 }
 
 async function writeNoteRaw(title: string, content: string): Promise<void> {
+    if(usePostgres()){
+        await query('insert into label_documents (title,content) values ($1::text,$2::text) on conflict (title) do update set content=excluded.content,updated_at=now()',[title,content]);
+        return;
+    }
     const id = await resolveNoteId(title);
 
     if (!id) {

@@ -66,7 +66,7 @@ function rankAll(votes: Map<string, number>) {
 
 export async function getChart(now = new Date()): Promise<Chart> {
     const week = weekKey(now);
-    const open = isDbConfigured();
+    let open = isDbConfigured();
     let thisWeek = new Map<string, number>();
     let lastWeek: Map<string, number> | null = null;
     if (open) {
@@ -75,7 +75,7 @@ export async function getChart(now = new Date()): Promise<Chart> {
             const prev = await counts(previousWeekKey(now));
             lastWeek = prev.size ? prev : null;
         } catch {
-            // The chart still shows, without votes, if the database has a bad moment.
+            open = false;
         }
     }
     const lastRank = new Map<string, number>();
