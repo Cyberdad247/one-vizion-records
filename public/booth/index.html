@@ -976,9 +976,9 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
  else if(m.type==='ovr:saved')devMsg(m.ok?'Saved to the site. Visitors get it on their next visit.':'Could not save: '+String(m.error||'unknown error').slice(0,120),!m.ok);
  else if(m.type==='ovr:scoreSaved'){const pm=$('#postmsg');if(pm)pm.textContent=m.ok?'Posted to the Billboard.':'Could not post: '+String(m.error||'try again').slice(0,100);const pb=$('#post');if(pb)pb.disabled=!!m.ok}});
 
-/* ---------- song videos (slices of the YouTube parts, listed in /concert/videos.json) ---------- */
+/* ---------- song videos (slices of the YouTube parts, listed by /api/concert/videos) ---------- */
 async function loadVideos(){
- try{const j=await(await fetch(new URL('/concert/videos.json',location.href),{cache:'no-store'})).json();
+ try{const j=await(await fetch(new URL('/api/concert/videos',location.href),{cache:'no-store'})).json();
   const list=j.songs.filter(s=>/^[\w-]{11}$/.test(j.parts[s.part-1]||''));if(!list.length)return;
   const ov=$('#vidov'),frame=$('#vid-frame'),ol=$('#vid-list'),open=$('#vids');
   const close=()=>{ov.style.display='none';frame.textContent='';open.focus()};

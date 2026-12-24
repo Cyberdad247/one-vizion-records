@@ -1,11 +1,28 @@
 // Each song's video is a slice of one of the six YouTube parts, so no video file lives in this repository.
-// The IDs are pasted into public/concert/videos.json, which the rhythm booth reads too.
+// Timings and any pinned video IDs are in public/concert/videos.json.
 import videos from '../../public/concert/videos.json';
 
-/** Privacy-friendly embed that plays just this song, or null until its part has a video ID. */
-export function songVideo(n: number): string | null {
-    const song = videos.songs.find(s => s.n === n);
-    const id = song ? videos.parts[song.part - 1] : '';
-    if (!song || !/^[\w-]{11}$/.test(id)) return null;
-    return `https://www.youtube-nocookie.com/embed/${id}?start=${song.start}&end=${song.end}&autoplay=1&rel=0`;
+export interface Chapter { kind: string; label: string; artist: string; start: number; end: number; n?: number }
+export interface Section { n: number; title: string; seconds: number; chapters: Chapter[] }
+
+export const SECTIONS: Section[] = videos.sections;
+export const SONG_SLICES = videos.songs;
+export const PINNED_PARTS: string[] = videos.parts;
+
+export const isVideoId = (id: string) => /^[\w-]{11}$/.test(id);
+
+/** Privacy-friendly embed, optionally limited to one slice of the video. */
+export function embedUrl(id: string, start = 0, end?: number, autoplay = true): string {
+    const q = new URLSearchParams({ rel: '0', playsinline: '1' });
+    if (start) q.set('start', String(start));
+    if (end) q.set('end', String(end));
+    if (autoplay) q.set('autoplay', '1');
+    return `https://www.youtube-nocookie.com/embed/${id}?${q}`;
+}
+
+/** Embed that plays just one song, or null until its part is online. */
+export function songVideo(n: number, parts: string[]): string | null {
+    const song = SONG_SLICES.find(s => s.n === n);
+    const id = song ? parts[song.part - 1] ?? '' : '';
+    return song && isVideoId(id) ? embedUrl(id, song.start, song.end) : null;
 }

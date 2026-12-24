@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import ParallaxHero from '@/app/components/ParallaxHero';
 import { CONCERT } from '@/data/concert';
+import { getConcertParts } from '@/lib/concert-parts';
 import { SETLIST, SETLIST_NAME } from '@/data/setlist';
 import { isMembersConfigured, MEMBER_COOKIE, membersMedia, verifyMemberSession } from '@/lib/members';
 import MemberGate from './MemberGate';
@@ -23,6 +24,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
     const safeNext = typeof next === 'string' && /^\/(?!\/)[\w\-./?=&]*$/.test(next) ? next : null;
     const member = await verifyMemberSession((await cookies()).get(MEMBER_COOKIE)?.value);
     const mediaReady = membersMedia() !== null;
+    const parts = await getConcertParts();
     const inSet = SETLIST.flatMap(s => (s.concert ? [s.concert] : []));
 
     return (
@@ -88,7 +90,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                     </section>
                 )}
 
-                <ConcertLineup inSet={member ? inSet : []} />
+                <ConcertLineup inSet={member ? inSet : []} parts={parts} />
 
                 <p className="mt-12 text-center font-mono text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>
                     {CONCERT.credit}

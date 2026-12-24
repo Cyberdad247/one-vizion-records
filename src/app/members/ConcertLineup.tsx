@@ -5,9 +5,9 @@ import { songVideo } from '@/data/concert-videos';
 import { CONCERT_ACTS, CONCERT_TRACKS, concertArt, concertPreview, type ConcertTrack } from '@/data/concert';
 
 // The 24-song running order by act. Each cover plays its silent seven-second preview on hover or tap.
-export default function ConcertLineup({ inSet }: { inSet: number[] }) {
+export default function ConcertLineup({ inSet, parts }: { inSet: number[]; parts: string[] }) {
     const [playing, setPlaying] = useState<ConcertTrack | null>(null);
-    const src = playing ? songVideo(playing.n) : null;
+    const src = playing ? songVideo(playing.n, parts) : null;
     return (
         <section aria-labelledby="lineup-h">
             <p className="font-mono text-[0.55rem] tracking-[0.4em] uppercase" style={{ color: '#D4AF37' }}>The animated concert</p>
@@ -36,7 +36,7 @@ export default function ConcertLineup({ inSet }: { inSet: number[] }) {
                     </h3>
                     <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
                         {CONCERT_TRACKS.filter(t => t.act === act.n).map(t => (
-                            <Card key={t.n} t={t} playable={inSet.includes(t.n)} onWatch={songVideo(t.n) ? () => setPlaying(t) : undefined} />
+                            <Card key={t.n} t={t} playable={inSet.includes(t.n)} onWatch={songVideo(t.n, parts) ? () => setPlaying(t) : undefined} />
                         ))}
                     </ul>
                 </div>

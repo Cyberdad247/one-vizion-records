@@ -34,9 +34,9 @@ export function parseFeed(xml: string, limit = 12): YouTubeVideo[] {
     return out;
 }
 
-/** Newest videos, cached for 30 minutes. Throws when the feed cannot be read. */
-export async function getLatestVideos(limit = 12): Promise<YouTubeVideo[]> {
-    const res = await fetch(FEED, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(10_000) });
+/** Newest videos, cached for 30 minutes unless told otherwise. Throws when the feed cannot be read. */
+export async function getLatestVideos(limit = 12, revalidate = 1800): Promise<YouTubeVideo[]> {
+    const res = await fetch(FEED, { next: { revalidate }, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw new Error(`YouTube feed returned ${res.status}`);
     return parseFeed(await res.text(), limit);
 }
