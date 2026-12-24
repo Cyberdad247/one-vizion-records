@@ -1,12 +1,16 @@
 "use client";
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { getAdminToken, setAdminToken } from '@/lib/admin-client';
 
 export default function VenueGate() {
+    const router = useRouter();
     const [visible, setVisible] = useState(true);
+    // Opening the doors starts the Christmas show.
+    const startShow = () => { setVisible(false); router.push('/christmas26#start'); };
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
@@ -31,7 +35,7 @@ export default function VenueGate() {
             const data = await res.json().catch(() => ({})) as { token?: string; error?: string };
             if (!res.ok || !data.token) throw new Error(data.error || 'Authentication failed.');
             setAdminToken(data.token);
-            setVisible(false);
+            startShow();
         } catch (err: unknown) {
             setError(err instanceof Error ? err.message : 'Authentication failed.');
         } finally {
@@ -83,15 +87,15 @@ export default function VenueGate() {
 
                                 {/* Guests first; staff sign-in is folded away below */}
                                 <button
-                                    onClick={() => { sessionStorage.setItem('ovr-guest', '1'); setVisible(false); }}
+                                    onClick={() => { sessionStorage.setItem('ovr-guest', '1'); startShow(); }}
                                     className="w-full py-4 font-mono text-xs tracking-[0.35em] uppercase transition-all duration-300 hover:scale-[1.01]"
                                     style={{ background: '#C9A84C', color: '#000', border: '1px solid #C9A84C' }}
                                 >
                                     Enter the Venue
                                 </button>
 
-                                <Link href="/christmas26" className="mt-3 block w-full py-4 text-center font-mono text-xs tracking-[0.3em] uppercase" style={{ border: '1px solid #C9A84C', color: '#F6DC8A' }}>
-                                    Watch Christmas 26
+                                <Link href="/christmas26" onClick={() => sessionStorage.setItem('ovr-guest', '1')} className="mt-3 block w-full py-4 text-center font-mono text-xs tracking-[0.3em] uppercase" style={{ border: '1px solid #C9A84C', color: '#F6DC8A' }}>
+                                    See the set list
                                 </Link>
 
                                 <details className="mt-6">
