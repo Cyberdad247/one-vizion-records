@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import {pages} from '@/lib/directory';
 import { useRouter } from 'next/navigation';
-import { Search, Play, User, Disc3, ArrowRight } from 'lucide-react';
+import { Search, X, Play, User, Disc3, ArrowRight } from 'lucide-react';
 
 type TrackHit = {
     id: string;
@@ -80,6 +80,7 @@ export default function SpotlightSearch() {
     const [results, setResults] = useState<SearchResponse | null>(null);
     const [loading, setLoading] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
+    const modal=useRef<HTMLDialogElement>(null);
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -97,9 +98,10 @@ export default function SpotlightSearch() {
     // Open with "/" or Cmd/Ctrl+K, close with Escape.
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
+            if (document.querySelector('dialog[open]:not(.ov-search)')) return;
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                setOpen(prev => !prev);
+                if(open) close(); else setOpen(true);
                 return;
             }
             if (e.key === '/' && !isEditableTarget(e.target) && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -107,20 +109,15 @@ export default function SpotlightSearch() {
                 setOpen(true);
                 return;
             }
-            if (e.key === 'Escape') {
-                setOpen(prev => {
-                    if (prev) triggerRef.current?.focus();
-                    return false;
-                });
-            }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, []);
+    }, [open,close]);
 
     // Focus the field and lock background scroll while open.
     useEffect(() => {
         if (!open) return;
+        modal.current?.showModal();
         inputRef.current?.focus();
         const previousOverflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
@@ -191,6 +188,10 @@ export default function SpotlightSearch() {
 
 
 
+    useEffect(()=>{
+        if(open) document.getElementById('spotlight-opt-'+activeIndex)?.scrollIntoView({block:'nearest'});
+    },[open,activeIndex,items]);
+
     const navigate = useCallback((item: Item | undefined) => {
         if (!item) return;
         close(false);
@@ -199,6 +200,7 @@ export default function SpotlightSearch() {
     }, [close, router]);
 
     const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if(e.target!==inputRef.current && e.key!=='Tab' && e.key!=='Escape') return;
         if (e.key === 'ArrowDown') {
             e.preventDefault();
             if (items.length > 0) setActiveIndex(i => (i + 1) % items.length);
@@ -253,31 +255,22 @@ export default function SpotlightSearch() {
                 aria-expanded={open}
                 aria-label="Search music, artists and pages"
                 className="flex items-center gap-2 h-9 px-2.5 sm:px-3 shrink-0 transition-colors duration-150 hover:text-[#C9A84C] focus-visible:outline-none"
-                style={{ border: '1px solid #3D2F10', color: '#7A6230', background: 'rgba(0,0,0,0.35)' }}
+                style={{ border: '1px solid #3D2F10', color: '#dccbc5', background: 'rgba(0,0,0,0.35)' }}
             >
                 <Search size={13} aria-hidden="true" />
                 <span className="hidden sm:inline font-mono text-[0.45rem] tracking-[0.4em] uppercase">Search</span>
                 <kbd
                     className="hidden md:inline font-mono text-[0.42rem] px-1.5 py-0.5 leading-none"
-                    style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
+                    style={{ border: '1px solid #3D2F10', color: '#dccbc5' }}
                 >
                     /
                 </kbd>
             </button>
 
             {open && (
-                <div className="fixed inset-0 z-[70]" role="presentation">
-                    <div
-                        className="absolute inset-0"
-                        style={{ background: 'rgba(0,0,0,0.66)', backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)' }}
-                        onClick={() => close()}
-                        aria-hidden="true"
-                    />
-                    <div className="absolute left-1/2 top-[11vh] w-[min(92vw,640px)] -translate-x-1/2">
+                <dialog ref={modal} className="ov-search" aria-label="Search One Vizion Records"
+                    onCancel={()=>close()} onClick={e=>{if(e.target===e.currentTarget)close()}}>
                         <div
-                            role="dialog"
-                            aria-modal="true"
-                            aria-label="Search One Vizion Records"
                             className="spotlight-panel spotlight-enter"
                             style={{ border: '1px solid rgba(201,168,76,0.24)', boxShadow: '0 28px 90px rgba(0,0,0,0.7)' }}
                             onKeyDown={handleKeyDown}
@@ -298,7 +291,7 @@ export default function SpotlightSearch() {
                                         }
                                         setQuery(next);
                                     }}
-                                    placeholder="Search music and pages"
+                                    placeholder="Music, artists, pages"
                                     aria-label="Search music, artists and pages"
                                     role="combobox"
                                     aria-expanded="true"
@@ -310,27 +303,16 @@ export default function SpotlightSearch() {
                                     className="flex-1 min-w-0 bg-transparent outline-none text-base placeholder:text-[#5A4A20]"
                                     style={{ color: '#F5F0E8', fontFamily: 'var(--font-geist-sans)' }}
                                 />
-                                {loading ? (
-                                    <span className="font-mono text-[0.45rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>···</span>
-                                ) : (
-                                    <button
-                                        type="button"
-                                        onClick={() => close()}
-                                        className="font-mono text-[0.42rem] tracking-[0.2em] uppercase px-1.5 py-1 transition-colors hover:text-[#C9A84C]"
-                                        style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
-                                    >
-                                        esc
-                                    </button>
-                                )}
+                                <button type="button" aria-label="Close search" onClick={()=>close()}><X size={19}/></button>
                             </div>
 
                             {/* Results */}
-                            <div id="spotlight-results" role="listbox" aria-label="Search results" className="max-h-[56vh] overflow-y-auto py-2">
+                            <div id="spotlight-results" role="listbox" aria-label="Search results" aria-busy={loading} className="max-h-[56vh] overflow-y-auto py-2">
                                 {groups.map(group => (
                                     <div key={group.kind} role="group" aria-label={group.label}>
                                         <p
                                             className="font-mono text-[0.4rem] tracking-[0.5em] uppercase px-5 pt-3 pb-1.5"
-                                            style={{ color: '#7A6230' }}
+                                            style={{ color: '#dccbc5' }}
                                         >
                                             {group.label}
                                         </p>
@@ -345,7 +327,7 @@ export default function SpotlightSearch() {
                                                     aria-selected={active}
                                                     tabIndex={-1}
                                                     onMouseEnter={() => setActiveIndex(index)}
-                                                    onMouseDown={e => { e.preventDefault(); navigate(item); }}
+                                                    onClick={()=>navigate(item)}
                                                     className="flex items-center gap-3 px-5 py-2.5 cursor-pointer transition-colors duration-100"
                                                     style={{
                                                         background: active ? 'rgba(201,168,76,0.10)' : 'transparent',
@@ -375,7 +357,7 @@ export default function SpotlightSearch() {
                                                         >
                                                             {item.label}
                                                         </p>
-                                                        <p className="font-mono text-[0.42rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
+                                                        <p className="font-mono text-[0.42rem] tracking-widest uppercase truncate" style={{ color: '#dccbc5' }}>
                                                             {item.sub}
                                                         </p>
                                                     </div>
@@ -392,16 +374,16 @@ export default function SpotlightSearch() {
 
                                 {trimmed && !loading && results && items.length === 0 && (
                                     <div className="px-5 py-10 text-center">
-                                        <p className="text-lg" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#8A8070' }}>
+                                        <p className="text-lg" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#fff6e9' }}>
                                             No matches for &ldquo;{trimmed}&rdquo;
                                         </p>
-                                        <p className="font-mono text-[0.42rem] tracking-[0.4em] uppercase mt-2" style={{ color: '#3D2F10' }}>
-                                            {results.tracksOffline ? 'Track catalog offline · try an artist or album' : 'Try a track, artist or album name'}
+                                        <p className="font-mono text-[0.42rem] tracking-[0.4em] uppercase mt-2" style={{ color: '#dccbc5' }}>
+                                            {results.tracksOffline ? 'Track catalog offline · try an artist or album' : 'Try an artist, song or page name'}
                                         </p>
                                     </div>
                                 )}
                                 {trimmed && loading && items.length === 0 && (
-                                    <div className="px-5 py-10 text-center font-mono text-[0.45rem] tracking-[0.4em] uppercase" style={{ color: '#3D2F10' }}>
+                                    <div className="px-5 py-10 text-center font-mono text-[0.45rem] tracking-[0.4em] uppercase" style={{ color: '#dccbc5' }}>
                                         Searching...
                                     </div>
                                 )}
@@ -410,7 +392,7 @@ export default function SpotlightSearch() {
                             {/* Key hints */}
                             <div
                                 className="hidden sm:flex items-center gap-6 px-5 h-9 font-mono text-[0.4rem] tracking-[0.3em] uppercase"
-                                style={{ borderTop: '1px solid rgba(201,168,76,0.12)', color: '#5A4A20' }}
+                                style={{ borderTop: '1px solid rgba(201,168,76,0.12)', color: '#dccbc5' }}
                                 aria-hidden="true"
                             >
                                 <span>↑↓ Navigate</span>
@@ -418,8 +400,7 @@ export default function SpotlightSearch() {
                                 <span>esc Close</span>
                             </div>
                         </div>
-                    </div>
-                </div>
+                </dialog>
             )}
         </>
     );

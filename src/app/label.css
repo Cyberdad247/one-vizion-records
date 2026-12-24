@@ -122,3 +122,62 @@ button,summary{cursor:pointer}
 .ov-menu nav h2.ov-tag{font:600 11px/1.6 monospace;letter-spacing:.14em;overflow-wrap:anywhere}
 .ov-menu nav,.ov-menu .ov-extra{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ov-menu nav a{overflow-wrap:anywhere}
+
+/* Keep the label's artwork opaque. Only navigation floats over content. */
+.ov-header{background:#150e13}
+.ov-primary a,.ov-brand,.ov-member,.ov-menu nav a,.ov-footer nav a,.ov-install summary,.ov-picks .ov-between a{display:flex;align-items:center;min-height:44px}
+.ov-tools>button,.ov-between button,.ov-selector button,.ov-search button{min-width:44px;min-height:44px;display:grid;place-items:center}
+.ov-member{padding-block:0}
+.ov-primary a[aria-current],.ov-menu a[aria-current]{text-decoration:underline;text-underline-offset:6px}
+.ov-compact{display:none}
+.ov-cuts{display:flex;justify-content:center;gap:clamp(5px,1vw,12px);margin-top:18px}
+.ov-cuts button{padding:3px;border:2px solid transparent;border-radius:12px;min-width:44px;min-height:44px}
+.ov-cuts img{border-radius:7px;width:clamp(35px,5vw,48px)}
+.ov-cuts button[aria-pressed=true]{border-color:var(--honey)}
+.ov-cuts button:not([aria-pressed=true]):not(:hover) img{opacity:.72}
+.ov-selector small,.ov-tag{font-size:.75rem;letter-spacing:.11em}
+.ov-search{position:fixed;inset:0;margin:auto auto auto;width:min(94vw,640px);max-height:85dvh;padding:0;border:0;border-radius:22px;background:#1c1219;color:var(--linen)}
+.ov-search::backdrop{background:#080409bf}
+.ov-search .spotlight-panel{background:#1c1219;border-radius:22px;backdrop-filter:none}
+.ov-search .spotlight-panel>div:first-child{padding:6px 10px 6px 18px;min-height:62px}
+.ov-search button{border-radius:50%;background:#ffffff12}
+.ov-search input::placeholder{color:#dccbc5}
+.ov-search .font-mono{font:400 .875rem/1.45 var(--font-geist-sans),sans-serif;letter-spacing:normal;text-transform:none}
+.ov-search [role=group]>p.font-mono{color:var(--honey)!important;font-weight:600}
+.ov-search [role=option] p:first-child{font:600 1rem/1.45 var(--font-geist-sans),sans-serif!important}
+.ov-search [role=option]{min-height:62px;cursor:pointer}
+.ov-search [role=option] span.font-mono{color:var(--honey)!important}
+.ov-search [role=listbox]{max-height:min(54dvh,470px);overscroll-behavior:contain}
+.ov-search [role=option] p.truncate{white-space:normal;overflow-wrap:anywhere}
+body:has(.ov-menu[open],.ov-preview[open]){overflow:hidden}
+@media(max-width:1040px){
+ .ov-compact{display:grid;grid-template-columns:repeat(4,1fr);padding:0 max(4vw,env(safe-area-inset-left)) 0;margin-top:56px;background:#180f16;border-bottom:1px solid var(--rule)}
+ .ov-compact a{display:grid;place-items:center;min-height:44px;font-size:.9375rem;font-weight:500}
+ .ov-compact a[aria-current]{color:var(--honey);box-shadow:inset 0 -2px var(--honey)}
+ .ov-compact+#content{padding-top:0}
+}
+@media(max-width:600px){
+ .ov-search{margin:8dvh auto auto}
+ .ov-search [role=option] span.font-mono{display:none}
+ .ov-search [role=option]{padding-inline:14px}
+ .ov-hero-inner{padding-block:28px;gap:28px}
+ .ov-intro h1{font-size:clamp(3.5rem,15.8vw,5.2rem);line-height:.94}
+ .ov-cuts{margin-top:10px}
+ .ov-selector{gap:8px}
+ .ov-selector>div{width:auto;flex:1}
+ .ov-selector small{letter-spacing:.04em}
+ .ov-compact a{font-size:.875rem}
+ .ov-menu,.ov-preview{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+}
+@supports (backdrop-filter:blur(1px)){
+ @media(prefers-reduced-transparency:no-preference) and (prefers-contrast:no-preference){
+  .ov-header{background:#160e14e8;backdrop-filter:blur(18px) saturate(135%)}
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .ov-cta:hover,.ov-alt:hover,.ov-grid a:hover img{transform:none}
+ .ov-object:is(:hover,:focus-visible) .ov-sleeve{transform:rotateY(13deg) rotateZ(-6deg)}
+}
+@media(forced-colors:active){.ov-cuts button[aria-pressed=true],.ov-search [aria-selected=true]{outline:2px solid Highlight}}
+@media(max-width:370px){.ov-member{display:none}.ov-header>div{gap:6px}}
+@media(prefers-reduced-motion:reduce){.ov-object:is(:hover,:focus-visible) .ov-vinyl{transform:none}}

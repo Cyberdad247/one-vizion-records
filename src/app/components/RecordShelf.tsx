@@ -18,7 +18,7 @@ export default function RecordShelf({all=false}:{all?:boolean}){
  <section className="ov-hero"><div className="ov-wrap ov-hero-inner">
  <div className="ov-intro"><p className="ov-tag">Independent AI music label</p>
  <h1>One Vizion <br/><em>Records</em></h1>
- <p className="ov-copy">Meet the artists behind the music. Explore AI records, human collaborations and an animated concert in five acts.</p>
+ <p className="ov-copy">Discover our artists, hear their collaborations and preview Christmas 26, an animated concert in five acts.</p>
  <div className="ov-actions"><Link className="ov-cta" href="/listen"><Play size={16} fill="currentColor"/>Listen now</Link><Link className="ov-alt" href="/artists">Meet the artists <ArrowRight size={16}/></Link></div>
  </div>
  <div className="ov-showcase">
@@ -26,8 +26,9 @@ export default function RecordShelf({all=false}:{all?:boolean}){
  <span className="ov-vinyl"><span>1V</span></span>
  <span className="ov-sleeve"><Image alt="" src={'/concert/art/'+number+'.jpg'} fill unoptimized priority/><span className="ov-film">Christmas <i>26</i></span><span className="ov-play"><Play fill="currentColor" size={15}/> Preview</span></span></button>
  <div className="ov-selector"><button aria-label="Previous sleeve" onClick={()=>choose((index+list.length-1)%list.length)}><ArrowLeft/></button>
- <div aria-live="polite"><small>CHRISTMAS 26　 /　 CUT {number}</small><strong>{track.title}</strong><span>{track.cast.join(' · ')}</span></div>
+ <div aria-live="polite"><small>CHRISTMAS 26 · CUT {number}</small><strong>{track.title}</strong><span>{track.cast.join(' · ')}</span></div>
  <button aria-label="Next sleeve" onClick={()=>choose((index+1)%list.length)}><ArrowRight/></button></div>
+ <div className="ov-cuts" role="group" aria-label="Featured concert cuts">{list.map((cut,i)=><button key={cut.n} aria-label={'Show '+cut.title} aria-pressed={i===index} onClick={()=>choose(i)}><Image unoptimized alt="" src={'/concert/art/'+String(cut.n).padStart(2,'0')+'.jpg'} width={48} height={48}/></button>)}</div>
  </div></div></section>}
  <dialog className="ov-preview" ref={dialog} aria-label="Concert preview" onClose={()=>setShow(false)}>
  <div className="ov-between"><span className="ov-tag">Silent film preview</span><button aria-label="Close preview" onClick={()=>dialog.current?.close()}><X/></button></div>
