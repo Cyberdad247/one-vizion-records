@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import {pages} from '@/lib/directory';
 import { useRouter } from 'next/navigation';
 import { Search, Play, User, Disc3, ArrowRight } from 'lucide-react';
 
@@ -155,7 +156,9 @@ export default function SpotlightSearch() {
 
     const items = useMemo<Item[]>(() => {
         if (!trimmed) return QUICK_LINKS;
-        if (!results) return [];
+        const pageItems:Item[]=pages.filter(row=>row.slice(0,3).join(' ').toLowerCase().includes(trimmed.toLowerCase()))
+            .map(([href,label,sub])=>({key:'page-'+href,kind:'link',label,sub,href}));
+        if (!results) return pageItems;
         const trackItems: Item[] = results.tracks.map(track => ({
             key: `track-${track.id}`,
             kind: 'track',
@@ -183,7 +186,7 @@ export default function SpotlightSearch() {
             cover: album.coverUrl,
             accent: '#C9A84C',
         }));
-        return [...trackItems, ...artistItems, ...albumItems];
+        return [...trackItems, ...artistItems, ...albumItems, ...pageItems];
     }, [trimmed, results]);
 
 
@@ -248,7 +251,7 @@ export default function SpotlightSearch() {
                 onClick={() => setOpen(true)}
                 aria-haspopup="dialog"
                 aria-expanded={open}
-                aria-label="Search tracks, artists and albums"
+                aria-label="Search music, artists and pages"
                 className="flex items-center gap-2 h-9 px-2.5 sm:px-3 shrink-0 transition-colors duration-150 hover:text-[#C9A84C] focus-visible:outline-none"
                 style={{ border: '1px solid #3D2F10', color: '#7A6230', background: 'rgba(0,0,0,0.35)' }}
             >
@@ -295,8 +298,8 @@ export default function SpotlightSearch() {
                                         }
                                         setQuery(next);
                                     }}
-                                    placeholder="Search tracks, artists, albums"
-                                    aria-label="Search tracks, artists and albums"
+                                    placeholder="Search music and pages"
+                                    aria-label="Search music, artists and pages"
                                     role="combobox"
                                     aria-expanded="true"
                                     aria-controls="spotlight-results"
@@ -387,7 +390,7 @@ export default function SpotlightSearch() {
                                     </div>
                                 ))}
 
-                                {trimmed && !loading && results && results.total === 0 && (
+                                {trimmed && !loading && results && items.length === 0 && (
                                     <div className="px-5 py-10 text-center">
                                         <p className="text-lg" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#8A8070' }}>
                                             No matches for &ldquo;{trimmed}&rdquo;

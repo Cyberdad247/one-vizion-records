@@ -98,3 +98,27 @@ button,summary{cursor:pointer}
  body:has(button[aria-label="Ask Vizion, the site guide"]) .ov-guide-link{display:block}
  @supports selector(:has(*)){body:has(.ov-guide-link) button[aria-label="Ask Vizion, the site guide"]{display:none}}
 }
+.ov-menu{width:min(94vw,680px)}
+.ov-menu nav>div{margin-top:24px}
+.ov-menu nav a{display:block;padding:10px 0}
+.ov-menu nav a[aria-current=page]{color:var(--honey)}
+.ov-menu .ov-extra,.ov-menu .ov-guide-link{grid-column:1/-1}
+.ov-extra{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+.ov-extra h2{grid-column:1/-1}
+.ov-next{padding-block:40px 64px}
+.ov-next>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.ov-next a{display:flex;gap:18px;align-items:center;padding:14px;border:1px solid var(--rule);border-radius:16px;background:linear-gradient(115deg,#35131e,#140e14)}
+.ov-next a:hover{border-color:var(--honey)}
+.ov-next img{width:clamp(54px,12vw,86px);border-radius:8px}
+.ov-next span{font-size:14px;color:var(--dust);overflow-wrap:anywhere}
+.ov-next strong{display:block;font:600 25px/1.1 var(--display);color:var(--linen);margin-bottom:6px}
+.ov-next b{margin-left:auto;color:var(--honey)}
+@media(max-width:740px){.ov-next>div{grid-template-columns:1fr}.ov-next a{gap:12px}}
+.ov-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:32px;margin-top:48px}
+.ov-map section{border-top:1px solid var(--honey);padding-top:20px}
+.ov-map a{display:block;padding-block:14px;border-bottom:1px solid var(--rule);color:var(--linen)}
+.ov-map small{display:block;color:var(--dust);margin-top:3px}
+.ov-map a:hover{color:var(--honey)}
+.ov-menu nav h2.ov-tag{font:600 11px/1.6 monospace;letter-spacing:.14em;overflow-wrap:anywhere}
+.ov-menu nav,.ov-menu .ov-extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ov-menu nav a{overflow-wrap:anywhere}

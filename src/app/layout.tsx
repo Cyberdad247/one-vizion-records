@@ -1,3 +1,4 @@
+import {getCards} from '@/lib/webflow';
 import type { Metadata } from "next";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import Script from "next/script";
@@ -31,7 +32,7 @@ export const metadata: Metadata = {
     description: "Discover AI artists, releases and music education at One Vizion Records.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
     return (
         <html lang="en">
             <body className={`${geistSans.variable} ${geistMono.variable} ${cormorant.variable} antialiased`}>
@@ -44,7 +45,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
                             <GlobalNav />
                             <main id="content" className="pt-14 pb-28">
                                     {children}
-                                <SiteFooter />
+                                <SiteFooter cards={await getCards()} />
                             </main>
                             </DJBooth>
                             <AskVizion />
