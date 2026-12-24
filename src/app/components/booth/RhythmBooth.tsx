@@ -278,28 +278,33 @@ export default function RhythmBooth() {
 
     // Restore saved settings after mount.
     useEffect(() => {
-        try {
-            const rawOffset = localStorage.getItem('ovr_booth_offset');
-            if (rawOffset !== null) {
-                const v = Number(rawOffset);
-                if (Number.isFinite(v)) {
-                    const clamped = Math.max(-300, Math.min(300, Math.round(v)));
-                    offsetRef.current = clamped;
-                    setOffsetMs(clamped);
+        let current = true;
+        queueMicrotask(() => {
+            if (!current) return;
+            try {
+                const rawOffset = localStorage.getItem('ovr_booth_offset');
+                if (rawOffset !== null) {
+                    const v = Number(rawOffset);
+                    if (Number.isFinite(v)) {
+                        const clamped = Math.max(-300, Math.min(300, Math.round(v)));
+                        offsetRef.current = clamped;
+                        setOffsetMs(clamped);
+                    }
                 }
-            }
-            const rawUnlocked = localStorage.getItem('ovr_booth_unlocked');
-            if (rawUnlocked !== null) {
-                const v = Number(rawUnlocked);
-                if (Number.isFinite(v)) {
-                    const idx = Math.max(0, Math.min(LEVELS.length - 1, Math.floor(v)));
-                    unlockedRef.current = idx;
-                    setUnlockedIdx(idx);
+                const rawUnlocked = localStorage.getItem('ovr_booth_unlocked');
+                if (rawUnlocked !== null) {
+                    const v = Number(rawUnlocked);
+                    if (Number.isFinite(v)) {
+                        const idx = Math.max(0, Math.min(LEVELS.length - 1, Math.floor(v)));
+                        unlockedRef.current = idx;
+                        setUnlockedIdx(idx);
+                    }
                 }
+            } catch {
+                /* storage unavailable */
             }
-        } catch {
-            /* storage unavailable */
-        }
+        });
+        return () => { current = false; };
     }, []);
 
     // ── Scoring / session helpers ──────────────────────────────────────────
@@ -1216,7 +1221,7 @@ export default function RhythmBooth() {
     const level = LEVELS[levelIdx];
     const isAnalyzing = analysisUi.status === 'analyzing';
     const canStart =
-        sourceKind === 'builtin' || (analysisUi.status === 'ready' && analysisRef.current !== null);
+        sourceKind === 'builtin' || analysisUi.status === 'ready';
     const startDisabled = !canStart || isAnalyzing;
     const nextLevelIdx = results ? results.levelIdx + 1 : -1;
     const canGoNext = Boolean(
