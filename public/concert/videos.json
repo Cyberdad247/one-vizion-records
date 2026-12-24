@@ -1,0 +1,483 @@
+{
+ "_how": "Each part is found on the label's YouTube channel by a title containing 'Christmas 26 ... Part N'. To pin a video, paste its ID into parts, in order 1 to 6.",
+ "parts": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "songs": [
+  {
+   "n": 1,
+   "title": "Jingle Bell Rock",
+   "artist": "Resonance & Breakout Boyz",
+   "part": 1,
+   "start": 81,
+   "end": 332
+  },
+  {
+   "n": 2,
+   "title": "Silver",
+   "artist": "Sir Julián Sol",
+   "part": 1,
+   "start": 393,
+   "end": 715
+  },
+  {
+   "n": 3,
+   "title": "Coming to Town",
+   "artist": "Resonance",
+   "part": 1,
+   "start": 716,
+   "end": 977
+  },
+  {
+   "n": 4,
+   "title": "Mr. G",
+   "artist": "Mr. G",
+   "part": 1,
+   "start": 977,
+   "end": 1167
+  },
+  {
+   "n": 5,
+   "title": "Santa Claus",
+   "artist": "Resonance & TRI",
+   "part": 2,
+   "start": 80,
+   "end": 342
+  },
+  {
+   "n": 6,
+   "title": "Jingle Bells",
+   "artist": "Breakout Boyz & Resonance",
+   "part": 2,
+   "start": 343,
+   "end": 598
+  },
+  {
+   "n": 7,
+   "title": "Gilded Winter",
+   "artist": "Sir Julián Sol",
+   "part": 2,
+   "start": 604,
+   "end": 830
+  },
+  {
+   "n": 8,
+   "title": "Rudolph Red Nose",
+   "artist": "Resonance",
+   "part": 2,
+   "start": 831,
+   "end": 1051
+  },
+  {
+   "n": 9,
+   "title": "Only You Under My Tree",
+   "artist": "TRI",
+   "part": 3,
+   "start": 0,
+   "end": 232
+  },
+  {
+   "n": 10,
+   "title": "Gettin' Nuttin' For Christmas (Remix)",
+   "artist": "Mr. G",
+   "part": 3,
+   "start": 232,
+   "end": 449
+  },
+  {
+   "n": 11,
+   "title": "Only You Under My Tree (Remix)",
+   "artist": "TRI",
+   "part": 3,
+   "start": 450,
+   "end": 726
+  },
+  {
+   "n": 12,
+   "title": "Last December",
+   "artist": "Breakout Boyz & TRI",
+   "part": 3,
+   "start": 727,
+   "end": 995
+  },
+  {
+   "n": 13,
+   "title": "Last Christmas",
+   "artist": "TRI & Mr. G",
+   "part": 4,
+   "start": 5,
+   "end": 215
+  },
+  {
+   "n": 14,
+   "title": "North Pole Bounce (Remix)",
+   "artist": "Mr. G & Breakout Boyz",
+   "part": 4,
+   "start": 215,
+   "end": 423
+  },
+  {
+   "n": 15,
+   "title": "Alone December",
+   "artist": "Sir Julián Sol",
+   "part": 4,
+   "start": 424,
+   "end": 724
+  },
+  {
+   "n": 16,
+   "title": "Dancing Around the Tree",
+   "artist": "Sir Julián Sol & Breakout Boyz",
+   "part": 4,
+   "start": 724,
+   "end": 897
+  },
+  {
+   "n": 17,
+   "title": "Most Wonderful Time",
+   "artist": "Sir Julián Sol & Resonance",
+   "part": 4,
+   "start": 898,
+   "end": 1139
+  },
+  {
+   "n": 18,
+   "title": "Joy to the World",
+   "artist": "Mr. G & TRI & Sir Julián Sol",
+   "part": 5,
+   "start": 5,
+   "end": 311
+  },
+  {
+   "n": 19,
+   "title": "What's This",
+   "artist": "Sir Julián Sol",
+   "part": 5,
+   "start": 311,
+   "end": 531
+  },
+  {
+   "n": 20,
+   "title": "Best for Him",
+   "artist": "Vizion Wealth",
+   "part": 5,
+   "start": 532,
+   "end": 807
+  },
+  {
+   "n": 21,
+   "title": "Best 4 Him Pt. 2 (Remix)",
+   "artist": "Vizion Wealth & Resonance",
+   "part": 5,
+   "start": 807,
+   "end": 1054
+  },
+  {
+   "n": 22,
+   "title": "Let It Fall",
+   "artist": "Sir Julián Sol",
+   "part": 6,
+   "start": 0,
+   "end": 249
+  },
+  {
+   "n": 23,
+   "title": "Please Get Here",
+   "artist": "Resonance & Vizion Wealth",
+   "part": 6,
+   "start": 249,
+   "end": 482
+  },
+  {
+   "n": 24,
+   "title": "This Christmas",
+   "artist": "London Frost",
+   "part": 6,
+   "start": 482,
+   "end": 756
+  }
+ ],
+ "sections": [
+  {
+   "n": 1,
+   "title": "Act I",
+   "seconds": 1167,
+   "chapters": [
+    {
+     "kind": "skit",
+     "label": "Fireworks, By Mouth",
+     "artist": "Skit",
+     "start": 22,
+     "end": 81
+    },
+    {
+     "kind": "song",
+     "n": 1,
+     "label": "Jingle Bell Rock",
+     "artist": "Resonance & Breakout Boyz",
+     "end": 332,
+     "start": 81
+    },
+    {
+     "kind": "skit",
+     "label": "Count Off",
+     "artist": "Skit",
+     "start": 332,
+     "end": 393
+    },
+    {
+     "kind": "song",
+     "n": 2,
+     "label": "Silver",
+     "artist": "Sir Julián Sol",
+     "end": 715,
+     "start": 393
+    },
+    {
+     "kind": "song",
+     "n": 3,
+     "label": "Coming to Town",
+     "artist": "Resonance",
+     "end": 977,
+     "start": 716
+    },
+    {
+     "kind": "song",
+     "n": 4,
+     "label": "Mr. G",
+     "artist": "Mr. G",
+     "end": 1167,
+     "start": 977
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "title": "Red Means Off and Act II",
+   "seconds": 1051,
+   "chapters": [
+    {
+     "kind": "skit",
+     "label": "Red Means Off",
+     "artist": "Skit",
+     "start": 0,
+     "end": 80
+    },
+    {
+     "kind": "song",
+     "n": 5,
+     "label": "Santa Claus",
+     "artist": "Resonance & TRI",
+     "end": 342,
+     "start": 80
+    },
+    {
+     "kind": "song",
+     "n": 6,
+     "label": "Jingle Bells",
+     "artist": "Breakout Boyz & Resonance",
+     "end": 598,
+     "start": 343
+    },
+    {
+     "kind": "song",
+     "n": 7,
+     "label": "Gilded Winter",
+     "artist": "Sir Julián Sol",
+     "end": 830,
+     "start": 604
+    },
+    {
+     "kind": "song",
+     "n": 8,
+     "label": "Rudolph Red Nose",
+     "artist": "Resonance",
+     "end": 1051,
+     "start": 831
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "title": "The Halfway Show",
+   "seconds": 1139,
+   "chapters": [
+    {
+     "kind": "song",
+     "n": 9,
+     "label": "Only You Under My Tree",
+     "artist": "TRI",
+     "end": 232,
+     "start": 0
+    },
+    {
+     "kind": "song",
+     "n": 10,
+     "label": "Gettin' Nuttin' For Christmas (Remix)",
+     "artist": "Mr. G",
+     "end": 449,
+     "start": 232
+    },
+    {
+     "kind": "song",
+     "n": 11,
+     "label": "Only You Under My Tree (Remix)",
+     "artist": "TRI",
+     "end": 726,
+     "start": 450
+    },
+    {
+     "kind": "song",
+     "n": 12,
+     "label": "Last December",
+     "artist": "Breakout Boyz & TRI",
+     "end": 995,
+     "start": 727
+    },
+    {
+     "kind": "skit",
+     "label": "Halfway Show: B-Flat",
+     "artist": "Skit",
+     "start": 995,
+     "end": 1139
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "title": "Act III: The Long Night",
+   "seconds": 1189,
+   "chapters": [
+    {
+     "kind": "song",
+     "n": 13,
+     "label": "Last Christmas",
+     "artist": "TRI & Mr. G",
+     "end": 215,
+     "start": 5
+    },
+    {
+     "kind": "song",
+     "n": 14,
+     "label": "North Pole Bounce (Remix)",
+     "artist": "Mr. G & Breakout Boyz",
+     "end": 423,
+     "start": 215
+    },
+    {
+     "kind": "song",
+     "n": 15,
+     "label": "Alone December",
+     "artist": "Sir Julián Sol",
+     "end": 724,
+     "start": 424
+    },
+    {
+     "kind": "song",
+     "n": 16,
+     "label": "Dancing Around the Tree",
+     "artist": "Sir Julián Sol & Breakout Boyz",
+     "end": 897,
+     "start": 724
+    },
+    {
+     "kind": "song",
+     "n": 17,
+     "label": "Most Wonderful Time",
+     "artist": "Sir Julián Sol & Resonance",
+     "end": 1139,
+     "start": 898
+    },
+    {
+     "kind": "skit",
+     "label": "The Long Goodbye",
+     "artist": "Skit",
+     "start": 1139,
+     "end": 1189
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "title": "Act IV: Dawn",
+   "seconds": 1054,
+   "chapters": [
+    {
+     "kind": "song",
+     "n": 18,
+     "label": "Joy to the World",
+     "artist": "Mr. G & TRI & Sir Julián Sol",
+     "end": 311,
+     "start": 5
+    },
+    {
+     "kind": "song",
+     "n": 19,
+     "label": "What's This",
+     "artist": "Sir Julián Sol",
+     "end": 531,
+     "start": 311
+    },
+    {
+     "kind": "song",
+     "n": 20,
+     "label": "Best for Him",
+     "artist": "Vizion Wealth",
+     "end": 807,
+     "start": 532
+    },
+    {
+     "kind": "song",
+     "n": 21,
+     "label": "Best 4 Him Pt. 2 (Remix)",
+     "artist": "Vizion Wealth & Resonance",
+     "end": 1054,
+     "start": 807
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "title": "Finale and Family Photo",
+   "seconds": 903,
+   "chapters": [
+    {
+     "kind": "song",
+     "n": 22,
+     "label": "Let It Fall",
+     "artist": "Sir Julián Sol",
+     "end": 249,
+     "start": 0
+    },
+    {
+     "kind": "song",
+     "n": 23,
+     "label": "Please Get Here",
+     "artist": "Resonance & Vizion Wealth",
+     "end": 482,
+     "start": 249
+    },
+    {
+     "kind": "song",
+     "n": 24,
+     "label": "This Christmas",
+     "artist": "London Frost",
+     "end": 756,
+     "start": 482
+    },
+    {
+     "kind": "skit",
+     "label": "The Family Photo",
+     "artist": "Skit",
+     "start": 756,
+     "end": 903
+    }
+   ]
+  }
+ ]
+}
