@@ -13,7 +13,7 @@ export async function GET() {
         return NextResponse.json({ open: true, musicians: await listPublicMusicians() });
     } catch (err) {
         console.error('[api/jobs/musicians] list failed:', err instanceof Error ? err.message : err);
-        return NextResponse.json({ open: true, musicians: [] });
+        return NextResponse.json({ open: false, musicians: [] }, { status: 503 });
     }
 }
 

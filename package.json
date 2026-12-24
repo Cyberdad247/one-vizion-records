@@ -8,9 +8,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/offline.test.mjs",
+    "test": "node --test tests/offline.test.mjs tests/production.test.mjs && node tests/webflow.mjs",
     "test:browser": "node tests/browser.mjs",
-    "verify:release": "npm test && npm run test:browser && npm run typecheck && npm run build"
+    "verify:release": "npm run typecheck && npm test && npm run test:browser && npm run build && npm run test:production && npm run lint",
+    "test:production": "node tests/serve.mjs",
+    "check:production": "node scripts/production.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.7",

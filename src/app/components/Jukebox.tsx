@@ -40,7 +40,7 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
     // Deep link support: /?play=<trackId> and the spotlight search event.
     useEffect(() => {
         const fromUrl = new URLSearchParams(window.location.search).get('play');
-        if (fromUrl) setRequestedTrackId(fromUrl);
+        if (fromUrl) queueMicrotask(() => setRequestedTrackId(id => id ?? fromUrl));
         const onPlayRequest = (event: Event) => {
             const id = (event as CustomEvent<string>).detail;
             if (id) setRequestedTrackId(id);
@@ -51,16 +51,21 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
 
     useEffect(() => {
         if (!requestedTrackId || tracks.length === 0) return;
-        const index = tracks.findIndex(track => track.id === requestedTrackId);
-        if (index >= 0) {
-            setCurrentIdx(index);
-            setIsLibraryOpen(false);
-            setIsPlayingLocal(false);
-            setIsPlaying(false);
-            setProgress(0);
-            setCurrentTime(0);
-        }
-        setRequestedTrackId(null);
+        let current = true;
+        queueMicrotask(() => {
+            if (!current) return;
+            const index = tracks.findIndex(track => track.id === requestedTrackId);
+            if (index >= 0) {
+                setCurrentIdx(index);
+                setIsLibraryOpen(false);
+                setIsPlayingLocal(false);
+                setIsPlaying(false);
+                setProgress(0);
+                setCurrentTime(0);
+            }
+            setRequestedTrackId(null);
+        });
+        return () => { current = false; };
     }, [requestedTrackId, tracks, setIsPlaying]);
 
     useEffect(() => {

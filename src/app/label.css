@@ -181,3 +181,4 @@ body:has(.ov-menu[open],.ov-preview[open]){overflow:hidden}
 @media(forced-colors:active){.ov-cuts button[aria-pressed=true],.ov-search [aria-selected=true]{outline:2px solid Highlight}}
 @media(max-width:370px){.ov-member{display:none}.ov-header>div{gap:6px}}
 @media(prefers-reduced-motion:reduce){.ov-object:is(:hover,:focus-visible) .ov-vinyl{transform:none}}
+.ov-primary a,.ov-footer nav a{min-width:44px;justify-content:center}

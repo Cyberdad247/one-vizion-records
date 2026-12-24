@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   reactCompiler: true,
   images: {
     remotePatterns: [
@@ -23,6 +24,13 @@ export default {
   },
   async headers() {
     return [
+      ...['/admin/:path*','/login','/members/:path*','/api/admin/:path*','/api/members/:path*'].map(source=>({
+        source, headers:[
+          {key:'Cache-Control',value:'private, no-store'},
+          {key:'X-Robots-Tag',value:'noindex, nofollow'},
+        ]
+      })),
+      {source:'/sw.js',headers:[{key:'Cache-Control',value:'no-cache, must-revalidate'}]},
       {
         // Every page except the rhythm booth refuses to be framed.
         source: '/((?!booth/).*)',

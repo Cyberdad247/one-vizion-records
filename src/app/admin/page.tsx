@@ -341,7 +341,6 @@ function LibraryTab() {
     const [error, setError] = useState<string | null>(null);
 
     const fetchTracks = useCallback(async () => {
-        setLoading(true);
         try {
             const res = await fetch('/api/tracks');
             const data = await res.json().catch(() => ({})) as { tracks?: Track[]; error?: string };
@@ -353,7 +352,11 @@ function LibraryTab() {
         setLoading(false);
     }, []);
 
-    useEffect(() => { fetchTracks(); }, [fetchTracks]);
+    useEffect(() => {
+        let active = true;
+        queueMicrotask(() => { if (active) void fetchTracks(); });
+        return () => { active = false; };
+    }, [fetchTracks]);
 
     const deleteTrack = async (id: string) => {
         if (!confirm('Delete this track from the vault?')) return;
@@ -403,7 +406,7 @@ function LibraryTab() {
                     </p>
                 </div>
                 <button
-                    onClick={fetchTracks}
+                    onClick={() => { setLoading(true); void fetchTracks(); }}
                     className="flex items-center gap-2 px-4 py-2 font-mono text-[0.45rem] tracking-widest uppercase transition-colors"
                     style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
                 >

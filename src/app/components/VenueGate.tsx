@@ -14,7 +14,12 @@ export default function VenueGate() {
 
     // Silently auto-dismiss if an admin session already exists
     useEffect(() => {
-        if (getAdminToken()) setVisible(false);
+        let current = true;
+        queueMicrotask(() => {
+            if (!current) return;
+            if (getAdminToken()) setVisible(false);
+        });
+        return () => { current = false; };
     }, []);
 
     const handleLogin = async (e: React.FormEvent) => {

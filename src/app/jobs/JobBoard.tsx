@@ -32,7 +32,7 @@ export default function JobBoard() {
 
     useEffect(() => {
         let alive = true;
-        fetch('/api/jobs/musicians').then(r => r.json()).then(d => { if (alive) { setList(d.musicians ?? []); setOpen(d.open !== false); } }).catch(() => { if (alive) setList([]); });
+        fetch('/api/jobs/musicians',{signal: AbortSignal.timeout(10000)}).then(r => r.json()).then(d => { if (alive) { setList(d.musicians ?? []); setOpen(d.open === true); } }).catch(() => { if (alive) {setOpen(false);setList([]);} });
         return () => { alive = false; };
     }, []);
 
@@ -140,6 +140,7 @@ export default function JobBoard() {
 
     return (
         <div>
+            {open && list && <>
             <div className="grid gap-3 sm:grid-cols-2 mb-8">
                 <button onClick={() => go('list')} className="p-5 text-left rounded-lg" style={{ border: '2px solid #22d3ee', background: 'rgba(34,211,238,0.07)' }}>
                     <span className="block text-xl font-bold text-white mb-1">I&rsquo;m a musician</span>
@@ -159,7 +160,8 @@ export default function JobBoard() {
                 ))}
             </div>
 
-            {!open && <p role="status" className="p-4 rounded-lg text-base" style={{ border: '1px solid #3D2F10', color: '#E8DDB8' }}>The board opens soon. Check back!</p>}
+            </>}
+            {!open && <p role="status" className="p-4 rounded-lg text-base" style={{ border: '1px solid #3D2F10', color: '#E8DDB8' }}>The musician board is unavailable. Please check back later.</p>}
             {open && list === null && <p style={{ color: '#8A8070' }}>Loading…</p>}
             {open && list && !shown.length && (
                 <p className="p-4 rounded-lg text-base" style={{ border: '1px solid #3D2F10', color: '#E8DDB8' }}>

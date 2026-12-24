@@ -1,3 +1,4 @@
+import {isDbConfigured} from '@/lib/db';
 import {getCards} from '@/lib/webflow';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -18,7 +19,7 @@ export default async function Home({searchParams}:{searchParams:Promise<{play?:s
  <div className="ov-wrap">
  <section className="ov-picks"><div className="ov-between"><h2>Inside the label</h2><Link href="/inside">Take the tour →</Link></div>
  <div className="ov-grid">{selections.map(({art,title,subtitle:action,url})=><Link key={url} href={url}><div><Image src={'/concert/art/'+art+'.jpg'} fill unoptimized alt=""/></div><h3>{title}<ArrowUpRight size={19}/></h3><p>{action}</p></Link>)}</div></section>
- <section className="ov-pair"><div><p className="ov-tag">For artists</p><h2>Bring us your sound.</h2><p>Submit your music for label review or find a vocalist, producer or player for your next recording.</p><div className="ov-actions"><Link href="/apply" className="ov-cta">Apply to the label</Link><Link href="/jobs" className="ov-alt">Find musicians</Link></div></div>
+ <section className="ov-pair"><div><p className="ov-tag">For artists</p><h2>Bring us your sound.</h2><p>{isDbConfigured()?'Submit your music for label review or find a musician for your next recording.':'Explore how the label works and prepare your next release in the free Creator Club.'}</p><div className="ov-actions"><Link href="/apply" className="ov-cta">{isDbConfigured()?'Apply to the label':'Application details'}</Link><Link href={isDbConfigured()?'/jobs':'/academy'} className="ov-alt">{isDbConfigured()?'Find musicians':'Free classes'}</Link></div></div>
  <div><p className="ov-tag">For fans</p><h2>Play the beat.</h2><p>Visit Vizionville for the five-pad rhythm game. Prefer to listen? The listening room is separate from the game.</p><div className="ov-actions"><a href="/app" className="ov-cta">Play Vizionville</a><Link href="/venue" className="ov-alt">Rhythm booth</Link></div></div></section>
  <section className="ov-answers"><h2>About One Vizion Records</h2>
  <h3>What is 1vizionrcrds?</h3><p>One Vizion Records is an independent digital label from Invisioned Marketing Inc. It features AI artists including Vizion Wealth, Resonance and TRI, and connects creators with human musicians.</p>
