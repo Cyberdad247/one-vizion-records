@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { KeyRound, Mail, AlertCircle, Loader2 } from 'lucide-react';
 import { getAdminToken, setAdminToken } from '@/lib/admin-client';
@@ -13,7 +14,8 @@ export default function VenueGate() {
 
     // Silently auto-dismiss if an admin session already exists
     useEffect(() => {
-        if (getAdminToken()) setVisible(false);
+        // A guest who already came in is not stopped again during this visit.
+        if (getAdminToken() || sessionStorage.getItem('ovr-guest')) setVisible(false);
     }, []);
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -138,12 +140,16 @@ export default function VenueGate() {
 
                                 {/* Guest entry */}
                                 <button
-                                    onClick={() => setVisible(false)}
+                                    onClick={() => { sessionStorage.setItem('ovr-guest', '1'); setVisible(false); }}
                                     className="w-full py-3 font-mono text-[0.55rem] tracking-[0.4em] uppercase transition-all duration-300 hover:scale-[1.01]"
                                     style={{ background: 'transparent', border: '1px solid #3D2F10', color: '#7A6230' }}
                                 >
                                     Enter as Guest
                                 </button>
+
+                                <Link href="/christmas26" className="mt-3 block w-full py-3 text-center font-mono text-[0.6rem] tracking-[0.35em] uppercase" style={{ border: '1px solid #C9A84C', color: '#F6DC8A' }}>
+                                    Watch Christmas 26
+                                </Link>
                             </div>
                         </div>
                     </motion.div>
