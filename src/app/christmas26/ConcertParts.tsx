@@ -20,7 +20,7 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
     const [playing, setPlaying] = useState<{ part: number; chapter: Chapter | null } | null>(null);
     const sharedStart = useSyncExternalStore(subscribe, hashStart, () => -1);
     const [keepGoing, setKeepGoing] = useState(true);
-    const [copied, setCopied] = useState<number | null>(null);
+    const [copied, setCopied] = useState<string | null>(null);
     const tabs = useRef<(HTMLButtonElement | null)[]>([]);
     const player = useRef<HTMLDivElement>(null);
 
@@ -31,12 +31,14 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
     // Until the part is on YouTube, its shared Drive copy plays the whole part.
     const driveId = online ? '' : drive[section.n - 1] ?? '';
     const shared = section.chapters.find(c => c.start === sharedStart);
+    // Where the Drive copy opens: the song just picked, or the one in a shared link.
+    const jump = current ? current.chapter : shared;
 
-    const share = async (c: Chapter) => {
-        const url = `${window.location.origin}/christmas26#part-${section.n}-t-${c.start}`;
+    const share = async (part: number, c: Chapter) => {
+        const url = `${window.location.origin}/christmas26#part-${part}-t-${c.start}`;
         try {
             if (navigator.share) await navigator.share({ title: `${c.label} · Christmas 26`, url });
-            else { await navigator.clipboard.writeText(url); setCopied(c.start); }
+            else { await navigator.clipboard.writeText(url); setCopied(`${part}-${c.start}`); }
         } catch { /* the visitor closed the share sheet */ }
     };
 
@@ -53,8 +55,9 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
         select(next);
         tabs.current[next - 1]?.focus();
     };
-    const play = (chapter: Chapter | null) => {
-        setPlaying({ part: section.n, chapter });
+    const play = (chapter: Chapter | null, part = section.n) => {
+        if (part !== section.n) select(part);
+        setPlaying({ part, chapter });
         player.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     };
 
@@ -97,7 +100,7 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
                             allowFullScreen
                         />
                     ) : driveId ? (
-                        <iframe key={driveId} src={drivePreviewUrl(driveId)} title={section.title} className="absolute inset-0 w-full h-full" allow="autoplay; fullscreen" allowFullScreen />
+                        <iframe key={`${driveId}-${jump?.start ?? 0}`} src={jump ? `${drivePreviewUrl(driveId)}?t=${jump.start}` : drivePreviewUrl(driveId)} title={section.title} className="absolute inset-0 w-full h-full" allow="autoplay; fullscreen" allowFullScreen />
                     ) : (
                         <>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -132,7 +135,9 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
                 </div>
 
                 {driveId && (
-                    <p className="text-sm mb-3" style={{ color: '#F6DC8A' }}>Press play to watch the whole part. Song-by-song buttons turn on when this part is on YouTube.</p>
+                    <p className="text-sm mb-3" style={{ color: '#F6DC8A' }}>
+                        {jump ? `Press play on the video to start ${jump.label}.` : 'Tap a song below, then press play on the video.'}
+                    </p>
                 )}
                 {online && (
                     <label className="flex items-center gap-2 py-2 text-sm" style={{ color: '#F6DC8A' }}>
@@ -141,36 +146,47 @@ export default function ConcertParts({ sections, parts, drive }: { sections: Sec
                     </label>
                 )}
 
-                <ol>
-                    {section.chapters.map(c => {
-                        const active = current?.chapter?.start === c.start;
-                        return (
-                            <li key={c.start} className="flex items-stretch" style={{ borderBottom: '1px solid #3D0711' }}>
-                                <button
-                                    type="button"
-                                    disabled={!online}
-                                    onClick={() => play(c)}
-                                    aria-current={active ? 'true' : undefined}
-                                    className="flex-1 min-w-0 flex items-center gap-4 text-left py-3 px-2 disabled:opacity-60 enabled:hover:bg-[#2A0614]"
-                                    style={active ? { background: '#2A0614' } : undefined}
-                                >
-                                    <span className="w-7 shrink-0 font-mono text-sm" style={{ color: gold }}>{c.n ?? '★'}</span>
-                                    <span className="flex-1 min-w-0">
-                                        <span className="block font-serif text-lg leading-snug">{c.label}</span>
-                                        <span className="block text-xs" style={{ color: '#F5F0E8', opacity: 0.65 }}>{c.artist}</span>
-                                    </span>
-                                    <span className="shrink-0 font-mono text-xs" style={{ color: '#F5F0E8', opacity: 0.7 }}>
-                                        {active ? (keepGoing ? 'Started' : 'Playing') : time(c.end - c.start)}
-                                    </span>
-                                </button>
-                                <button type="button" onClick={() => share(c)} aria-label={`Share ${c.label}`} className="shrink-0 px-3 text-xs" style={{ color: '#F6DC8A' }}>
-                                    {copied === c.start ? 'Copied' : 'Share'}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ol>
             </div>
+
+            <h2 className="text-2xl font-serif text-gold mt-10 mb-2">The whole set list</h2>
+            {sections.map(sec => {
+                const ready = isVideoId(parts[sec.n - 1] ?? '') || Boolean(drive[sec.n - 1]);
+                return (
+                    <section key={sec.n} aria-label={`Part ${sec.n}`}>
+                        <h3 className="font-mono text-xs tracking-[0.25em] uppercase pt-6 pb-2" style={{ color: gold, borderBottom: `1px solid ${gold}` }}>
+                            Part {sec.n} · {sec.title}
+                        </h3>
+                        <ol>
+                            {sec.chapters.map(c => {
+                                const active = playing?.part === sec.n && playing.chapter?.start === c.start;
+                                const key = `${sec.n}-${c.start}`;
+                                return (
+                                    <li key={key} className="flex items-stretch" style={{ borderBottom: '1px solid #3D0711' }}>
+                                        <button
+                                            type="button"
+                                            disabled={!ready}
+                                            onClick={() => play(c, sec.n)}
+                                            aria-current={active ? 'true' : undefined}
+                                            className="flex-1 min-w-0 flex items-center gap-4 text-left py-3 px-2 disabled:opacity-60 enabled:hover:bg-[#2A0614]"
+                                            style={active ? { background: '#2A0614' } : undefined}
+                                        >
+                                            <span className="w-7 shrink-0 font-mono text-sm" style={{ color: gold }}>{c.n ?? '★'}</span>
+                                            <span className="flex-1 min-w-0">
+                                                <span className="block font-serif text-lg leading-snug">{c.label}</span>
+                                                <span className="block text-xs" style={{ color: '#F5F0E8', opacity: 0.65 }}>{c.artist}</span>
+                                            </span>
+                                            <span className="shrink-0 font-mono text-xs" style={{ color: '#F5F0E8', opacity: 0.7 }}>{time(c.end - c.start)}</span>
+                                        </button>
+                                        <button type="button" onClick={() => share(sec.n, c)} aria-label={`Share ${c.label}`} className="shrink-0 px-3 text-xs" style={{ color: '#F6DC8A' }}>
+                                            {copied === key ? 'Copied' : 'Share'}
+                                        </button>
+                                    </li>
+                                );
+                            })}
+                        </ol>
+                    </section>
+                );
+            })}
         </div>
     );
 }
