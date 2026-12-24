@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "@/lib/site-url";
 import { Geist, Geist_Mono, Cormorant_Garamond } from "next/font/google";
 import "./globals.css";
 import { EngineProvider } from "./context/EngineContext";
@@ -21,9 +22,15 @@ const cormorant = Cormorant_Garamond({
     display: "swap",
 });
 
+const title = "ONE VIZION RECORDS | The Grand Experience";
+const description = "Luxury Strategy and Raw Energy in the Digital Frequency.";
+
 export const metadata: Metadata = {
-    title: "ONE VIZION RECORDS | The Grand Experience",
-    description: "Luxury Strategy and Raw Energy in the Digital Frequency.",
+    metadataBase: new URL(SITE_URL),
+    title,
+    description,
+    openGraph: { type: "website", siteName: "ONE VIZION RECORDS", title, description, images: ["/concert/parts/1.jpg"] },
+    twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
