@@ -22,7 +22,7 @@ function NavLink({ href, label }: { href: string; label: string }) {
             href={href}
             aria-current={active ? 'page' : undefined}
             className="font-mono text-[0.5rem] tracking-[0.28em] sm:tracking-[0.4em] uppercase transition-colors duration-150 hover:text-[#C9A84C]"
-            style={{ color: active ? '#C9A84C' : '#7A6230' }}
+            style={{ color: active ? '#C9A84C' : '#B89A5A' }}
         >
             {label}
         </Link>
@@ -45,7 +45,7 @@ export default function GlobalNav() {
                 >
                     One Vizion
                 </span>
-                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase hidden lg:block" style={{ color: '#7A6230' }}>
+                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase hidden lg:block" style={{ color: '#B89A5A' }}>
                     Records
                 </span>
             </Link>

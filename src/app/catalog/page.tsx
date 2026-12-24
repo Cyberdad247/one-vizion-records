@@ -46,14 +46,14 @@ export default function CatalogPage() {
                     <Link
                         href="/"
                         className="inline-block font-mono text-[0.6rem] tracking-[0.5em] uppercase mb-6 transition-colors hover:text-[#C9A84C]"
-                        style={{ color: '#7A6230' }}
+                        style={{ color: '#B89A5A' }}
                     >
                         ← Exit to Lobby
                     </Link>
 
                     <div className="flex items-center gap-3 mb-2">
                         <div className="h-px w-12" style={{ background: '#C9A84C' }} />
-                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>
                             Onyx Customs Archive
                         </span>
                     </div>
@@ -65,7 +65,7 @@ export default function CatalogPage() {
                         The Vault
                     </h1>
 
-                    <p className="font-mono text-[0.6rem] tracking-[0.4em] uppercase" style={{ color: '#7A6230' }}>
+                    <p className="font-mono text-[0.6rem] tracking-[0.4em] uppercase" style={{ color: '#B89A5A' }}>
                         {loading ? 'indexing...' : `${albums.length} releases archived`}
                     </p>
                 </div>
@@ -96,7 +96,7 @@ export default function CatalogPage() {
                     <button
                         onClick={() => { setSearch(''); setGenreFilter(''); }}
                         className="font-mono text-[0.5rem] tracking-widest uppercase transition-colors hover:text-white"
-                        style={{ color: '#7A6230' }}
+                        style={{ color: '#B89A5A' }}
                     >
                         Clear
                     </button>
@@ -203,7 +203,7 @@ function AlbumCard({ album }: { album: OnyxAlbum }) {
                 </h3>
                 <p
                     className="font-mono text-[0.48rem] tracking-widest truncate mb-1.5 uppercase"
-                    style={{ color: '#7A6230' }}
+                    style={{ color: '#B89A5A' }}
                     title={album.artist}
                 >
                     {album.artist}

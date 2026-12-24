@@ -192,14 +192,14 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                     >
                         {current.title}
                     </p>
-                    <p className="font-mono text-[0.4rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
+                    <p className="font-mono text-[0.4rem] tracking-widest uppercase truncate" style={{ color: '#B89A5A' }}>
                         {current.artist}
                     </p>
                 </div>
 
                 {/* Controls */}
                 <div className="flex items-center gap-2 shrink-0">
-                    <button onClick={prevTrack} className="transition-colors" style={{ color: '#7A6230' }}>
+                    <button onClick={prevTrack} className="transition-colors" style={{ color: '#B89A5A' }}>
                         <SkipBack size={14} />
                     </button>
                     <button
@@ -209,7 +209,7 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                     >
                         {isPlayingLocal ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" className="ml-0.5" />}
                     </button>
-                    <button onClick={nextTrack} className="transition-colors" style={{ color: '#7A6230' }}>
+                    <button onClick={nextTrack} className="transition-colors" style={{ color: '#B89A5A' }}>
                         <SkipForward size={14} />
                     </button>
                 </div>
@@ -231,7 +231,7 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
 
                 {/* BPM */}
                 <div className="shrink-0 px-2 py-0.5" style={{ border: '1px solid rgba(201,168,76,0.15)' }}>
-                    <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                    <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                         {current.bpm ?? 120} BPM
                     </span>
                 </div>
@@ -240,14 +240,14 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                 <button
                     onClick={() => setIsLibraryOpen(v => !v)}
                     className="shrink-0 transition-colors"
-                    style={{ color: isLibraryOpen ? '#C9A84C' : '#7A6230' }}
+                    style={{ color: isLibraryOpen ? '#C9A84C' : '#B89A5A' }}
                 >
                     <ListMusic size={14} />
                 </button>
 
                 {/* Volume */}
                 <div className="relative shrink-0">
-                    <button onClick={() => setShowVolume(v => !v)} style={{ color: '#7A6230' }}>
+                    <button onClick={() => setShowVolume(v => !v)} style={{ color: '#B89A5A' }}>
                         <Volume2 size={14} />
                     </button>
                     {showVolume && (
@@ -258,7 +258,7 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                                 className="cursor-pointer"
                                 style={{ writingMode: 'vertical-lr', direction: 'rtl', height: '70px', width: '16px', accentColor: '#C9A84C' }}
                             />
-                            <span className="text-[9px] font-mono" style={{ color: '#7A6230' }}>{Math.round(volume * 100)}%</span>
+                            <span className="text-[9px] font-mono" style={{ color: '#B89A5A' }}>{Math.round(volume * 100)}%</span>
                         </div>
                     )}
                 </div>
@@ -267,8 +267,8 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                 {isLibraryOpen && (
                     <div className="absolute bottom-full left-0 right-0 z-30 p-4 flex flex-col gap-2" style={{ background: 'rgba(4,4,8,0.99)', border: '1px solid #3D2F10', borderBottom: 'none', maxHeight: '240px', overflowY: 'auto' }}>
                         <div className="flex items-center justify-between mb-1">
-                            <span className="font-mono text-[0.4rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>Track Archive</span>
-                            <button onClick={() => setIsLibraryOpen(false)} style={{ color: '#7A6230' }}><X size={12} /></button>
+                            <span className="font-mono text-[0.4rem] tracking-[0.3em] uppercase" style={{ color: '#B89A5A' }}>Track Archive</span>
+                            <button onClick={() => setIsLibraryOpen(false)} style={{ color: '#B89A5A' }}><X size={12} /></button>
                         </div>
                         {tracks.map((track, i) => (
                             <button
@@ -285,7 +285,7 @@ export default function Jukebox({ compact = false, initialTracks = [] }: { compa
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="text-xs truncate" style={{ color: currentIdx === i ? '#C9A84C' : '#F5F0E8' }}>{track.title}</p>
-                                    <p className="font-mono text-[0.4rem] truncate" style={{ color: '#7A6230' }}>{track.artist}</p>
+                                    <p className="font-mono text-[0.4rem] truncate" style={{ color: '#B89A5A' }}>{track.artist}</p>
                                 </div>
                             </button>
                         ))}

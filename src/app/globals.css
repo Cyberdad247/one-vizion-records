@@ -288,3 +288,10 @@ body {
   .vz-layer { transform: none !important; transition: none; }
   .vz-rays, .vz-dust, .vz-iris { animation: none; }
 }
+/* Phones: the smallest labels are raised to a readable size. */
+@media (max-width: 640px) {
+    [class*="text-[0.4"], [class*="text-[0.5"], [class*="text-[0.6rem]"] {
+        font-size: 0.6875rem !important;
+        letter-spacing: 0.18em !important;
+    }
+}

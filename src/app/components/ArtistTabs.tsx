@@ -62,7 +62,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                             onKeyDown={e => handleTabKeyDown(e, index)}
                             className="font-mono text-[0.55rem] tracking-[0.5em] uppercase px-5 min-h-[44px] transition-colors duration-150 shrink-0"
                             style={{
-                                color: active ? artist.accent : '#7A6230',
+                                color: active ? artist.accent : '#B89A5A',
                                 borderBottom: active ? `1px solid ${artist.accent}` : '1px solid transparent',
                                 background: active ? `${artist.accent}0d` : 'transparent',
                                 marginBottom: '-1px',
@@ -87,7 +87,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                 >
                     <div className="flex items-center gap-4 mb-10">
                         <div className="h-px flex-1 max-w-16" style={{ background: `linear-gradient(to right, transparent, ${artist.accent}55)` }} />
-                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>
                             On Christmas 26
                         </span>
                         <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${artist.accent}55)` }} />
@@ -135,7 +135,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                                         >
                                             {track.title}
                                         </h3>
-                                        <p className="font-mono text-[0.5rem] tracking-widest mb-1 uppercase" style={{ color: '#7A6230' }}>
+                                        <p className="font-mono text-[0.5rem] tracking-widest mb-1 uppercase" style={{ color: '#B89A5A' }}>
                                             {track.artist}
                                         </p>
                                         <div className="flex items-center justify-between gap-2 mt-auto pt-2">
@@ -174,7 +174,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                 >
                     <div className="flex items-center gap-4 mb-10">
                         <div className="h-px flex-1 max-w-16" style={{ background: `linear-gradient(to right, transparent, ${artist.accent}55)` }} />
-                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>
                             Archive
                         </span>
                         <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${artist.accent}55)` }} />
@@ -201,7 +201,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                                     >
                                         {release.title}
                                     </h3>
-                                    <p className="font-mono text-[0.5rem] tracking-widest" style={{ color: '#7A6230' }}>
+                                    <p className="font-mono text-[0.5rem] tracking-widest" style={{ color: '#B89A5A' }}>
                                         {release.genre} · {release.year}
                                     </p>
                                 </div>
@@ -222,7 +222,7 @@ export default function ArtistTabs({ artist, tracks }: { artist: ArtistProfile; 
                     <div className="max-w-3xl">
                         <div className="flex items-center gap-4 mb-10">
                             <div className="h-px flex-1 max-w-16" style={{ background: `linear-gradient(to right, transparent, ${artist.accent}55)` }} />
-                            <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
+                            <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>
                                 About
                             </span>
                             <div className="h-px flex-1" style={{ background: `linear-gradient(to left, transparent, ${artist.accent}55)` }} />

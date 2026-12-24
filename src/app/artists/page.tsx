@@ -92,7 +92,7 @@ export default async function ArtistsPage() {
                                                 <span
                                                     key={track.id}
                                                     className="font-mono text-[0.45rem] tracking-widest uppercase px-2.5 py-1"
-                                                    style={{ border: `1px solid ${artist.accent}22`, color: '#7A6230' }}
+                                                    style={{ border: `1px solid ${artist.accent}22`, color: '#B89A5A' }}
                                                 >
                                                     {track.title}
                                                 </span>
@@ -132,7 +132,7 @@ export default async function ArtistsPage() {
                     <Link
                         href="/catalog"
                         className="inline-block font-mono text-[0.5rem] tracking-[0.5em] uppercase px-8 py-3 transition-all duration-300 hover:scale-[1.02]"
-                        style={{ border: '1px solid #3D2F10', color: '#7A6230', background: 'transparent' }}
+                        style={{ border: '1px solid #3D2F10', color: '#B89A5A', background: 'transparent' }}
                     >
                         Browse Catalog
                     </Link>

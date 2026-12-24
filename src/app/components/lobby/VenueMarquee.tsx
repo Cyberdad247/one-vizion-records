@@ -21,7 +21,7 @@ export default function VenueMarquee() {
             >
                 One Vizion Records
             </h1>
-            <p className="text-[#7A6230] font-mono text-[0.6rem] tracking-[0.6em] uppercase mb-6">
+            <p className="text-[#B89A5A] font-mono text-[0.6rem] tracking-[0.6em] uppercase mb-6">
                 The Grand Experience
             </p>
             <div className="relative overflow-hidden w-full">
@@ -30,7 +30,7 @@ export default function VenueMarquee() {
                         <span
                             key={i}
                             className="font-mono text-[0.55rem] tracking-[0.5em] uppercase whitespace-nowrap"
-                            style={{ color: i % 2 === 0 ? '#C9A84C' : '#7A6230' }}
+                            style={{ color: i % 2 === 0 ? '#C9A84C' : '#B89A5A' }}
                         >
                             {item}
                             <span className="mx-6 text-[#3D2F10]">◆</span>

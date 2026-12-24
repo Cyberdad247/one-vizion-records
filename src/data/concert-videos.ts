@@ -8,10 +8,14 @@ export interface Section { n: number; title: string; seconds: number; chapters: 
 export const SECTIONS: Section[] = videos.sections;
 export const SONG_SLICES = videos.songs;
 export const PINNED_PARTS: string[] = videos.parts;
+/** Google Drive copies of the parts, used until a part is on YouTube. */
+export const DRIVE_PARTS: string[] = videos.drive;
 
 export const isVideoId = (id: string) => /^[\w-]{11}$/.test(id);
 
 /** Privacy-friendly embed, optionally limited to one slice of the video. */
+export const drivePreviewUrl = (id: string) => `https://drive.google.com/file/d/${id}/preview`;
+
 export function embedUrl(id: string, start = 0, end?: number, autoplay = true): string {
     const q = new URLSearchParams({ rel: '0', playsinline: '1' });
     if (start) q.set('start', String(start));

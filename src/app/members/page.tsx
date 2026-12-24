@@ -92,7 +92,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
                 <ConcertLineup inSet={member ? inSet : []} parts={parts} />
 
-                <p className="mt-12 text-center font-mono text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>
+                <p className="mt-12 text-center font-mono text-[0.5rem] tracking-[0.3em] uppercase" style={{ color: '#B89A5A' }}>
                     {CONCERT.credit}
                 </p>
             </div>

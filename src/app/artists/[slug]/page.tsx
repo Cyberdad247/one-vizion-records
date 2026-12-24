@@ -68,7 +68,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                 <Link
                     href="/artists"
                     className="absolute top-8 left-8 font-mono text-[0.6rem] tracking-[0.5em] uppercase transition-colors hover:text-[#C9A84C]"
-                    style={{ color: '#7A6230' }}
+                    style={{ color: '#B89A5A' }}
                 >
                     ← All Artists
                 </Link>
@@ -76,7 +76,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                 <div className="relative px-8 lg:px-16 pb-12 w-full">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="h-px w-12" style={{ background: artist.accent }} />
-                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.55rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>
                             Artist Suite · Christmas 26
                         </span>
                     </div>
@@ -112,7 +112,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                         <div key={album.id} className="mb-10">
                             <div className="flex flex-wrap items-baseline justify-between gap-3 mb-4">
                                 <h3 className="text-2xl" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: artist.accent }}>{album.name}</h3>
-                                <a href={`https://suno.com/playlist/${album.suno_playlist_id}`} target="_blank" rel="noopener noreferrer" className="font-mono text-[0.55rem] tracking-[0.35em] uppercase" style={{ color: '#7A6230' }}>
+                                <a href={`https://suno.com/playlist/${album.suno_playlist_id}`} target="_blank" rel="noopener noreferrer" className="font-mono text-[0.55rem] tracking-[0.35em] uppercase" style={{ color: '#B89A5A' }}>
                                     {songs.length} songs · Suno ↗
                                 </a>
                             </div>
@@ -166,7 +166,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
                 <Link
                     href="/"
                     className="inline-block font-mono text-[0.5rem] tracking-[0.5em] uppercase px-8 py-3 transition-all duration-300 hover:scale-[1.02]"
-                    style={{ border: '1px solid #3D2F10', color: '#7A6230', background: 'transparent' }}
+                    style={{ border: '1px solid #3D2F10', color: '#B89A5A', background: 'transparent' }}
                 >
                     Hear it in the Venue
                 </Link>

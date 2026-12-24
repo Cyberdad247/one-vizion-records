@@ -255,13 +255,13 @@ export default function SpotlightSearch() {
                 aria-expanded={open}
                 aria-label="Search tracks, artists and albums"
                 className="flex items-center gap-2 h-9 px-2.5 sm:px-3 shrink-0 transition-colors duration-150 hover:text-[#C9A84C] focus-visible:outline-none"
-                style={{ border: '1px solid #3D2F10', color: '#7A6230', background: 'rgba(0,0,0,0.35)' }}
+                style={{ border: '1px solid #3D2F10', color: '#B89A5A', background: 'rgba(0,0,0,0.35)' }}
             >
                 <Search size={13} aria-hidden="true" />
                 <span className="hidden sm:inline font-mono text-[0.45rem] tracking-[0.4em] uppercase">Search</span>
                 <kbd
                     className="hidden md:inline font-mono text-[0.42rem] px-1.5 py-0.5 leading-none"
-                    style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
+                    style={{ border: '1px solid #3D2F10', color: '#B89A5A' }}
                 >
                     /
                 </kbd>
@@ -305,13 +305,13 @@ export default function SpotlightSearch() {
                                     style={{ color: '#F5F0E8', fontFamily: 'var(--font-geist-sans)' }}
                                 />
                                 {loading ? (
-                                    <span className="font-mono text-[0.45rem] tracking-[0.3em] uppercase" style={{ color: '#7A6230' }}>···</span>
+                                    <span className="font-mono text-[0.45rem] tracking-[0.3em] uppercase" style={{ color: '#B89A5A' }}>···</span>
                                 ) : (
                                     <button
                                         type="button"
                                         onClick={() => close()}
                                         className="font-mono text-[0.42rem] tracking-[0.2em] uppercase px-1.5 py-1 transition-colors hover:text-[#C9A84C]"
-                                        style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
+                                        style={{ border: '1px solid #3D2F10', color: '#B89A5A' }}
                                     >
                                         esc
                                     </button>
@@ -324,7 +324,7 @@ export default function SpotlightSearch() {
                                     <div key={group.kind} role="group" aria-label={group.label}>
                                         <p
                                             className="font-mono text-[0.4rem] tracking-[0.5em] uppercase px-5 pt-3 pb-1.5"
-                                            style={{ color: '#7A6230' }}
+                                            style={{ color: '#B89A5A' }}
                                         >
                                             {group.label}
                                         </p>
@@ -369,7 +369,7 @@ export default function SpotlightSearch() {
                                                         >
                                                             {item.label}
                                                         </p>
-                                                        <p className="font-mono text-[0.42rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
+                                                        <p className="font-mono text-[0.42rem] tracking-widest uppercase truncate" style={{ color: '#B89A5A' }}>
                                                             {item.sub}
                                                         </p>
                                                     </div>

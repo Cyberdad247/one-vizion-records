@@ -49,7 +49,7 @@ export default function NowPlayingStrip() {
                 >
                     {currentTrack && currentTrack.id !== 'loading' ? currentTrack.title : 'Awaiting signal...'}
                 </p>
-                <p className="font-mono text-[0.45rem] tracking-widest uppercase truncate" style={{ color: '#7A6230' }}>
+                <p className="font-mono text-[0.45rem] tracking-widest uppercase truncate" style={{ color: '#B89A5A' }}>
                     {currentTrack && currentTrack.id !== 'loading' ? currentTrack.artist : '···'}
                 </p>
             </div>
@@ -61,7 +61,7 @@ export default function NowPlayingStrip() {
 
             {/* BPM pill */}
             <div className="shrink-0 px-2.5 py-1" style={{ border: '1px solid rgba(201,168,76,0.15)', background: 'rgba(201,168,76,0.05)' }}>
-                <span className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                <span className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                     {bpm} BPM
                 </span>
             </div>

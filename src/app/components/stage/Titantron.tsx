@@ -14,7 +14,7 @@ export default function Titantron() {
             {/* Label */}
             <div className="absolute top-3 left-4 z-20 flex items-center gap-2">
                 <div className="w-1.5 h-1.5 rounded-full" style={{ background: isPlaying ? '#C9A84C' : '#3D2F10', boxShadow: isPlaying ? '0 0 6px #C9A84C' : 'none' }} />
-                <span className="font-mono text-[0.45rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>TITANTRON</span>
+                <span className="font-mono text-[0.45rem] tracking-[0.5em] uppercase" style={{ color: '#B89A5A' }}>TITANTRON</span>
             </div>
 
             {/* LIVE badge */}
@@ -76,7 +76,7 @@ export default function Titantron() {
                         >
                             {currentTrack.title}
                         </p>
-                        <p className="font-mono text-[0.5rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                        <p className="font-mono text-[0.5rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                             {currentTrack.artist}
                             {currentTrack.bpm ? ` · ${currentTrack.bpm} BPM` : ''}
                         </p>

@@ -62,16 +62,16 @@ export default function LoginPage() {
                             >
                                 The VIP Lounge
                             </h1>
-                            <p className="font-mono text-[0.55rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
+                            <p className="font-mono text-[0.55rem] tracking-[0.5em] uppercase" style={{ color: '#B89A5A' }}>
                                 Authorized Access Only
                             </p>
                         </div>
 
                         <form onSubmit={handleLogin} className="space-y-6">
                             <div className="space-y-2">
-                                <label className="font-mono text-[0.55rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Identity</label>
+                                <label className="font-mono text-[0.55rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Identity</label>
                                 <div className="relative group">
-                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#7A6230' }} />
+                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#B89A5A' }} />
                                     <input
                                         required type="email" value={email}
                                         onChange={e => setEmail(e.target.value)}
@@ -85,9 +85,9 @@ export default function LoginPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="font-mono text-[0.55rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Cipher</label>
+                                <label className="font-mono text-[0.55rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Cipher</label>
                                 <div className="relative group">
-                                    <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#7A6230' }} />
+                                    <KeyRound className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: '#B89A5A' }} />
                                     <input
                                         required type="password" value={password}
                                         onChange={e => setPassword(e.target.value)}
