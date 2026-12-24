@@ -41,7 +41,7 @@ export default function WatchPlayer({ videos }: { videos: YouTubeVideo[] }) {
                             </div>
                             <p className="mt-2 text-sm leading-snug" style={{ color: '#F5F0E8' }}>{v.title}</p>
                             {v.published && (
-                                <p className="font-mono text-[0.55rem] tracking-[0.2em] uppercase mt-1" style={{ color: '#7A6230' }}>
+                                <p className="font-mono text-[0.55rem] tracking-[0.2em] uppercase mt-1" style={{ color: '#B89A5A' }}>
                                     {new Date(v.published).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
                                 </p>
                             )}

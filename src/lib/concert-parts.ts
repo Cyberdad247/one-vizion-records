@@ -1,6 +1,6 @@
 // Which YouTube video holds each part of the concert. An ID pinned in public/concert/videos.json wins;
 // otherwise the newest upload on the label's channel titled "Christmas 26 ... Part N" is used.
-import { PINNED_PARTS, isVideoId } from '@/data/concert-videos';
+import { DRIVE_PARTS, PINNED_PARTS, drivePreviewUrl, isVideoId } from '@/data/concert-videos';
 import { getLatestVideos } from '@/lib/youtube';
 
 export async function getConcertParts(): Promise<string[]> {
@@ -15,4 +15,17 @@ export async function getConcertParts(): Promise<string[]> {
         console.error('[concert] channel feed read failed:', err instanceof Error ? err.message : err);
     }
     return parts;
+}
+
+/** Drive copies anyone can watch. A private file answers 401, so it is left out until it is shared. */
+export async function getSharedDriveParts(youtube: string[]): Promise<string[]> {
+    return Promise.all(DRIVE_PARTS.map(async (id, i) => {
+        if (!id || isVideoId(youtube[i] ?? '')) return '';
+        try {
+            const res = await fetch(drivePreviewUrl(id), { redirect: 'manual', next: { revalidate: 300 } });
+            return res.status === 200 ? id : '';
+        } catch {
+            return '';
+        }
+    }));
 }

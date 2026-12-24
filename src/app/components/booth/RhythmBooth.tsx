@@ -1336,7 +1336,7 @@ export default function RhythmBooth() {
                                 <div>
                                     <div className="flex items-center gap-2 mb-1">
                                         <span className="text-[#C9A84C] text-[10px]">⬡</span>
-                                        <span style={{ ...monoStyle(8), color: '#7A6230' }}>
+                                        <span style={{ ...monoStyle(8), color: '#B89A5A' }}>
                                             One Vizion Records · A/V Set
                                         </span>
                                     </div>
@@ -1360,7 +1360,7 @@ export default function RhythmBooth() {
                                         ...monoStyle(7.5),
                                         border: `1px solid ${watchMode ? '#FFD275' : '#3D2F10'}`,
                                         background: watchMode ? 'rgba(201,168,76,0.14)' : 'transparent',
-                                        color: watchMode ? '#FFD275' : '#7A6230',
+                                        color: watchMode ? '#FFD275' : '#B89A5A',
                                     }}
                                     title="Watch mode: the system plays every note for you"
                                 >
@@ -1379,7 +1379,7 @@ export default function RhythmBooth() {
                                         ...monoStyle(8),
                                         border: `1px solid ${sourceKind === 'builtin' ? '#C9A84C' : '#3D2F10'}`,
                                         background: sourceKind === 'builtin' ? 'rgba(201,168,76,0.12)' : 'transparent',
-                                        color: sourceKind === 'builtin' ? '#FFD275' : '#7A6230',
+                                        color: sourceKind === 'builtin' ? '#FFD275' : '#B89A5A',
                                     }}
                                 >
                                     <Play size={10} /> Built-in set
@@ -1392,7 +1392,7 @@ export default function RhythmBooth() {
                                         ...monoStyle(8),
                                         border: `1px solid ${sourceKind === 'mp4' ? '#C9A84C' : '#3D2F10'}`,
                                         background: sourceKind === 'mp4' ? 'rgba(201,168,76,0.12)' : 'transparent',
-                                        color: sourceKind === 'mp4' ? '#FFD275' : '#7A6230',
+                                        color: sourceKind === 'mp4' ? '#FFD275' : '#B89A5A',
                                     }}
                                 >
                                     <Upload size={10} /> {sourceKind === 'mp4' ? 'Replace .mp4' : 'Load .mp4'}
@@ -1418,7 +1418,7 @@ export default function RhythmBooth() {
                                         </p>
                                     )}
                                     {analysisUi.status === 'ready' && mp4Meta && (
-                                        <p className="mt-1" style={{ ...monoStyle(7.5), color: '#7A6230' }}>
+                                        <p className="mt-1" style={{ ...monoStyle(7.5), color: '#B89A5A' }}>
                                             {mp4Meta.bpm} BPM · {Math.floor(mp4Meta.duration / 60)}:
                                             {String(Math.round(mp4Meta.duration % 60)).padStart(2, '0')} ·{' '}
                                             {mp4Meta.sections} section{mp4Meta.sections === 1 ? '' : 's'}
@@ -1440,7 +1440,7 @@ export default function RhythmBooth() {
                             {/* Level ladder */}
                             <div className="mb-3">
                                 <div className="flex items-center justify-between mb-1.5">
-                                    <span style={{ ...monoStyle(7.5), color: '#7A6230' }}>
+                                    <span style={{ ...monoStyle(7.5), color: '#B89A5A' }}>
                                         Level · graduate to unlock the next
                                     </span>
                                     <span style={{ ...monoStyle(7.5), color: '#C9A84C' }}>
@@ -1463,7 +1463,7 @@ export default function RhythmBooth() {
                                                     ...monoStyle(7),
                                                     border: `1px solid ${selected ? '#C9A84C' : '#1a1208'}`,
                                                     background: selected ? 'rgba(201,168,76,0.14)' : 'transparent',
-                                                    color: selected ? '#FFD275' : '#7A6230',
+                                                    color: selected ? '#FFD275' : '#B89A5A',
                                                 }}
                                             >
                                                 {locked && <Lock size={8} />}
@@ -1479,7 +1479,7 @@ export default function RhythmBooth() {
 
                             {/* Speed */}
                             <div className="flex items-center gap-2 mb-3">
-                                <span style={{ ...monoStyle(7.5), color: '#7A6230' }}>Speed</span>
+                                <span style={{ ...monoStyle(7.5), color: '#B89A5A' }}>Speed</span>
                                 <div className="flex gap-1 ml-auto">
                                     {(Object.keys(SPEEDS) as SpeedId[]).map(id => {
                                         const selected = id === speedId;
@@ -1493,7 +1493,7 @@ export default function RhythmBooth() {
                                                     ...monoStyle(7),
                                                     border: `1px solid ${selected ? '#C9A84C' : '#1a1208'}`,
                                                     background: selected ? 'rgba(201,168,76,0.14)' : 'transparent',
-                                                    color: selected ? '#FFD275' : '#7A6230',
+                                                    color: selected ? '#FFD275' : '#B89A5A',
                                                 }}
                                             >
                                                 {SPEEDS[id].name}
@@ -1506,7 +1506,7 @@ export default function RhythmBooth() {
                             {/* Timing offset */}
                             <div className="mb-3">
                                 <div className="flex items-center gap-2">
-                                    <span className="flex items-center gap-1.5" style={{ ...monoStyle(7.5), color: '#7A6230' }}>
+                                    <span className="flex items-center gap-1.5" style={{ ...monoStyle(7.5), color: '#B89A5A' }}>
                                         <Timer size={10} /> Timing offset
                                     </span>
                                     <div className="flex items-center gap-1 ml-auto">
@@ -1602,7 +1602,7 @@ export default function RhythmBooth() {
                             className="w-full max-w-[280px] p-5 text-center"
                             style={{ background: 'rgba(6,5,12,0.96)', border: '1px solid #3D2F10' }}
                         >
-                            <p style={{ ...monoStyle(8), color: '#7A6230' }}>Set paused</p>
+                            <p style={{ ...monoStyle(8), color: '#B89A5A' }}>Set paused</p>
                             <h3
                                 className="text-3xl mt-1 mb-4 text-gold"
                                 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 700, fontStyle: 'italic' }}
@@ -1645,7 +1645,7 @@ export default function RhythmBooth() {
                         >
                             <div className="flex items-start justify-between gap-3 mb-3">
                                 <div>
-                                    <p style={{ ...monoStyle(8), color: '#7A6230' }}>
+                                    <p style={{ ...monoStyle(8), color: '#B89A5A' }}>
                                         Set complete · {LEVELS[results.levelIdx].name}
                                         {results.watch ? ' · Watch' : ''}
                                     </p>
@@ -1655,7 +1655,7 @@ export default function RhythmBooth() {
                                     >
                                         {results.watch ? 'Watch complete' : 'Set complete'}
                                     </h3>
-                                    <p className="truncate mt-1" style={{ ...monoStyle(7.5), color: '#7A6230' }}>
+                                    <p className="truncate mt-1" style={{ ...monoStyle(7.5), color: '#B89A5A' }}>
                                         {results.title} · {results.bpm} BPM
                                     </p>
                                 </div>
@@ -1671,19 +1671,19 @@ export default function RhythmBooth() {
                                     >
                                         {results.rank}
                                     </div>
-                                    <p style={{ ...monoStyle(7), color: '#7A6230' }}>Rank</p>
+                                    <p style={{ ...monoStyle(7), color: '#B89A5A' }}>Rank</p>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-2 gap-2 mb-3">
                                 <div className="p-2.5" style={{ border: '1px solid #1a1208', background: 'rgba(0,0,0,0.4)' }}>
-                                    <p style={{ ...monoStyle(7), color: '#7A6230' }}>Score</p>
+                                    <p style={{ ...monoStyle(7), color: '#B89A5A' }}>Score</p>
                                     <p style={{ ...monoStyle(16), color: '#F5F0E8', letterSpacing: '0.04em', fontWeight: 700 }}>
                                         {results.score.toLocaleString()}
                                     </p>
                                 </div>
                                 <div className="p-2.5" style={{ border: '1px solid #1a1208', background: 'rgba(0,0,0,0.4)' }}>
-                                    <p style={{ ...monoStyle(7), color: '#7A6230' }}>Max combo</p>
+                                    <p style={{ ...monoStyle(7), color: '#B89A5A' }}>Max combo</p>
                                     <p style={{ ...monoStyle(16), color: '#F5F0E8', letterSpacing: '0.04em', fontWeight: 700 }}>
                                         {results.maxCombo}×
                                     </p>
@@ -1698,7 +1698,7 @@ export default function RhythmBooth() {
                             </div>
 
                             <div className="flex items-center justify-between mb-3">
-                                <span style={{ ...monoStyle(8), color: '#7A6230' }}>
+                                <span style={{ ...monoStyle(8), color: '#B89A5A' }}>
                                     Accuracy {Math.round(results.accuracy * 100)}%
                                 </span>
                                 {!results.watch && (
@@ -1788,7 +1788,7 @@ export default function RhythmBooth() {
                                     type="button"
                                     onClick={backToStart}
                                     className="w-full mt-2 py-2"
-                                    style={{ ...monoStyle(7.5), color: '#7A6230' }}
+                                    style={{ ...monoStyle(7.5), color: '#B89A5A' }}
                                 >
                                     Change level
                                 </button>
@@ -1807,7 +1807,7 @@ export default function RhythmBooth() {
                             className="w-full max-w-[320px] p-5 text-center"
                             style={{ background: 'rgba(6,5,12,0.98)', border: '1px solid #3D2F10' }}
                         >
-                            <p style={{ ...monoStyle(8), color: '#7A6230' }}>Calibrate by tapping</p>
+                            <p style={{ ...monoStyle(8), color: '#B89A5A' }}>Calibrate by tapping</p>
                             <h3
                                 className="text-2xl mt-1"
                                 style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', fontWeight: 700, fontStyle: 'italic' }}
@@ -1823,7 +1823,7 @@ export default function RhythmBooth() {
                                         {typeof calib.measured === 'number' && calib.measured > 0 ? '+' : ''}
                                         {calib.measured ?? 0} ms
                                     </p>
-                                    <p className="mb-4" style={{ ...monoStyle(7.5), color: '#7A6230', lineHeight: 1.7 }}>
+                                    <p className="mb-4" style={{ ...monoStyle(7.5), color: '#B89A5A', lineHeight: 1.7 }}>
                                         Offset set. Use the same headphones or speaker when you play.
                                     </p>
                                     <div className="grid grid-cols-2 gap-2">
@@ -1867,7 +1867,7 @@ export default function RhythmBooth() {
                                             ...monoStyle(14),
                                             fontWeight: 700,
                                             color: '#05050a',
-                                            background: 'radial-gradient(circle at 35% 30%, #FFD275, #C9A84C 65%, #7A6230)',
+                                            background: 'radial-gradient(circle at 35% 30%, #FFD275, #C9A84C 65%, #B89A5A)',
                                             border: '2px solid #FFD275',
                                             boxShadow: '0 0 40px rgba(201,168,76,0.35)',
                                             touchAction: 'none',
@@ -1875,14 +1875,14 @@ export default function RhythmBooth() {
                                     >
                                         TAP
                                     </button>
-                                    <p className="mt-3 mb-3" style={{ ...monoStyle(7), color: '#7A6230', lineHeight: 1.7 }}>
+                                    <p className="mt-3 mb-3" style={{ ...monoStyle(7), color: '#B89A5A', lineHeight: 1.7 }}>
                                         Tap the circle on every click. 10 clicks, about 6 seconds.
                                     </p>
                                     <button
                                         type="button"
                                         onClick={closeCalibration}
                                         className="flex items-center gap-1 mx-auto py-1"
-                                        style={{ ...monoStyle(7.5), color: '#7A6230' }}
+                                        style={{ ...monoStyle(7.5), color: '#B89A5A' }}
                                     >
                                         <X size={10} /> Cancel
                                     </button>

@@ -46,7 +46,7 @@ function getAccessToken(): string {
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
     return (
         <div className="space-y-1.5">
-            <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase block ml-0.5" style={{ color: '#7A6230' }}>
+            <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase block ml-0.5" style={{ color: '#B89A5A' }}>
                 {label}
             </label>
             {children}
@@ -149,7 +149,7 @@ function SunoImport({ onSuccess }: { onSuccess: (title: string) => void }) {
             <h3 className="text-xl uppercase tracking-[0.15em]" style={{ fontFamily: 'var(--font-cormorant, Georgia, serif)', color: '#C9A84C', fontWeight: 600 }}>
                 Import from Suno
             </h3>
-            <p className="font-mono text-xs" style={{ color: '#7A6230' }}>
+            <p className="font-mono text-xs" style={{ color: '#B89A5A' }}>
                 Paste a public Suno song or playlist link (up to 30 songs per playlist). Each playlist can become a new artist or an album. Songs already in the catalog are skipped.
             </p>
             <Field label="Suno link">
@@ -249,7 +249,7 @@ function UploadTab({ onSuccess }: { onSuccess: (title: string) => void }) {
             >
                 New Release
             </h2>
-            <p className="font-mono text-[0.45rem] tracking-widest uppercase mb-8" style={{ color: '#7A6230' }}>
+            <p className="font-mono text-[0.45rem] tracking-widest uppercase mb-8" style={{ color: '#B89A5A' }}>
                 Register a frequency into the vault
             </p>
 
@@ -368,14 +368,14 @@ function LibraryTab() {
                     >
                         Track Library
                     </h2>
-                    <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                    <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                         {tracks.length} frequency{tracks.length !== 1 ? 's' : ''} in the vault
                     </p>
                 </div>
                 <button
                     onClick={fetchTracks}
                     className="flex items-center gap-2 px-4 py-2 font-mono text-[0.45rem] tracking-widest uppercase transition-colors"
-                    style={{ border: '1px solid #3D2F10', color: '#7A6230' }}
+                    style={{ border: '1px solid #3D2F10', color: '#B89A5A' }}
                 >
                     <RefreshCw size={10} /> Refresh
                 </button>
@@ -420,7 +420,7 @@ function LibraryTab() {
                                 >
                                     {track.title}
                                 </p>
-                                <p className="font-mono text-[0.4rem] truncate" style={{ color: '#7A6230' }}>
+                                <p className="font-mono text-[0.4rem] truncate" style={{ color: '#B89A5A' }}>
                                     {track.artist} · {track.bpm} BPM
                                 </p>
                             </div>
@@ -462,7 +462,7 @@ function LibraryTab() {
 function BoothTab() {
     return (
         <div>
-            <p className="font-mono text-xs mb-3" style={{ color: '#7A6230' }}>
+            <p className="font-mono text-xs mb-3" style={{ color: '#B89A5A' }}>
                 Change settings in the Developer panel and play to preview them. Save to site publishes them to the home page booth.
             </p>
             <div style={{ height: '78vh', border: '1px solid #1a0f00' }}>
@@ -519,11 +519,11 @@ function LeaderboardTab() {
                     >
                         Billboard Top {scores.length}
                     </h2>
-                    <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                    <p className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                         Weighted by score · combo · perfect · upvote ratio
                     </p>
                 </div>
-                <button onClick={fetchScores} className="flex items-center gap-2 px-4 py-2 font-mono text-[0.45rem] tracking-widest uppercase" style={{ border: '1px solid #3D2F10', color: '#7A6230' }}>
+                <button onClick={fetchScores} className="flex items-center gap-2 px-4 py-2 font-mono text-[0.45rem] tracking-widest uppercase" style={{ border: '1px solid #3D2F10', color: '#B89A5A' }}>
                     <RefreshCw size={10} /> Refresh
                 </button>
             </div>
@@ -643,7 +643,7 @@ export default function AdminPage() {
                     >
                         Access Denied
                     </h1>
-                    <p className="font-mono text-[0.5rem] tracking-widest uppercase mb-6" style={{ color: '#7A6230' }}>
+                    <p className="font-mono text-[0.5rem] tracking-widest uppercase mb-6" style={{ color: '#B89A5A' }}>
                         Admin session could not be verified
                     </p>
                     <button
@@ -656,7 +656,7 @@ export default function AdminPage() {
                     <Link
                         href="/"
                         className="inline-block mt-5 font-mono text-[0.4rem] tracking-[0.4em] uppercase"
-                        style={{ color: '#7A6230' }}
+                        style={{ color: '#B89A5A' }}
                     >
                         ← Return to Venue
                     </Link>
@@ -695,16 +695,16 @@ export default function AdminPage() {
                 <div className="flex items-center gap-4">
                     <div className="flex items-center gap-2 px-3 py-1.5" style={{ border: '1px solid #1a0f00', background: 'rgba(0,0,0,0.4)' }}>
                         <ShieldCheck size={11} style={{ color: '#C9A84C' }} />
-                        <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.4rem] tracking-widest uppercase" style={{ color: '#B89A5A' }}>
                             {email}
                         </span>
                     </div>
                     <button
                         onClick={handleLogout}
                         className="flex items-center gap-1.5 px-3 py-1.5 font-mono text-[0.4rem] tracking-widest uppercase transition-colors"
-                        style={{ border: '1px solid #1a0f00', color: '#7A6230' }}
+                        style={{ border: '1px solid #1a0f00', color: '#B89A5A' }}
                         onMouseOver={e => { (e.currentTarget as HTMLElement).style.borderColor = '#ef4444'; (e.currentTarget as HTMLElement).style.color = '#ef4444'; }}
-                        onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = '#1a0f00'; (e.currentTarget as HTMLElement).style.color = '#7A6230'; }}
+                        onMouseOut={e => { (e.currentTarget as HTMLElement).style.borderColor = '#1a0f00'; (e.currentTarget as HTMLElement).style.color = '#B89A5A'; }}
                     >
                         <LogOut size={10} /> Logout
                     </button>
@@ -720,7 +720,7 @@ export default function AdminPage() {
                         className="flex items-center gap-2 px-6 py-3 font-mono text-[0.45rem] tracking-[0.4em] uppercase transition-all"
                         style={{
                             borderBottom: tab === id ? '1px solid #C9A84C' : '1px solid transparent',
-                            color: tab === id ? '#C9A84C' : '#7A6230',
+                            color: tab === id ? '#C9A84C' : '#B89A5A',
                             background: tab === id ? 'rgba(201,168,76,0.04)' : 'transparent',
                             marginBottom: '-1px',
                         }}
@@ -741,7 +741,7 @@ export default function AdminPage() {
                     <button
                         onClick={() => { setSuccessTitle(null); setTab('library'); }}
                         className="ml-auto font-mono text-[0.4rem] tracking-widest uppercase transition-colors"
-                        style={{ color: '#7A6230' }}
+                        style={{ color: '#B89A5A' }}
                     >
                         View Library →
                     </button>

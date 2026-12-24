@@ -80,7 +80,7 @@ export default function DoorSequence() {
                             >
                                 OVR
                             </h1>
-                            <p className="text-[#7A6230] font-mono text-[0.6rem] tracking-[0.5em] mt-3 uppercase">
+                            <p className="text-[#B89A5A] font-mono text-[0.6rem] tracking-[0.5em] mt-3 uppercase">
                                 One Vizion Records
                             </p>
                             {/* Click hint */}

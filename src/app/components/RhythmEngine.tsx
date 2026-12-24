@@ -229,7 +229,7 @@ function GamePanel({
         >
             {/* Panel header */}
             <div className="flex items-center justify-between px-3 py-2" style={{ borderBottom: '1px solid #1a0f00' }}>
-                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
+                <span className="font-mono text-[0.4rem] tracking-[0.5em] uppercase" style={{ color: '#B89A5A' }}>
                     Arena
                 </span>
                 <button onClick={onClose} style={{ color: '#3D2F10' }}>
@@ -316,7 +316,7 @@ function GamePanel({
                                 }}
                             >
                                 <ThumbsUp size={16} style={{ color: myVote === 'up' ? '#22c55e' : '#3D2F10' }} />
-                                <span className="font-mono text-[0.4rem]" style={{ color: '#7A6230' }}>{voteState.upvotes}</span>
+                                <span className="font-mono text-[0.4rem]" style={{ color: '#B89A5A' }}>{voteState.upvotes}</span>
                             </button>
                             <button
                                 onClick={() => submitVote('down')}
@@ -328,7 +328,7 @@ function GamePanel({
                                 }}
                             >
                                 <ThumbsDown size={16} style={{ color: myVote === 'down' ? '#ef4444' : '#3D2F10' }} />
-                                <span className="font-mono text-[0.4rem]" style={{ color: '#7A6230' }}>{voteState.downvotes}</span>
+                                <span className="font-mono text-[0.4rem]" style={{ color: '#B89A5A' }}>{voteState.downvotes}</span>
                             </button>
                         </div>
                         {myVote && (
@@ -521,7 +521,7 @@ export default function RhythmEngine() {
                     <div className="mt-2">
                         <div className="font-mono text-[0.4rem] text-zinc-600 uppercase">Score</div>
                         <div className="text-3xl font-black text-white tabular-nums tracking-tighter">{score.toLocaleString()}</div>
-                        <div className="font-mono text-[0.35rem]" style={{ color: '#7A6230' }}>
+                        <div className="font-mono text-[0.35rem]" style={{ color: '#B89A5A' }}>
                             WT: {weighted_score().toFixed(0)}
                         </div>
                     </div>

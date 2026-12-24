@@ -76,17 +76,33 @@ export default function VenueGate() {
                                     >
                                         The VIP Lounge
                                     </h1>
-                                    <p className="font-mono text-[0.5rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
-                                        One Vizion Records · Authorized Access
+                                    <p className="font-mono text-[0.5rem] tracking-[0.5em] uppercase" style={{ color: '#B89A5A' }}>
+                                        One Vizion Records
                                     </p>
                                 </div>
 
+                                {/* Guests first; staff sign-in is folded away below */}
+                                <button
+                                    onClick={() => { sessionStorage.setItem('ovr-guest', '1'); setVisible(false); }}
+                                    className="w-full py-4 font-mono text-xs tracking-[0.35em] uppercase transition-all duration-300 hover:scale-[1.01]"
+                                    style={{ background: '#C9A84C', color: '#000', border: '1px solid #C9A84C' }}
+                                >
+                                    Enter the Venue
+                                </button>
+
+                                <Link href="/christmas26" className="mt-3 block w-full py-4 text-center font-mono text-xs tracking-[0.3em] uppercase" style={{ border: '1px solid #C9A84C', color: '#F6DC8A' }}>
+                                    Watch Christmas 26
+                                </Link>
+
+                                <details className="mt-6">
+                                    <summary className="cursor-pointer text-center text-sm underline" style={{ color: '#B89A5A' }}>Staff sign in</summary>
+                                    <div className="mt-5">
                                 {/* Form */}
                                 <form onSubmit={handleLogin} className="space-y-5">
                                     <div className="space-y-1.5">
-                                        <label className="font-mono text-[0.5rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Identity</label>
+                                        <label className="font-mono text-[0.5rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Identity</label>
                                         <div className="relative">
-                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#B89A5A' }} />
                                             <input
                                                 type="email" required value={email}
                                                 onChange={e => setEmail(e.target.value)}
@@ -100,9 +116,9 @@ export default function VenueGate() {
                                     </div>
 
                                     <div className="space-y-1.5">
-                                        <label className="font-mono text-[0.5rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Cipher</label>
+                                        <label className="font-mono text-[0.5rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Cipher</label>
                                         <div className="relative">
-                                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                            <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#B89A5A' }} />
                                             <input
                                                 type="password" required value={password}
                                                 onChange={e => setPassword(e.target.value)}
@@ -131,25 +147,8 @@ export default function VenueGate() {
                                     </button>
                                 </form>
 
-                                {/* Divider */}
-                                <div className="my-5 flex items-center gap-3">
-                                    <div className="flex-1 h-px" style={{ background: '#1A1208' }} />
-                                    <span className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#3D2F10' }}>or</span>
-                                    <div className="flex-1 h-px" style={{ background: '#1A1208' }} />
-                                </div>
-
-                                {/* Guest entry */}
-                                <button
-                                    onClick={() => { sessionStorage.setItem('ovr-guest', '1'); setVisible(false); }}
-                                    className="w-full py-3 font-mono text-[0.55rem] tracking-[0.4em] uppercase transition-all duration-300 hover:scale-[1.01]"
-                                    style={{ background: 'transparent', border: '1px solid #3D2F10', color: '#7A6230' }}
-                                >
-                                    Enter as Guest
-                                </button>
-
-                                <Link href="/christmas26" className="mt-3 block w-full py-3 text-center font-mono text-[0.6rem] tracking-[0.35em] uppercase" style={{ border: '1px solid #C9A84C', color: '#F6DC8A' }}>
-                                    Watch Christmas 26
-                                </Link>
+                                    </div>
+                                </details>
                             </div>
                         </div>
                     </motion.div>

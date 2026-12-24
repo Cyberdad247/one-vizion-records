@@ -122,7 +122,7 @@ export default function AskVizion() {
                         {msgs.length === 1 && (
                             <div className="flex flex-wrap gap-2 pt-1">
                                 {STARTERS.map(s => (
-                                    <button key={s} type="button" onClick={() => ask(s)} className="text-xs px-3 py-1.5" style={{ border: '1px solid #7A6230', color: '#F6DC8A' }}>{s}</button>
+                                    <button key={s} type="button" onClick={() => ask(s)} className="text-xs px-3 py-1.5" style={{ border: '1px solid #B89A5A', color: '#F6DC8A' }}>{s}</button>
                                 ))}
                             </div>
                         )}
@@ -141,7 +141,7 @@ export default function AskVizion() {
                             maxLength={600}
                             placeholder="Ask about artists, songs, the app…"
                             className="flex-1 min-w-0 bg-transparent px-3 py-2 text-sm outline-none"
-                            style={{ border: '1px solid #7A6230', color: '#F5F0E8' }}
+                            style={{ border: '1px solid #B89A5A', color: '#F5F0E8' }}
                         />
                         <button type="submit" disabled={busy || !input.trim()} className="px-4 text-xs font-mono uppercase tracking-widest disabled:opacity-50" style={{ background: '#D4AF37', color: '#12030a' }}>
                             Ask

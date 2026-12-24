@@ -55,7 +55,7 @@ function CornerOrnament({ position }: { position: Position }) {
             fill="none"
         >
             <path d="M0 0 L24 0 L24 4 L4 4 L4 24 L0 24 Z" fill="#C9A84C" />
-            <path d="M8 0 L8 8 L0 8" stroke="#7A6230" strokeWidth="0.5" fill="none" />
+            <path d="M8 0 L8 8 L0 8" stroke="#B89A5A" strokeWidth="0.5" fill="none" />
         </svg>
     );
 }

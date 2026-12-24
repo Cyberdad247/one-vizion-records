@@ -46,7 +46,7 @@ export default function DJBooth() {
                                 />
                             ))}
                         </div>
-                        <span className="font-mono text-[0.45rem] tracking-widest" style={{ color: '#7A6230' }}>
+                        <span className="font-mono text-[0.45rem] tracking-widest" style={{ color: '#B89A5A' }}>
                             {label}
                         </span>
                     </div>

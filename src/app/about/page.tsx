@@ -58,7 +58,7 @@ export default function AboutPage() {
                     >
                         &ldquo;We believe the future of music is not one thing — it is a collision of everything. Precision and chaos. Gold and voltage. Human and machine.&rdquo;
                     </p>
-                    <p className="text-center font-mono text-[0.45rem] tracking-[0.5em] uppercase mt-6" style={{ color: '#7A6230' }}>
+                    <p className="text-center font-mono text-[0.45rem] tracking-[0.5em] uppercase mt-6" style={{ color: '#B89A5A' }}>
                         — The OVR Manifesto
                     </p>
                 </div>
@@ -68,7 +68,7 @@ export default function AboutPage() {
             <div className="max-w-6xl mx-auto px-6 pb-20">
                 <div className="flex items-center gap-4 mb-12">
                     <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, #3D2F10)' }} />
-                    <p className="font-mono text-[0.5rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>Our Pillars</p>
+                    <p className="font-mono text-[0.5rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>Our Pillars</p>
                     <div className="h-px flex-1" style={{ background: 'linear-gradient(to left, transparent, #3D2F10)' }} />
                 </div>
 
@@ -105,7 +105,7 @@ export default function AboutPage() {
                 <div className="max-w-6xl mx-auto px-6 py-20">
                     <div className="flex items-center gap-4 mb-12">
                         <div className="h-px flex-1" style={{ background: 'linear-gradient(to right, transparent, #3D2F10)' }} />
-                        <p className="font-mono text-[0.5rem] tracking-[0.6em] uppercase" style={{ color: '#7A6230' }}>Platform Technology</p>
+                        <p className="font-mono text-[0.5rem] tracking-[0.6em] uppercase" style={{ color: '#B89A5A' }}>Platform Technology</p>
                         <div className="h-px flex-1" style={{ background: 'linear-gradient(to left, transparent, #3D2F10)' }} />
                     </div>
 
@@ -133,7 +133,7 @@ export default function AboutPage() {
                                     className="flex items-center justify-between p-4"
                                     style={{ border: '1px solid #1a0f00', background: 'rgba(0,0,0,0.4)' }}
                                 >
-                                    <span className="font-mono text-[0.45rem] tracking-[0.4em] uppercase" style={{ color: '#7A6230' }}>{label}</span>
+                                    <span className="font-mono text-[0.45rem] tracking-[0.4em] uppercase" style={{ color: '#B89A5A' }}>{label}</span>
                                     <span className="font-mono text-[0.45rem] tracking-widest uppercase" style={{ color: '#C9A84C' }}>{value}</span>
                                 </div>
                             ))}
@@ -166,7 +166,7 @@ export default function AboutPage() {
                     <a
                         href="mailto:vizion711@gmail.com"
                         className="inline-block font-mono text-[0.5rem] tracking-[0.5em] uppercase px-10 py-4 transition-all duration-300 hover:scale-[1.02]"
-                        style={{ background: 'transparent', color: '#7A6230', border: '1px solid #3D2F10' }}
+                        style={{ background: 'transparent', color: '#B89A5A', border: '1px solid #3D2F10' }}
                     >
                         Business Inquiries
                     </a>

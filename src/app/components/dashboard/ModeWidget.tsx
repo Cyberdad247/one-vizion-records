@@ -27,7 +27,7 @@ export default function ModeWidget() {
                     {mode === 'player' ? 'Player' : 'Artist'}
                 </span>
                 <motion.div animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.2 }}>
-                    <ChevronDown size={10} style={{ color: mode === 'player' ? '#7A6230' : '#7B1F9E' }} />
+                    <ChevronDown size={10} style={{ color: mode === 'player' ? '#B89A5A' : '#7B1F9E' }} />
                 </motion.div>
             </button>
 
@@ -58,7 +58,7 @@ export default function ModeWidget() {
                                     : <Mic2 size={12} style={{ color: mode === 'artist' ? '#D946EF' : '#3D2F10' }} />
                                 }
                                 <div className="text-left">
-                                    <p className="font-mono text-[0.5rem] tracking-[0.4em] uppercase" style={{ color: mode === m ? (m === 'player' ? '#C9A84C' : '#D946EF') : '#7A6230' }}>
+                                    <p className="font-mono text-[0.5rem] tracking-[0.4em] uppercase" style={{ color: mode === m ? (m === 'player' ? '#C9A84C' : '#D946EF') : '#B89A5A' }}>
                                         {m === 'player' ? 'Player Mode' : 'Artist Mode'}
                                     </p>
                                     <p className="font-mono text-[0.4rem] tracking-wider" style={{ color: '#3D2F10' }}>

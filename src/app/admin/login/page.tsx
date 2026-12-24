@@ -64,7 +64,7 @@ export default function AdminLogin() {
                             >
                                 Vault Access
                             </h1>
-                            <p className="font-mono text-[0.45rem] tracking-[0.5em] uppercase" style={{ color: '#7A6230' }}>
+                            <p className="font-mono text-[0.45rem] tracking-[0.5em] uppercase" style={{ color: '#B89A5A' }}>
                                 Admin · One Vizion Records
                             </p>
                         </div>
@@ -78,9 +78,9 @@ export default function AdminLogin() {
 
                         <form onSubmit={handleLogin} className="space-y-5">
                             <div className="space-y-1.5">
-                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Email</label>
+                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Email</label>
                                 <div className="relative">
-                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#B89A5A' }} />
                                     <input
                                         type="email" required value={email} onChange={e => setEmail(e.target.value)}
                                         className="w-full pl-10 pr-3 py-3 outline-none text-sm"
@@ -93,9 +93,9 @@ export default function AdminLogin() {
                             </div>
 
                             <div className="space-y-1.5">
-                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#7A6230' }}>Password</label>
+                                <label className="font-mono text-[0.45rem] tracking-[0.4em] uppercase ml-1" style={{ color: '#B89A5A' }}>Password</label>
                                 <div className="relative">
-                                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#7A6230' }} />
+                                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: '#B89A5A' }} />
                                     <input
                                         type="password" required value={password} onChange={e => setPassword(e.target.value)}
                                         className="w-full pl-10 pr-3 py-3 outline-none text-sm"
@@ -121,7 +121,7 @@ export default function AdminLogin() {
                                 href="/"
                                 className="font-mono text-[0.4rem] tracking-[0.4em] uppercase transition-colors"
                                 style={{ color: '#3D2F10' }}
-                                onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = '#7A6230')}
+                                onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = '#B89A5A')}
                                 onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = '#3D2F10')}
                             >
                                 ← Return to Venue
