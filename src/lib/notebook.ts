@@ -1,5 +1,5 @@
 import {catalogWrite,isDbConfigured,query} from '@/lib/db';
-function usePostgres(){return process.env.OVR_CATALOG_STORE==='postgres'}
+function catalogUsesPostgres(){return process.env.OVR_CATALOG_STORE==='postgres'}
 
 // Server-only data layer. Persists venue data as JSON notes in an Open Notebook
 // instance (self-hosted on the Camelot-OS VPS hub).
@@ -71,7 +71,7 @@ const noteIdCache = new Map<string, string>();
 // Serialize writes inside this server instance so read-modify-write cannot race.
 let dataChain: Promise<unknown> = Promise.resolve();
 function withDataLock<T>(fn: () => Promise<T>): Promise<T> {
-    if(usePostgres())return catalogWrite(fn);
+    if(catalogUsesPostgres())return catalogWrite(fn);
     const run = dataChain.then(fn, fn);
     dataChain = run.catch(() => undefined);
     return run;
@@ -85,7 +85,7 @@ function config(): { url: string; password: string } | null {
 }
 
 export function isNotebookConfigured(): boolean {
-    return usePostgres()?isDbConfigured():config() !== null;
+    return catalogUsesPostgres()?isDbConfigured():config() !== null;
 }
 
 async function api<T>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
@@ -141,7 +141,7 @@ async function resolveNoteId(title: string): Promise<string | null> {
 }
 
 async function readNoteRaw(title: string, fallback: string): Promise<string> {
-    if(usePostgres()){
+    if(catalogUsesPostgres()){
         const [row]=await query<{content:string}>('select content from label_documents where title=$1::text',[title]);
         return row?.content??fallback;
     }
@@ -161,7 +161,7 @@ async function readNoteRaw(title: string, fallback: string): Promise<string> {
 }
 
 async function writeNoteRaw(title: string, content: string): Promise<void> {
-    if(usePostgres()){
+    if(catalogUsesPostgres()){
         await query('insert into label_documents (title,content) values ($1::text,$2::text) on conflict (title) do update set content=excluded.content,updated_at=now()',[title,content]);
         return;
     }
