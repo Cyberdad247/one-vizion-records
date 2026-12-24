@@ -97,6 +97,13 @@ header select option{background:#121217;color:#f1e7c8}
 #dv-tracks{max-height:180px;overflow-y:auto;border:1px solid #2a2538;border-radius:8px;padding:4px 8px}
 #dv-json{width:100%;min-height:150px;background:#07060b;color:#cdbf98;border:1px solid #3a2f18;border-radius:8px;padding:8px;font:11px ui-monospace,Menlo,monospace}
 #devov .st-bar{margin-top:8px}
+#vidov{position:absolute;inset:0;display:none;place-items:center;background:rgba(4,3,8,.92);z-index:12;padding:10px}
+#vidov .studio{max-height:calc(100% - 20px);overflow:hidden}
+#vidov .st-bar{justify-content:space-between}
+#vid-frame iframe{display:block;width:100%;aspect-ratio:16/9;max-height:45vh;border:0;background:#000}
+#vid-list{list-style:none;margin:0;padding:0;overflow-y:auto;min-height:0}
+#vid-list button{display:block;width:100%;text-align:left;padding:10px 8px;background:none;border:0;border-bottom:1px solid #3a2f18;color:#f1e7c8;font:14px Georgia,serif;cursor:pointer}
+#vid-list button[aria-current=true]{color:var(--gold);font-weight:700}
 .no-upload #pick,.no-studio #open-ed,.no-studio #ov-ed,.no-watch #wt,.no-practice #pracrow,.no-export #exp,.no-stats #gpu,.no-stats #perf{display:none!important}
 #open-dev{display:none}
 .post input{background:#15101e;color:#f1e7c8;border:1px solid #5a4a22;border-radius:8px;padding:5px 8px;font:14px Georgia,serif;width:150px}
@@ -113,7 +120,8 @@ header select option{background:#121217;color:#f1e7c8}
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button></div></div>
+<div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none">Song <select id="song" aria-label="Song"></select></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst">Optional: the video plays behind the DJ and the notes follow its beat.</small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button> <button id="vids" class="sm" hidden>🎬 Song videos</button></div></div>
+<div id="vidov" role="dialog" aria-modal="true" aria-label="Christmas 26 song videos"><div class="studio"><div class="st-bar"><h2>Christmas 26 · Song videos</h2><button class="hbtn" id="vid-x" type="button">Close</button></div><div id="vid-frame"></div><ol id="vid-list"></ol></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
 <div id="edov"><div class="studio" role="dialog" aria-label="Chart Studio">
 <h2>Chart Studio</h2>
@@ -967,6 +975,21 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
  else if(m.type==='ovr:config'){applyConfig(m.config);if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:saved')devMsg(m.ok?'Saved to the site. Visitors get it on their next visit.':'Could not save: '+String(m.error||'unknown error').slice(0,120),!m.ok);
  else if(m.type==='ovr:scoreSaved'){const pm=$('#postmsg');if(pm)pm.textContent=m.ok?'Posted to the Billboard.':'Could not post: '+String(m.error||'try again').slice(0,100);const pb=$('#post');if(pb)pb.disabled=!!m.ok}});
+
+/* ---------- song videos (slices of the YouTube parts, listed in /concert/videos.json) ---------- */
+async function loadVideos(){
+ try{const j=await(await fetch(new URL('/concert/videos.json',location.href),{cache:'no-store'})).json();
+  const list=j.songs.filter(s=>/^[\w-]{11}$/.test(j.parts[s.part-1]||''));if(!list.length)return;
+  const ov=$('#vidov'),frame=$('#vid-frame'),ol=$('#vid-list'),open=$('#vids');
+  const close=()=>{ov.style.display='none';frame.textContent='';open.focus()};
+  for(const s of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s.n+'. '+s.title+' — '+s.artist;
+   b.onclick=()=>{ol.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true');
+    const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+j.parts[s.part-1]+'?start='+s.start+'&end='+s.end+'&autoplay=1&playsinline=1&rel=0';
+    f.title=s.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.allowFullscreen=true;frame.replaceChildren(f)};
+   li.append(b);ol.append(li)}
+  open.hidden=false;open.onclick=()=>{ov.style.display='grid';$('#vid-x').focus()};$('#vid-x').onclick=close;
+  addEventListener('keydown',e=>{if(ov.style.display==='grid'){e.stopImmediatePropagation();if(e.key==='Escape')close()}},true)}catch(e){}}
+loadVideos();
 
 /* ---------- members set list (/api/members/setlist; needs the member cookie) ---------- */
 async function loadSetlist(){
