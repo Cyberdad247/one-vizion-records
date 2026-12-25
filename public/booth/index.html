@@ -1009,7 +1009,10 @@ function sampleButtons(){cards().forEach((c,k)=>{const b=c.querySelector('button
 function stopSample(){sampling=false;clearTimeout(sampleT);if(ytP&&!playing)ytP.pauseVideo();sampleButtons()}
 function playSample(){const y=songOf(cards()[at]?.dataset.v);clearTimeout(sampleT);sampleButtons();if(!y||!ytP||!isOpen())return;
  const from=y.start+Math.max(0,Math.min(45,y.end-y.start-25));ytP.loadVideoById({videoId:YTIDS[y.part-1],startSeconds:from,endSeconds:from+20});$('#smsg').textContent='Sample playing. Tap the video if you hear nothing.';sampleT=setTimeout(()=>{stopSample();$('#smsg').textContent=''},22000)}
-async function choose(){const v=cards()[at]?.dataset.v,sel=$('#song');if(v===undefined)return;
+let pend=null;
+function choose(){const v=cards()[at]?.dataset.v;if(v===undefined)return;if(pend&&pend.v===v)return pend.p; /* one load per card */
+ const job={v};pend=job;job.p=load(v).finally(()=>{if(pend===job)pend=null});return job.p}
+async function load(v){const sel=$('#song');
  if(v===sel.value&&(!v||v===curTrackId))return;
  clearTimeout(sampleT);if(ytP&&!playing)ytP.pauseVideo();sel.value=v;$('#smsg').textContent='';$('#sdrop').disabled=true;
  const y=songOf(v);await(y?loadYt(y.n):v==='file'?null:loadTrack(v));
