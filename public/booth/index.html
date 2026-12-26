@@ -116,7 +116,7 @@ body:not(.staff) #pick,.staff-only{display:none}body.staff .staff-only{display:i
 #snav{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13px;color:#9a8f73}#snav button,#slinks button,#slv button{border:1px solid #5a4a22;background:transparent;color:#d9b25a;border-radius:999px;min-height:38px;min-width:44px;padding:0 14px;font:700 13px Georgia,serif;cursor:pointer}
 #slv,#slinks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#slv button[aria-pressed=true]{background:#d9b25a;color:#0a0810}#sdrop{align-self:center}#sdrop:disabled{opacity:.5}#smsg{font-size:12px;color:#9a8f73;min-height:15px;padding:0 12px}
 @media (max-height:700px){#select{justify-content:flex-start;gap:5px;padding-top:6px}#snav,#smsg:empty{display:none}.scard{padding:6px 10px;gap:2px}.scard strong{font-size:18px}.scard button{margin-top:3px;min-height:34px}#slv button,#slinks button{min-height:32px}#sdrop{min-height:44px;flex:none}}
-#yt{position:absolute;inset:0;z-index:4;background:#000;display:none}#yt iframe{width:100%;height:100%;border:0}body.yt #pracrow,body.yt #ov-ed,body.yt #open-ed,body.yt #exp,body.yt #bh{display:none!important}.no-upload #pick,.no-studio #open-ed,.no-studio #ov-ed,.no-watch #wt,.no-practice #pracrow,.no-export #exp,.no-stats #gpu,.no-stats #perf{display:none!important}
+#yt{position:absolute;left:3%;right:3%;top:1%;height:63%;z-index:4;background:#000;display:none;border:2px solid var(--gold);border-radius:10px;overflow:hidden;box-shadow:0 0 22px rgba(217,178,90,.45)}@media (max-width:859px){body.yt main{grid-template-rows:46% 54%}body.yt #select{top:46%}body.yt #select{justify-content:flex-start;gap:5px;padding-top:6px}body.yt #snav,body.yt #smsg:empty{display:none}body.yt .scard{padding:6px 10px;gap:2px}body.yt .scard strong{font-size:18px}body.yt .scard button{margin-top:3px;min-height:34px}body.yt #slv button,body.yt #slinks button{min-height:32px}body.yt #sdrop{min-height:44px;flex:none}}#yt iframe{width:100%;height:100%;border:0}body.yt #pracrow,body.yt #ov-ed,body.yt #open-ed,body.yt #exp,body.yt #bh{display:none!important}.no-upload #pick,.no-studio #open-ed,.no-studio #ov-ed,.no-watch #wt,.no-practice #pracrow,.no-export #exp,.no-stats #gpu,.no-stats #perf{display:none!important}
 #open-dev{display:none}
 .post input{background:#15101e;color:#f1e7c8;border:1px solid #5a4a22;border-radius:8px;padding:5px 8px;font:14px Georgia,serif;width:150px}
 #js-ta{width:100%;min-height:240px;background:#07060b;color:#f1e7c8;border:1px solid #3a2f18;border-radius:10px;padding:10px;font:11px ui-monospace,Menlo,monospace;resize:vertical}
@@ -132,7 +132,7 @@ body:not(.staff) #pick,.staff-only{display:none}body.staff .staff-only{display:i
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="select" role="region" aria-label="Choose a song"><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
+<div id="select" role="region" aria-label="Choose a song"><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle · play full song</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
 <div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none"><select id="song" aria-label="Song"></select><button type="button" id="pickbtn" aria-haspopup="dialog"><span id="pickname">Built-in beat</span><em>All songs ▸</em></button></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst"><span class="staff-only">Optional: the video plays behind the DJ and the notes follow its beat.</span></small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button> <button id="vids" class="sm" hidden>🎬 Song videos</button></div></div>
 <div id="home"><small>1VIZION RCRDS presents</small><h1>Christmas 26</h1><p>The Holiday Booth · 24 original songs</p><button type="button" id="hstart">Start</button></div>
 <div id="pk" role="dialog" aria-modal="true" aria-label="Pick a song"><div class="bar"><input id="pk-q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists"><button class="hbtn" id="pk-x" type="button">Close</button></div><div id="pk-list"></div></div>
@@ -283,7 +283,7 @@ function ytPos(){
 function ytReady(id){
  if(!ytApi)ytApi=new Promise((ok,no)=>{if(window.YT&&YT.Player)return ok();window.onYouTubeIframeAPIReady=ok;const t=document.createElement('script');t.src='https://www.youtube.com/iframe_api';t.onerror=()=>{ytApi=null;t.remove();no(new Error('YouTube'))};document.head.appendChild(t)});
  return ytApi.then(()=>ytP||ytMaking||(ytMaking=new Promise((ok,no)=>{setTimeout(()=>{if(!ytP){ytMaking=null;no(new Error('YouTube'))}},12000);
-  const p=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ytP=p;ok(p)},onError:()=>{mst.textContent=$('#smsg').textContent='YouTube could not play this song here.'}}})})))}
+  const p=new YT.Player('ytp',{host:'https://www.youtube-nocookie.com',videoId:id,playerVars:{playsinline:1,rel:0,origin:location.origin},events:{onReady:()=>{ytP=p;ok(p)},onStateChange:e=>{if(e.data===1)videoPlayed()},onError:()=>{mst.textContent=$('#smsg').textContent='YouTube could not play this song here.'}}})})))}
 function closeYt(){if(ytP)ytP.pauseVideo();document.body.classList.remove('yt');$('#yt').style.display='none'}
 async function loadYt(n){
  const song=YTS.find(x=>x.n===n);if(!song)return;const seq=++loadSeq;
@@ -845,7 +845,8 @@ function drawB(now){
  if(T.mode===1){c.strokeStyle='rgba(255,255,255,.25)';c.lineWidth=1.5;c.beginPath();c.moveTo(sx,sy+10);c.quadraticCurveTo(cx,sy+26,sx+sw,sy+10);c.stroke();for(let i=1;i<=11;i++){const t=i/12,lx=sx+sw*t,ly=sy+10+Math.sin(t*Math.PI)*10;c.globalAlpha=.55+.45*Math.sin(now*5+i*1.3);c.fillStyle=LC[i%5];c.beginPath();c.arc(lx,ly+3,4.2,0,TAU);c.fill()}c.globalAlpha=1}
  if(hasV&&playing&&custom){const pg=Math.max(0,Math.min(1,(now-T0)/curDur));c.fillStyle=T.gold;c.fillRect(sx,sy+sh-3,sw*pg,3)}
  rr(c,sx,sy,sw,sh,10);c.strokeStyle=hasV?`rgb(${AR},${AG},${AB})`:T.gold;c.shadowColor=`rgb(${AR},${AG},${AB})`;c.shadowBlur=hasV?30:0;c.globalAlpha=hasV?.95:.7;c.lineWidth=2;c.stroke();c.shadowBlur=0;c.globalAlpha=1;
- /* DJ */
+ /* DJ: with a YouTube song the video is the big screen, so the booth shrinks to stand fully below it (the player is never covered) */
+ c.save();if(ytSong()){const K=.5;c.translate(cx,h);c.scale(K,K);c.translate(-cx,-h)}
  const ty=h*.79,tw=Math.min(w*.7,h*1.5),th=h*.1,sdx=Math.min(h*.14,tw*.2);
  const bob=Math.abs(Math.sin(now*Math.PI/B))*(2+vl)*h/300+nod*h*.012,hyy=h*.45+bob,shy=h*.545+bob*.5;
  const act=Math.max(0,1-(now-hitT)/.28),side=hitL<2?-1:hitL>2?1:0,lean=Math.sin(now*Math.PI/B/2)*.035*(1+vl*.3)+side*act*.05,btt=(now-G0)/B,phr=Math.floor(btt/16);
@@ -907,6 +908,7 @@ function drawB(now){
  const dtb=Math.min(.05,(performance.now()-lastB)/1e3||.016);lastB=performance.now();
  while(cfN>0){cfN--;const a=-Math.PI/2+(Math.random()-.5)*2.4,sp=h*(.5+Math.random()*.6);cf.push({x:cx,y:hyy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:Math.random()*5|0,life:1.6,r:Math.random()*6})}
  for(let i=cf.length-1;i>=0;i--){const p=cf[i];p.life-=dtb;if(p.life<=0){cf.splice(i,1);continue}p.vy+=h*1.2*dtb;p.x+=p.vx*dtb;p.y+=p.vy*dtb;p.r+=dtb*6;c.globalAlpha=Math.min(1,p.life);c.fillStyle=LC[p.l];shp(c,p.x,p.y,h*.016,p.l,p.r,cth);c.fill()}c.globalAlpha=1;
+ c.restore();
  drawAmbient(c,w,h,now,DT,ambB);
  c.restore();
 }
@@ -1006,10 +1008,12 @@ function scrollToCard(i,smooth){const c=cards()[i];if(c)car.scrollTo({left:c.off
 function showCurrent(smooth){const i=cards().findIndex(c=>c.dataset.v===$('#song').value);if(i>=0){markCard(i);scrollToCard(i,smooth)}}
 function goCard(i){markCard(i);scrollToCard(at,true);choose()}
 function sampleButtons(){cards().forEach((c,k)=>{const b=c.querySelector('button');if(b)b.textContent=sampling&&k===at?'■ Stop sample':'▶ Hear a sample'})}
-function stopSample(){sampling=false;clearTimeout(sampleT);if(ytP&&!playing)ytP.pauseVideo();sampleButtons()}
+function stopSample(){sampling=false;ytHold=performance.now()+2500;clearTimeout(sampleT);if(ytP&&!playing)ytP.pauseVideo();sampleButtons()}
 function playSample(){const y=songOf(cards()[at]?.dataset.v);clearTimeout(sampleT);sampleButtons();if(!y||!ytP||!isOpen())return;
  const from=y.start+Math.max(0,Math.min(45,y.end-y.start-25));ytP.loadVideoById({videoId:YTIDS[y.part-1],startSeconds:from,endSeconds:from+20});$('#smsg').textContent='Sample playing. Tap the video if you hear nothing.';sampleT=setTimeout(()=>{stopSample();$('#smsg').textContent=''},22000)}
-let pend=null;
+let pend=null,ytHold=0;
+/* someone pressed play on the video itself: play that whole song in the game, not just as a video */
+function videoPlayed(){if(playing||sampling||dropping||pend||!ytSong()||!isOpen()||performance.now()<ytHold)return;auto=false;start()}
 function choose(){const v=cards()[at]?.dataset.v;if(v===undefined)return;if(pend&&pend.v===v)return pend.p; /* one load per card */
  const job={v};pend=job;job.p=load(v).finally(()=>{if(pend===job)pend=null});return job.p}
 async function load(v){const sel=$('#song');
