@@ -235,6 +235,25 @@ async function readScores(): Promise<ScoreRecord[]> {
 
 // ── Tracks ──────────────────────────────────────────────────────────────────
 
+// Full-length files in the hub's asset folder are not for download: never hand their addresses to visitors.
+const PRIVATE_MEDIA = /\/ovr-assets\/(audio|video)\//i;
+export const isPrivateMedia = (url: string | null | undefined) => !!url && PRIVATE_MEDIA.test(url);
+
+export function publicTracks(tracks: Track[]): Track[] {
+    return tracks
+        .filter(t => !isPrivateMedia(t.audio_url))
+        .map(t => (isPrivateMedia(t.video_url) ? { ...t, video_url: null } : t));
+}
+
+// For pages that list songs by name: keep the song, drop the private file address.
+export function redactTracks(tracks: Track[]): Track[] {
+    return tracks.map(t => ({
+        ...t,
+        audio_url: isPrivateMedia(t.audio_url) ? '' : t.audio_url,
+        video_url: isPrivateMedia(t.video_url) ? null : t.video_url,
+    }));
+}
+
 export async function getTracks(): Promise<Track[]> {
     return readTracks();
 }

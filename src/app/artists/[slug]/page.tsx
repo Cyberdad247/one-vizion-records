@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { isArtistCredit } from '@/lib/artists';
 import { findRosterArtist } from '@/lib/roster';
-import { getTracks, type Track } from '@/lib/notebook';
+import { getTracks, redactTracks, type Track } from '@/lib/notebook';
 import ArtistTabs from '@/app/components/ArtistTabs';
 import { LABEL_LINKS } from '@/lib/label-links';
 import { sunoEmbedUrl, sunoIdFromAudioUrl } from '@/lib/suno';
@@ -17,7 +17,7 @@ export default async function ArtistPage({ params }: { params: Promise<{ slug: s
 
     let tracks: Track[] = [];
     try {
-        tracks = await getTracks();
+        tracks = redactTracks(await getTracks());
     } catch {
         tracks = [];
     }

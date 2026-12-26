@@ -313,7 +313,7 @@ function LibraryTab() {
     const fetchTracks = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/tracks');
+            const res = await fetch('/api/tracks', { headers: { Authorization: `Bearer ${getAccessToken()}` } });
             const data = await res.json().catch(() => ({})) as { tracks?: Track[]; error?: string };
             setTracks(data.tracks || []);
             if (!res.ok) setError(data.error || 'Could not load tracks.');

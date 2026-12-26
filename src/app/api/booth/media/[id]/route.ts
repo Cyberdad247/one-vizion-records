@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getTracks, isNotebookConfigured } from '@/lib/notebook';
+import { getTracks, isNotebookConfigured, publicTracks } from '@/lib/notebook';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { isHttpsUrl, isUuid } from '@/lib/validation';
 
@@ -23,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
 
     let audioUrl: string | null = null;
     try {
-        const track = (await getTracks()).find(t => t.id === id);
+        const track = publicTracks(await getTracks()).find(t => t.id === id);
         audioUrl = track && isHttpsUrl(track.audio_url) ? track.audio_url : null;
     } catch (err) {
         console.error('[api/booth/media] track lookup failed:', err instanceof Error ? err.message : err);
