@@ -488,7 +488,9 @@ async function checkStaff(){
  let ok=false;
  try{const t=localStorage.getItem('ovr_admin_token');
   if(t){const r=await fetch(new URL('/api/admin/me',location.href),{headers:{Authorization:'Bearer '+t},cache:'no-store'});ok=r.ok&&(await r.json()).admin===true}}catch(e){}
- STAFF=ok;document.body.classList.toggle('staff',ok)}
+ STAFF=ok;document.body.classList.toggle('staff',ok);setTimeout(devGate)}
+function devGate(){devBtn();if(!STAFF)$('#devov').style.display='none';else if(location.hash==='#developer'&&devOK()&&!devShown){devShown=true;fillDev();$('#devov').style.display='block'}}
+var devShown=false;
 checkStaff();addEventListener('storage',checkStaff);addEventListener('focus',checkStaff);
 $('#pick').onclick=()=>{if(STAFF)$('#mp4').click()};
 const lvInfo=()=>{$('#lvd').textContent=LV[+$('#dif').value].t};
@@ -1057,6 +1059,7 @@ function applyConfig(c){
 function postRow(R){if(!PARENT||ROLE!=='player'||R.watch||R.studio||!R.score)return'';
  return`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`}
 function afterSet(R){post({type:'ovr:result',result:R});addBack();
+ {const g=$('#ov .rank')||$('#go');if(g&&!$('#ytsub')){const l=document.createElement('a');l.id='ytsub';l.href='/r/yt-sub';l.target='_blank';l.rel='noopener';l.textContent='▶ Subscribe on YouTube';l.style.cssText='display:block;margin:8px auto 12px;max-width:260px;padding:11px 18px;border-radius:999px;background:#c4161c;color:#fff;font-weight:700;text-decoration:none';g.after(l)}}
  if(ytSong()){const nx=YTS[(YTS.findIndex(x=>x.n===custom.yt.n)+1)%YTS.length],g=$('#go');if(nx&&g){const b=document.createElement('button');b.textContent='Next song: '+nx.title;b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;await loadYt(nx.n);if(curTrackId==='yt-'+nx.n){auto=false;start()}else b.disabled=false};g.before(b,document.createElement('br'))}}
  {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
@@ -1065,7 +1068,7 @@ function afterSet(R){post({type:'ovr:result',result:R});addBack();
  pb.onclick=()=>{const name=pn.value.trim().slice(0,24)||'Guest';try{localStorage.setItem('ovr_display_name',name)}catch(e){}pb.disabled=true;$('#postmsg').textContent='Posting…';post({type:'ovr:submitScore',result:R,display_name:name})}}
 
 /* ---------- Developer panel ---------- */
-const devOK=()=>!APP&&(location.hash==='#developer'||!PARENT);
+const devOK=()=>STAFF&&!APP&&(location.hash==='#developer'||!PARENT);
 function devMsg(t,err){const m=$('#dv-msg');m.textContent=t;m.className='msg'+(err?' err':'')}
 function devBtn(){$('#open-dev').style.display=devOK()?'inline-block':'none';$('#dv-save').style.display=ROLE==='admin'?'':'none';
  $('#dv-where').textContent=ROLE==='admin'?'Changes preview live in this booth. Save to site publishes them to every visitor.':PARENT?'Preview only.':'Preview only: settings stay in this browser. Copy the JSON into the site\u2019s admin Booth tab to publish it.'}
@@ -1093,7 +1096,7 @@ function devChanged(){applyConfig(readDev());for(const[id,k]of[['dv-brand','bran
 $('#devov').addEventListener('change',e=>{if(e.target.id!=='dv-json')devChanged()});
 $('#dv-hw').addEventListener('input',()=>{$('#dv-hwv').textContent=$('#dv-hw').value+'%'});
 for(const id of['dv-brand','dv-banner','dv-title'])$('#'+id).addEventListener('input',devChanged);
-$('#open-dev').onclick=()=>{const d=$('#devov');if(d.style.display==='block'){d.style.display='none';return}fillDev();devBtn();d.style.display='block'};
+$('#open-dev').onclick=()=>{if(!devOK())return;const d=$('#devov');if(d.style.display==='block'){d.style.display='none';return}fillDev();devBtn();d.style.display='block'};
 $('#dv-close').onclick=()=>{$('#devov').style.display='none'};
 $('#dv-reset').onclick=()=>{applyConfig({});fillDev();keepLocal();devMsg('Back to defaults.')};
 $('#dv-apply').onclick=()=>{try{applyConfig(JSON.parse($('#dv-json').value));fillDev();keepLocal();devMsg('Applied.')}catch(e){devMsg('That is not valid JSON.',true)}};
@@ -1160,7 +1163,7 @@ function setupApp(){
 
 {let local=null;if(!PARENT&&!APP)try{local=JSON.parse(localStorage.getItem('ovr-dev-config')||'null')}catch(e){}
  if(APP){setupApp();setInterval(()=>document.body.classList.toggle('playing',!!playing),400)}
- applyConfig(APP?{features:{upload:false,studio:false,exportBeatmap:false,stats:false},catalog:{builtIn:false}}:(local||{}));devBtn();loadSetlist();if(location.hash==='#developer'){fillDev();$('#devov').style.display='block'}
+ applyConfig(APP?{features:{upload:false,studio:false,exportBeatmap:false,stats:false},catalog:{builtIn:false}}:(local||{}));devBtn();loadSetlist();
  post({type:'ovr:ready',version:1})}
 </script>
 </body>
