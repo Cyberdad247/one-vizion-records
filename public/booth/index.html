@@ -132,9 +132,9 @@ body:not(.staff) #pick,.staff-only{display:none}body.staff .staff-only{display:i
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="select" role="region" aria-label="Choose a song"><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle · play full song</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
+<div id="select" role="region" aria-label="Choose a song"><div style="padding:4px 12px 0"><small style="letter-spacing:.3em;color:#d9b25a">1VIZION RCRDS · CHRISTMAS 26</small><h1 style="margin:2px 0;font-size:28px;color:#f5dc8e">Choose your song</h1><p style="margin:0;color:#cdbf98">Pick one song to play — swipe or tap All songs</p></div><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle · play full song</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
 <div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none"><select id="song" aria-label="Song"></select><button type="button" id="pickbtn" aria-haspopup="dialog"><span id="pickname">Built-in beat</span><em>All songs ▸</em></button></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst"><span class="staff-only">Optional: the video plays behind the DJ and the notes follow its beat.</span></small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button> <button id="vids" class="sm" hidden>🎬 Song videos</button></div></div>
-<div id="home"><small>1VIZION RCRDS presents</small><h1>Christmas 26</h1><p>The Holiday Booth · 24 original songs</p><button type="button" id="hstart">Start</button></div>
+<div id="home" style="display:none"><small>1VIZION RCRDS presents</small><h1>Christmas 26</h1><p>Choose your song · 24 original songs, one at a time</p><button type="button" id="hstart">Choose a song</button></div>
 <div id="pk" role="dialog" aria-modal="true" aria-label="Pick a song"><div class="bar"><input id="pk-q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists"><button class="hbtn" id="pk-x" type="button">Close</button></div><div id="pk-list"></div></div>
 <div id="vidov" role="dialog" aria-modal="true" aria-label="Christmas 26 song videos"><div class="studio"><div class="st-bar"><h2>Christmas 26 · Song videos</h2><button class="hbtn" id="vid-x" type="button">Close</button></div><div id="vid-frame"></div><ol id="vid-list"></ol></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
@@ -291,8 +291,8 @@ async function loadYt(n){
  try{const r=await fetch(new URL('tracks/'+n+'.json',location.href));if(!r.ok)throw 0;const c=await r.json();
   if(!ctx)initAudio();document.body.classList.add('yt');$('#yt').style.display='block';
   const id=YTIDS[song.part-1];await ytReady(id);if(seq!==loadSeq)return;
-  ytP.cueVideoById({videoId:id,startSeconds:Math.max(0,song.start-3)});
-  dropVid();coverImg=null;nextPR=null;custom={B:c.B,a:c.a,secs:c.secs,pre:c.levels,dur:song.end-song.start,name:song.title,yt:{id,start:song.start,n}};curTrackId='yt-'+n;
+  ytP.cueVideoById({videoId:id,startSeconds:Math.max(0,song.start-3),endSeconds:song.end});
+  dropVid();coverImg=null;nextPR=null;custom={B:c.B,a:c.a,secs:c.secs,pre:c.levels,dur:song.end-song.start,name:song.title,yt:{id,start:song.start,end:song.end,n}};curTrackId='yt-'+n;
   fillSecs();fillSongs();mst.textContent=info()}
  catch(e){if(seq===loadSeq){closeYt();custom=null;curTrackId=null;mst.textContent='Could not load '+song.title+'. Check the connection and try again.';fillSecs();fillSongs()}}
  finally{if(seq===loadSeq)$('#go').disabled=false}}
@@ -355,7 +355,7 @@ function start(){
   curS0=s0;curL=s1-s0;PR.s0=s0;PR.L=curL;PR.nt=nt.filter(n=>n.t>=s0&&n.t<s1);PR.ps0=Math.round(s0/E);PR.psN=Math.max(1,Math.round(curL/E));nt=PR.nt}
  G0=T0+((((ch.a-curS0)%B)+B)%B);endT=PR?1e15:T0+ch.dur;
  notes=[];for(const n of nt)notes.push(mkN(n,0));if(PR)addIter(1);
- if(ytSong()){nextStep=1e18;const from=Math.max(0,custom.yt.start-3);yp={v:from-custom.yt.start,at:performance.now()};ytT0=performance.now();ytHint=false;ytP.loadVideoById({videoId:custom.yt.id,startSeconds:from})}
+ if(ytSong()){nextStep=1e18;const from=Math.max(0,custom.yt.start-3);yp={v:from-custom.yt.start,at:performance.now()};ytT0=performance.now();ytHint=false;ytP.loadVideoById({videoId:custom.yt.id,startSeconds:from,endSeconds:custom.yt.end})}
  else if(custom){nextStep=1e18;src=ctx.createBufferSource();src.buffer=custom.buf;src.playbackRate.value=r;src.connect(master);
   if(PR){src.loop=true;src.loopStart=curS0*r;src.loopEnd=(curS0+curL)*r;src.start(T0,curS0*r)}else src.start(T0);
   if(vid){vid.pause();vid.currentTime=curS0*r;vid.playbackRate=r}}
@@ -988,7 +988,7 @@ function drawPicks(){const q=$('#pk-q').value.trim().toLowerCase(),box=$('#pk-li
   n.textContent=num;m.textContent=title;sm.textContent=sub;m.append(sm);t.textContent=len;b.append(n,m,t);
   b.onclick=()=>{closePicks();if(v!==sel.value||(v&&v!==curTrackId)){sel.value=v;sel.onchange({target:sel})}};return b};
  const add=(g,...a)=>{const b=row(...a);if(b){head(g);box.append(b)}};
- for(const y of YTS)add('Christmas 26 · '+PARTNAMES[y.part-1],'yt-'+y.n,y.n,y.title,y.artist,mmss(y.end-y.start));
+ for(const y of YTS)add('Christmas 26 · choose one song','yt-'+y.n,y.n,y.title,y.artist,mmss(y.end-y.start));
  for(const o of sel.options)if(!o.value.startsWith('yt-'))add('More',o.value,'♪',o.textContent,'','');
  if(!box.children.length){const p=document.createElement('p');p.textContent='No song matches that.';box.append(p)}}
 function openPicks(){$('#pk-q').value='';drawPicks();$('#pk').style.display='flex';const c=$('#pk-list [aria-current]');$('#pk-list').scrollTop=0;if(c&&c.dataset.v.startsWith('yt-'))c.scrollIntoView({block:'center'});$('#pk-x').focus({preventScroll:true})}
@@ -1000,10 +1000,10 @@ let sig='',settle=0,sampling=false,sampleT=0,dropping=false;
 const car=$('#car'),cards=()=>[...car.children],isOpen=()=>$('#select').style.display==='flex';
 const songOf=v=>YTS.find(y=>'yt-'+y.n===v);
 function buildCards(){
- const opts=[...$('#song').options].map(o=>[o.value,o.textContent]);opts.sort((a,b)=>(b[0].startsWith('yt-')?1:0)-(a[0].startsWith('yt-')?1:0));
+ let opts=[...$('#song').options].map(o=>[o.value,o.textContent]);if(YTS.length)opts=opts.filter(o=>o[0].startsWith('yt-'));opts.sort((a,b)=>(songOf(a[0])?.n||0)-(songOf(b[0])?.n||0));
  const next=JSON.stringify(opts);if(next!==sig){sig=next;car.textContent='';
   for(const[v,label]of opts){const y=songOf(v),c=document.createElement('article');c.className='scard';c.dataset.v=v;
-   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?PARTNAMES[y.part-1]+' · Song '+y.n:'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.end-y.start):'';c.append(a,t,w);
+   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?'Song '+y.n+' of '+YTS.length:'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.end-y.start):'';c.append(a,t,w);
    if(y){const b=document.createElement('button');b.type='button';b.textContent='▶ Hear a sample';b.onclick=()=>{if(sampling&&c.classList.contains('on'))return stopSample();sampling=true;goCard(cards().indexOf(c));playSample()};c.append(b)}
    car.append(c)}}
  markCard();if(isOpen())showCurrent(false)}
@@ -1070,7 +1070,7 @@ function afterSet(R){post({type:'ovr:result',result:R});addBack();
     try{if(navigator.share){await navigator.share({title:'Christmas 26 Rhythm Booth',text,url:'https://1vizionrcrds.com/booth/index.html'});b.textContent='Shared! 🎄'}else throw 0}
     catch(e){try{await navigator.clipboard.writeText(text);b.textContent='Copied — paste it anywhere 📋'}catch(_){b.textContent=text}}};
    g.before(b,document.createElement('br'))}}
- if(ytSong()){const nx=YTS[(YTS.findIndex(x=>x.n===custom.yt.n)+1)%YTS.length],g=$('#go');if(nx&&g){const b=document.createElement('button');b.textContent='Next song: '+nx.title;b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;await loadYt(nx.n);if(curTrackId==='yt-'+nx.n){auto=false;start()}else b.disabled=false};g.before(b,document.createElement('br'))}}
+ if(ytSong()){const nx=YTS[(YTS.findIndex(x=>x.n===custom.yt.n)+1)%YTS.length],g=$('#go');if(nx&&g){const b=document.createElement('button');b.textContent='Next song: '+nx.title;b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;await loadYt(nx.n);showSelect();const i=cards().findIndex(c=>c.dataset.v==='yt-'+nx.n);if(i>=0){markCard(i);scrollToCard(i,false)}};g.before(b,document.createElement('br'));const ab=document.createElement('button');ab.textContent='🎄 All songs — choose another';ab.style.marginBottom='12px';ab.onclick=()=>{showSelect();openPicks()};g.before(ab,document.createElement('br'))}}
  {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
    b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;b.textContent='Loading '+nx.title+'…';await loadTrack(nx.id);if(curTrackId===nx.id){auto=false;start()}else{b.disabled=false;b.textContent='Next in the set: '+nx.title}};const sr=$('#songrow');(sr&&sr.parentNode?sr.parentNode.insertBefore(b,sr):g.after(b))}}const pb=$('#post');if(!pb)return;const pn=$('#pname');
@@ -1123,7 +1123,7 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
 async function loadVideos(){
  try{const j=await(await fetch(new URL('/api/concert/videos',location.href),{cache:'no-store'})).json();
   const list=j.songs.filter(s=>/^[\w-]{11}$/.test(j.parts[s.part-1]||''));if(!list.length)return;
-  YTS=list;YTIDS=j.parts;fillSongs();
+  YTS=list;YTIDS=j.parts;fillSongs();if(!playing){showSelect();if(!curTrackId){markCard(0);scrollToCard(0,false);choose()}}
   const ov=$('#vidov'),frame=$('#vid-frame'),ol=$('#vid-list'),open=$('#vids');
   const close=()=>{ov.style.display='none';frame.textContent='';open.focus()};
   for(const s of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s.n+'. '+s.title+' — '+s.artist;
