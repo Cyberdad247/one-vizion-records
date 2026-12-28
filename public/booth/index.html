@@ -921,7 +921,10 @@ let last=0,fpsN=0,fpsT=performance.now();
 function frame(ts){
  const dt=Math.min(.05,(ts-last)/1e3||.016);last=ts;DT=dt;const now=clock();
  fpsN++;if(ts-fpsT>=500){setT('perf',Math.round(fpsN*1000/(ts-fpsT))+' FPS');fpsN=0;fpsT=ts}
- if(ytOn()&&!paused&&!ytHint&&performance.now()-ytT0>5000&&ytP.getPlayerState()!==1){ytHint=true;fxAdd(2,'TAP THE VIDEO TO START','#fff',true)}
+ if(ytOn()&&!paused&&performance.now()-ytT0>2500&&ytP.getPlayerState()!==1){if(!ytHint){ytHint=true;try{ytP.playVideo()}catch(e){}fxAdd(2,'TAP THE VIDEO TO START','#fff',true);
+   if(!document.getElementById('yt-tap')){const d=document.createElement('div');d.id='yt-tap';d.textContent='▶ TAP THE VIDEO TO START';d.style.cssText='position:fixed;inset:auto 0 18% 0;margin:auto;width:max-content;max-width:92vw;padding:16px 26px;border-radius:999px;background:#c4161c;color:#fff;font:800 clamp(18px,5vw,28px) system-ui;text-align:center;z-index:9999;pointer-events:none;animation:ytpulse 1s ease-in-out infinite alternate;box-shadow:0 0 0 4px #ffd166,0 12px 40px #000a';
+    const st=document.createElement('style');st.textContent='@keyframes ytpulse{from{transform:scale(1)}to{transform:scale(1.08)}}';document.head.append(st);document.body.append(d)}}}
+ else if(document.getElementById('yt-tap'))document.getElementById('yt-tap').remove();
  if(an&&!ytSong()){an.getByteFrequencyData(fd);let b=0,t=0;for(let i=1;i<6;i++)b+=fd[i];for(let i=30;i<60;i++)t+=fd[i];bass=b/1275;hi=t/7650}
  else{bass=.4*Math.max(0,1-((now%B)/B)*3);hi=.12}
  if(playing){
@@ -971,7 +974,8 @@ function fillSongs(){const sel=$('#song'),list=visibleTracks(),opts=[];
  for(const y of YTS)opts.push(['yt-'+y.n,'🎄 '+y.n+'. '+y.title+' · '+y.artist]);
  if(custom&&!curTrackId)opts.push(['file','Your file: '+custom.name.slice(0,28)]);
  sel.innerHTML='';for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)}
- sel.value=curTrackId||(custom?'file':'');pickLabel();buildCards();$('#songrow').style.display=list.length||YTS.length?'':'none'}
+ sel.value=curTrackId||(custom?'file':'');pickLabel();buildCards();
+try{const lr=JSON.parse(localStorage.getItem('ovr-last-result')||'null');if(lr&&lr.score!==undefined){const d=document.createElement('div');d.id='last-result';d.textContent=`Last set: ${Number(lr.score).toLocaleString()} on ${lr.song} · Grade ${lr.rank} — beat it!`;d.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:9998;background:#0c2116ee;color:#ffd166;border:1px solid #ffd166;border-radius:999px;padding:8px 16px;font:600 14px system-ui;max-width:94vw;text-align:center';document.body.append(d);setTimeout(()=>d.remove(),12000)}}catch(e){}$('#songrow').style.display=list.length||YTS.length?'':'none'}
 /* ---------- song list: big buttons over the same choices as the (hidden) select ---------- */
 const PARTNAMES=['Act I','Red Means Off & Act II','The Halfway Show','Act III','Act IV','Finale'];
 const mmss=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
@@ -1060,6 +1064,12 @@ function postRow(R){if(!PARENT||ROLE!=='player'||R.watch||R.studio||!R.score)ret
  return`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`}
 function afterSet(R){post({type:'ovr:result',result:R});addBack();
  {const g=$('#ov .rank')||$('#go');if(g&&!$('#ytsub')){const l=document.createElement('a');l.id='ytsub';l.href='/r/yt-sub';l.target='_blank';l.rel='noopener';l.textContent='▶ Subscribe on YouTube';l.style.cssText='display:block;margin:8px auto 12px;max-width:260px;padding:11px 18px;border-radius:999px;background:#c4161c;color:#fff;font-weight:700;text-decoration:none';g.after(l)}}
+ {const song=(custom&&custom.name)||'Christmas 26';try{localStorage.setItem('ovr-last-result',JSON.stringify({score:R.score,song,rank:R.rank,accuracy:R.accuracy,at:Date.now()}))}catch(e){}
+  const g=$('#go');if(g&&!$('#share-score')){const b=document.createElement('button');b.id='share-score';b.textContent='📣 Share my score';b.style.cssText='display:block;margin:0 auto 12px;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer';
+   b.onclick=async()=>{const text=`Merry Christmas! I scored ${R.score.toLocaleString()} on ${song} in the Christmas 26 Rhythm Booth 😄 I bet you can't beat me https://1vizionrcrds.com/booth/index.html Play a song and send me your score. Then pass it to someone you think can beat us both.`;
+    try{if(navigator.share){await navigator.share({title:'Christmas 26 Rhythm Booth',text,url:'https://1vizionrcrds.com/booth/index.html'});b.textContent='Shared! 🎄'}else throw 0}
+    catch(e){try{await navigator.clipboard.writeText(text);b.textContent='Copied — paste it anywhere 📋'}catch(_){b.textContent=text}}};
+   g.before(b,document.createElement('br'))}}
  if(ytSong()){const nx=YTS[(YTS.findIndex(x=>x.n===custom.yt.n)+1)%YTS.length],g=$('#go');if(nx&&g){const b=document.createElement('button');b.textContent='Next song: '+nx.title;b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;await loadYt(nx.n);if(curTrackId==='yt-'+nx.n){auto=false;start()}else b.disabled=false};g.before(b,document.createElement('br'))}}
  {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
