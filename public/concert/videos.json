@@ -8,7 +8,9 @@
    "artist": "Resonance & Breakout Boyz",
    "part": 1,
    "start": 81,
-   "end": 332
+   "end": 332,
+   "id": "KWCKLnV06kE",
+   "secs": 251
   },
   {
    "n": 2,
@@ -16,7 +18,9 @@
    "artist": "Sir Julián Sol",
    "part": 1,
    "start": 393,
-   "end": 715
+   "end": 715,
+   "id": "6txZDLvsZD8",
+   "secs": 323
   },
   {
    "n": 3,
@@ -24,7 +28,9 @@
    "artist": "Resonance",
    "part": 1,
    "start": 716,
-   "end": 977
+   "end": 977,
+   "id": "Gwd6QlVmZ5I",
+   "secs": 262
   },
   {
    "n": 4,
@@ -32,7 +38,9 @@
    "artist": "Mr. G",
    "part": 1,
    "start": 977,
-   "end": 1167
+   "end": 1167,
+   "id": "u6fgo0NXNVk",
+   "secs": 191
   },
   {
    "n": 5,
@@ -40,7 +48,9 @@
    "artist": "Resonance & TRI",
    "part": 2,
    "start": 80,
-   "end": 342
+   "end": 342,
+   "id": "AaKbhCRE1KA",
+   "secs": 263
   },
   {
    "n": 6,
@@ -48,7 +58,9 @@
    "artist": "Breakout Boyz & Resonance",
    "part": 2,
    "start": 343,
-   "end": 598
+   "end": 598,
+   "id": "PbX3990Vrh8",
+   "secs": 256
   },
   {
    "n": 7,
@@ -56,7 +68,9 @@
    "artist": "Sir Julián Sol",
    "part": 2,
    "start": 604,
-   "end": 830
+   "end": 830,
+   "id": "wM7TzGi1H50",
+   "secs": 227
   },
   {
    "n": 8,
@@ -64,7 +78,9 @@
    "artist": "Resonance",
    "part": 2,
    "start": 831,
-   "end": 1051
+   "end": 1051,
+   "id": "dpjT-jtStsM",
+   "secs": 221
   },
   {
    "n": 9,
@@ -72,7 +88,9 @@
    "artist": "TRI",
    "part": 3,
    "start": 0,
-   "end": 232
+   "end": 232,
+   "id": "mfqBKMR6-zA",
+   "secs": 232
   },
   {
    "n": 10,
@@ -80,7 +98,9 @@
    "artist": "Mr. G",
    "part": 3,
    "start": 232,
-   "end": 449
+   "end": 449,
+   "id": "0IdHPpF6npw",
+   "secs": 217
   },
   {
    "n": 11,
@@ -88,7 +108,9 @@
    "artist": "TRI",
    "part": 3,
    "start": 450,
-   "end": 726
+   "end": 726,
+   "id": "93q_fR7R-uc",
+   "secs": 277
   },
   {
    "n": 12,
@@ -96,7 +118,9 @@
    "artist": "Breakout Boyz & TRI",
    "part": 3,
    "start": 727,
-   "end": 995
+   "end": 995,
+   "id": "bUngNr9IICA",
+   "secs": 269
   },
   {
    "n": 13,
@@ -104,7 +128,9 @@
    "artist": "TRI & Mr. G",
    "part": 4,
    "start": 5,
-   "end": 215
+   "end": 215,
+   "id": "l6QrIJQ_pPs",
+   "secs": 210
   },
   {
    "n": 14,
@@ -112,7 +138,9 @@
    "artist": "Mr. G & Breakout Boyz",
    "part": 4,
    "start": 215,
-   "end": 423
+   "end": 423,
+   "id": "Qg25dvnZli4",
+   "secs": 209
   },
   {
    "n": 15,
@@ -120,7 +148,9 @@
    "artist": "Sir Julián Sol",
    "part": 4,
    "start": 424,
-   "end": 724
+   "end": 724,
+   "id": "zuU_uf8mCFY",
+   "secs": 301
   },
   {
    "n": 16,
@@ -128,7 +158,9 @@
    "artist": "Sir Julián Sol & Breakout Boyz",
    "part": 4,
    "start": 724,
-   "end": 897
+   "end": 897,
+   "id": "o3GkF2nCMj8",
+   "secs": 227
   },
   {
    "n": 17,
@@ -136,7 +168,9 @@
    "artist": "Sir Julián Sol & Resonance",
    "part": 4,
    "start": 898,
-   "end": 1139
+   "end": 1139,
+   "id": "5UGKVTu0hk8",
+   "secs": 242
   },
   {
    "n": 18,
@@ -144,7 +178,9 @@
    "artist": "Mr. G & TRI & Sir Julián Sol",
    "part": 5,
    "start": 5,
-   "end": 311
+   "end": 311,
+   "id": "8BYrElFLebs",
+   "secs": 306
   },
   {
    "n": 19,
@@ -152,7 +188,9 @@
    "artist": "Sir Julián Sol",
    "part": 5,
    "start": 311,
-   "end": 531
+   "end": 531,
+   "id": "w8QhRsOkms0",
+   "secs": 221
   },
   {
    "n": 20,

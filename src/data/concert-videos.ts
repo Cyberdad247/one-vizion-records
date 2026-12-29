@@ -26,7 +26,8 @@ export function embedUrl(id: string, start = 0, end?: number, autoplay = true): 
 
 /** Embed that plays just one song, or null until its part is online. */
 export function songVideo(n: number, parts: string[]): string | null {
-    const song = SONG_SLICES.find(s => s.n === n);
+    const song = SONG_SLICES.find(s => s.n === n) as (typeof SONG_SLICES[number] & { id?: string }) | undefined;
+    if (song?.id && isVideoId(song.id)) return embedUrl(song.id);
     const id = song ? parts[song.part - 1] ?? '' : '';
     return song && isVideoId(id) ? embedUrl(id, song.start, song.end) : null;
 }

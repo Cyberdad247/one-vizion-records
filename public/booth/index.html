@@ -273,6 +273,8 @@ function themeAt(t){if(!playing||!secs.length)return(Math.floor(t/7)%6+6)%6;cons
    Only note charts live on this site (booth/tracks/N.json). The player stays visible while it plays. ---------- */
 let YTS=[],YTIDS=[],yp={v:0,at:0},ytP=null,ytApi=null,ytMaking=null,ytT0=0,ytHint=false;
 const ytSong=()=>custom&&custom.yt, ytOn=()=>!!(playing&&ytSong()&&ytP);
+/* a song with its own upload plays that video from 0; the rest still slice their concert part */
+const ytOf=song=>song.id?{id:song.id,start:0,end:song.secs||song.end-song.start}:{id:YTIDS[song.part-1],start:song.start,end:song.end};
 function ytPos(){
  const now=performance.now();
  if(!ytP.getPlayerState||ytP.getPlayerState()!==1){yp.at=now;return yp.v}
@@ -290,9 +292,9 @@ async function loadYt(n){
  mst.textContent='Loading '+song.title+'…';$('#go').disabled=true;
  try{const r=await fetch(new URL('tracks/'+n+'.json',location.href));if(!r.ok)throw 0;const c=await r.json();
   if(!ctx)initAudio();document.body.classList.add('yt');$('#yt').style.display='block';
-  const id=YTIDS[song.part-1];await ytReady(id);if(seq!==loadSeq)return;
-  ytP.cueVideoById({videoId:id,startSeconds:Math.max(0,song.start-3),endSeconds:song.end});
-  dropVid();coverImg=null;nextPR=null;custom={B:c.B,a:c.a,secs:c.secs,pre:c.levels,dur:song.end-song.start,name:song.title,yt:{id,start:song.start,end:song.end,n}};curTrackId='yt-'+n;
+  const y=ytOf(song);await ytReady(y.id);if(seq!==loadSeq)return;
+  ytP.cueVideoById({videoId:y.id,startSeconds:Math.max(0,y.start-3),endSeconds:y.end});
+  dropVid();coverImg=null;nextPR=null;custom={B:c.B,a:c.a,secs:c.secs,pre:c.levels,dur:y.end-y.start,name:song.title,yt:{id:y.id,start:y.start,end:y.end,n}};curTrackId='yt-'+n;
   fillSecs();fillSongs();mst.textContent=info()}
  catch(e){if(seq===loadSeq){closeYt();custom=null;curTrackId=null;mst.textContent='Could not load '+song.title+'. Check the connection and try again.';fillSecs();fillSongs()}}
  finally{if(seq===loadSeq)$('#go').disabled=false}}
@@ -1003,7 +1005,7 @@ function buildCards(){
  let opts=[...$('#song').options].map(o=>[o.value,o.textContent]);if(YTS.length)opts=opts.filter(o=>o[0].startsWith('yt-'));opts.sort((a,b)=>(songOf(a[0])?.n||0)-(songOf(b[0])?.n||0));
  const next=JSON.stringify(opts);if(next!==sig){sig=next;car.textContent='';
   for(const[v,label]of opts){const y=songOf(v),c=document.createElement('article');c.className='scard';c.dataset.v=v;
-   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?'Song '+y.n+' of '+YTS.length:'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.end-y.start):'';c.append(a,t,w);
+   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?'Song '+y.n+' of '+YTS.length:'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.secs||y.end-y.start):'';c.append(a,t,w);
    if(y){const b=document.createElement('button');b.type='button';b.textContent='▶ Hear a sample';b.onclick=()=>{if(sampling&&c.classList.contains('on'))return stopSample();sampling=true;goCard(cards().indexOf(c));playSample()};c.append(b)}
    car.append(c)}}
  markCard();if(isOpen())showCurrent(false)}
@@ -1016,7 +1018,7 @@ function goCard(i){markCard(i);scrollToCard(at,true);choose()}
 function sampleButtons(){cards().forEach((c,k)=>{const b=c.querySelector('button');if(b)b.textContent=sampling&&k===at?'■ Stop sample':'▶ Hear a sample'})}
 function stopSample(){sampling=false;ytHold=performance.now()+2500;clearTimeout(sampleT);if(ytP&&!playing)ytP.pauseVideo();sampleButtons()}
 function playSample(){const y=songOf(cards()[at]?.dataset.v);clearTimeout(sampleT);sampleButtons();if(!y||!ytP||!isOpen())return;
- const from=y.start+Math.max(0,Math.min(45,y.end-y.start-25));ytP.loadVideoById({videoId:YTIDS[y.part-1],startSeconds:from,endSeconds:from+20});$('#smsg').textContent='Sample playing. Tap the video if you hear nothing.';sampleT=setTimeout(()=>{stopSample();$('#smsg').textContent=''},22000)}
+ const v=ytOf(y),from=v.start+Math.max(0,Math.min(45,v.end-v.start-25));ytP.loadVideoById({videoId:v.id,startSeconds:from,endSeconds:from+20});$('#smsg').textContent='Sample playing. Tap the video if you hear nothing.';sampleT=setTimeout(()=>{stopSample();$('#smsg').textContent=''},22000)}
 let pend=null,ytHold=0;
 /* someone pressed play on the video itself: play that whole song in the game, not just as a video */
 function videoPlayed(){if(playing||sampling||dropping||pend||!ytSong()||!isOpen()||performance.now()<ytHold)return;auto=false;start()}
@@ -1122,13 +1124,13 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
 /* ---------- song videos (slices of the YouTube parts, listed by /api/concert/videos) ---------- */
 async function loadVideos(){
  try{const j=await(await fetch(new URL('/api/concert/videos',location.href),{cache:'no-store'})).json();
-  const list=j.songs.filter(s=>/^[\w-]{11}$/.test(j.parts[s.part-1]||''));if(!list.length)return;
+  const list=j.songs.filter(s=>/^[\w-]{11}$/.test(s.id||j.parts[s.part-1]||''));if(!list.length)return;
   YTS=list;YTIDS=j.parts;fillSongs();if(!playing){showSelect();if(!curTrackId){markCard(0);scrollToCard(0,false);choose()}}
   const ov=$('#vidov'),frame=$('#vid-frame'),ol=$('#vid-list'),open=$('#vids');
   const close=()=>{ov.style.display='none';frame.textContent='';open.focus()};
   for(const s of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s.n+'. '+s.title+' — '+s.artist;
    b.onclick=()=>{ol.querySelectorAll('button').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true');
-    const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+j.parts[s.part-1]+'?start='+s.start+'&end='+s.end+'&autoplay=1&playsinline=1&rel=0';
+    const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+(s.id||j.parts[s.part-1])+(s.id?'?':'?start='+s.start+'&end='+s.end+'&')+'autoplay=1&playsinline=1&rel=0';
     f.title=s.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.referrerPolicy='strict-origin-when-cross-origin';f.allowFullscreen=true;frame.replaceChildren(f)};
    li.append(b);ol.append(li)}
   open.hidden=false;open.onclick=()=>{ov.style.display='grid';$('#vid-x').focus()};$('#vid-x').onclick=close;
