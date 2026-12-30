@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getScores, isNotebookConfigured, submitScore, TrackNotFoundError } from '@/lib/notebook';
+import { getScores, isNotebookConfigured, scoreSong, submitScore, TrackNotFoundError } from '@/lib/notebook';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { intInRange, isUuid, numberInRange, readJson } from '@/lib/validation';
 import {
@@ -17,19 +17,22 @@ const MAX_SCORE = 10_000_000;
 const SCORE_LIMIT = 20;
 const SCORE_WINDOW_MS = 60_000;
 
+const NO_STORE = { 'Cache-Control': 'no-store' };
+
+// Scores are stored in Supabase when SUPABASE_URL and SUPABASE_ANON_KEY are set, otherwise in Open Notebook.
+// ?song=yt-3 reads one song's board (best run per player); without it, the overall board.
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const requested = Number(searchParams.get('limit') ?? 50);
     const limit = Number.isFinite(requested) ? Math.min(Math.max(Math.trunc(requested), 1), 100) : 50;
+    const song = searchParams.get('song');
+    if (song !== null && !SONG_KEY.test(song)) {
+        return NextResponse.json({ error: 'Invalid song' }, { status: 400 });
+    }
 
-    // Holiday Booth leaderboard (Supabase): ?song=yt-3 for one song, no song for the best run across all songs.
     if (isBoothScoresConfigured()) {
-        const songParam = searchParams.get('song');
-        if (songParam !== null && !SONG_KEY.test(songParam)) {
-            return NextResponse.json({ error: 'Invalid song' }, { status: 400 });
-        }
         try {
-            const rows = await topBoothScores(songParam, limit);
+            const rows = await topBoothScores(song, limit);
             const leaderboard = rows.map(row => ({
                 rank: row.place,
                 user_id: row.player_tag,
@@ -46,38 +49,41 @@ export async function GET(req: NextRequest) {
                 track_id: isUuid(row.song) ? row.song : null,
                 created_at: row.created_at,
             }));
-            return NextResponse.json(
-                { leaderboard, total: leaderboard.length, song: songParam },
-                { headers: { 'Cache-Control': 'no-store' } },
-            );
+            return NextResponse.json({ leaderboard, total: leaderboard.length, song }, { headers: NO_STORE });
         } catch (err) {
             console.error('[api/leaderboard] booth read failed:', err instanceof Error ? err.message : err);
             return NextResponse.json({ error: 'Could not load leaderboard' }, { status: 500 });
         }
     }
 
-    if (!isNotebookConfigured()) return NextResponse.json({ leaderboard: [], total: 0 });
+    if (!isNotebookConfigured()) return NextResponse.json({ leaderboard: [], total: 0, song });
 
     try {
         const scores = await getScores();
-        const leaderboard = scores
+        const rows = scores
+            .filter(row => song === null || scoreSong(row) === song)
             .map(row => ({
                 rank: 0,
                 user_id: row.user_id,
                 display_name: row.display_name,
                 score: row.score,
+                accuracy: row.accuracy ?? null,
                 combo: row.combo,
                 perfect: row.perfect,
+                grade: row.grade ?? null,
                 upvote_ratio: row.upvote_ratio,
                 weighted_score: computeWeightedScore(row),
+                song: scoreSong(row),
+                song_title: row.song_title ?? null,
                 track_id: row.track_id,
                 created_at: row.created_at,
-            }))
-            .sort((a, b) => b.weighted_score - a.weighted_score)
-            .slice(0, limit)
-            .map((row, idx) => ({ ...row, rank: idx + 1 }));
+            }));
+        // A song's board ranks by score; the overall board keeps the weighted order.
+        if (song === null) rows.sort((a, b) => b.weighted_score - a.weighted_score);
+        else rows.sort((a, b) => b.score - a.score || a.created_at.localeCompare(b.created_at));
+        const leaderboard = rows.slice(0, limit).map((row, idx) => ({ ...row, rank: idx + 1 }));
 
-        return NextResponse.json({ leaderboard, total: leaderboard.length });
+        return NextResponse.json({ leaderboard, total: leaderboard.length, song }, { headers: NO_STORE });
     } catch (err) {
         console.error('[api/leaderboard] read failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not load leaderboard' }, { status: 500 });
@@ -110,8 +116,17 @@ export async function POST(req: NextRequest) {
     const cleanRatio = upvote_ratio === undefined ? 0 : numberInRange(upvote_ratio, 0, 1);
     const cleanTrackId = track_id === undefined || track_id === null ? null : (isUuid(track_id) ? track_id : 'invalid');
 
+    // Booth details. Older callers send only a catalog track id.
+    const song = body.song === undefined || body.song === null ? null : (typeof body.song === 'string' && SONG_KEY.test(body.song) ? body.song : 'invalid');
+    const songTitle = typeof body.song_title === 'string' ? body.song_title.trim().slice(0, 80) || null : null;
+    const accuracy = body.accuracy === undefined || body.accuracy === null ? null : numberInRange(body.accuracy, 0, 100);
+    const level = body.level === undefined || body.level === null ? null : intInRange(body.level, 0, 3);
+    const grade = typeof body.grade === 'string' && /^[SABC]$/.test(body.grade) ? body.grade : null;
+
     if (!cleanUserId || cleanScore === null || cleanCombo === null || cleanPerfect === null
-        || cleanRatio === null || cleanTrackId === 'invalid') {
+        || cleanRatio === null || cleanTrackId === 'invalid' || song === 'invalid'
+        || (body.accuracy !== undefined && body.accuracy !== null && accuracy === null)
+        || (body.level !== undefined && body.level !== null && level === null)) {
         return NextResponse.json({ error: 'Invalid score payload' }, { status: 400 });
     }
 
@@ -124,26 +139,17 @@ export async function POST(req: NextRequest) {
         if (trimmed) name = trimmed;
     }
 
+    const roundedAccuracy = accuracy === null ? null : Math.round(accuracy * 100) / 100;
+
     if (booth) {
-        // Song key: the booth sends one; older callers only send a catalog track id.
-        const song = typeof body.song === 'string' ? body.song : (cleanTrackId ?? 'mixed');
-        if (!SONG_KEY.test(song)) return NextResponse.json({ error: 'Invalid song' }, { status: 400 });
-        const title = typeof body.song_title === 'string' ? body.song_title.trim().slice(0, 80) || null : null;
-        const accuracy = body.accuracy === undefined || body.accuracy === null ? null : numberInRange(body.accuracy, 0, 100);
-        const level = body.level === undefined || body.level === null ? null : intInRange(body.level, 0, 3);
-        const grade = typeof body.grade === 'string' && /^[SABC]$/.test(body.grade) ? body.grade : null;
-        if ((body.accuracy !== undefined && body.accuracy !== null && accuracy === null)
-            || (body.level !== undefined && body.level !== null && level === null)) {
-            return NextResponse.json({ error: 'Invalid score payload' }, { status: 400 });
-        }
         try {
             const saved = await submitBoothScore({
-                song,
-                song_title: title,
+                song: song ?? cleanTrackId ?? 'mixed',
+                song_title: songTitle,
                 player_id: cleanUserId,
                 display_name: name,
                 score: cleanScore,
-                accuracy: accuracy === null ? null : Math.round(accuracy * 100) / 100,
+                accuracy: roundedAccuracy,
                 max_combo: cleanCombo,
                 perfect: cleanPerfect,
                 level,
@@ -171,7 +177,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-        await submitScore({
+        const stored = await submitScore({
             user_id: cleanUserId,
             display_name: name,
             score: cleanScore,
@@ -179,6 +185,22 @@ export async function POST(req: NextRequest) {
             perfect: cleanPerfect,
             upvote_ratio: cleanRatio,
             track_id: cleanTrackId,
+            song,
+            song_title: songTitle,
+            accuracy: roundedAccuracy,
+            grade,
+        });
+        const board = scoreSong(stored);
+        const place = 1 + (await getScores())
+            .filter(s => scoreSong(s) === board && s.user_id !== stored.user_id && s.score > stored.score).length;
+        return NextResponse.json({
+            ok: true,
+            place,
+            best: stored.score,
+            new_best: stored.score === cleanScore,
+            weighted_score: computeWeightedScore({
+                score: cleanScore, combo: cleanCombo, perfect: cleanPerfect, upvote_ratio: cleanRatio,
+            }),
         });
     } catch (err) {
         if (err instanceof TrackNotFoundError) {
@@ -187,11 +209,4 @@ export async function POST(req: NextRequest) {
         console.error('[api/leaderboard] score save failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not save score' }, { status: 500 });
     }
-
-    return NextResponse.json({
-        ok: true,
-        weighted_score: computeWeightedScore({
-            score: cleanScore, combo: cleanCombo, perfect: cleanPerfect, upvote_ratio: cleanRatio,
-        }),
-    });
 }
