@@ -22,7 +22,15 @@ export interface ScoreRecord {
     perfect: number;
     upvote_ratio: number;
     created_at: string;
+    /** Booth song key (yt-3, set-2 or a catalog track id). Older records have none. */
+    song?: string | null;
+    song_title?: string | null;
+    accuracy?: number | null;
+    grade?: string | null;
 }
+
+/** The board a score belongs to: its song key, or its catalog track for older records. */
+export const scoreSong = (s: Pick<ScoreRecord, 'song' | 'track_id'>) => s.song ?? s.track_id ?? null;
 
 export type VoteValue = 'up' | 'down';
 export type VoteMap = Record<string, Record<string, VoteValue>>;
@@ -230,6 +238,10 @@ async function readScores(): Promise<ScoreRecord[]> {
         perfect: typeof s.perfect === 'number' ? s.perfect : 0,
         upvote_ratio: typeof s.upvote_ratio === 'number' ? s.upvote_ratio : 0,
         created_at: s.created_at,
+        song: typeof s.song === 'string' ? s.song : null,
+        song_title: typeof s.song_title === 'string' ? s.song_title : null,
+        accuracy: typeof s.accuracy === 'number' ? s.accuracy : null,
+        grade: typeof s.grade === 'string' ? s.grade : null,
     }));
 }
 
@@ -365,7 +377,9 @@ export async function submitScore(input: Omit<ScoreRecord, 'created_at'>): Promi
 
         const scores = await readScores();
         const record: ScoreRecord = { ...input, created_at: new Date().toISOString() };
-        const idx = scores.findIndex(s => s.user_id === record.user_id && s.track_id === record.track_id);
+        // One record per player per song; a lower run never replaces a higher one.
+        const idx = scores.findIndex(s => s.user_id === record.user_id && scoreSong(s) === scoreSong(record));
+        if (idx >= 0 && scores[idx].score > record.score) return scores[idx];
         if (idx >= 0) scores[idx] = record;
         else scores.push(record);
         await writeNoteRaw(NOTE_SCORES, JSON.stringify(scores));

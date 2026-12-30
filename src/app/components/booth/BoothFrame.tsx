@@ -16,6 +16,7 @@ type BoothMessage = { type?: unknown; [key: string]: unknown };
 
 const GUEST_KEY = 'ovr_guest_id';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SONG = /^[a-z0-9-]{1,40}$/;
 
 function guestId(): string {
     let id: string | null = null;
@@ -91,10 +92,20 @@ export default function BoothFrame({ role = 'player', title = 'One Vizion rhythm
                         combo: wholeNumber(result.maxCombo),
                         perfect: wholeNumber(result.perfect),
                         track_id: typeof result.trackId === 'string' && UUID.test(result.trackId) ? result.trackId : null,
+                        song: typeof result.song === 'string' && SONG.test(result.song) ? result.song : undefined,
+                        song_title: typeof result.songTitle === 'string' ? result.songTitle.slice(0, 80) : undefined,
+                        accuracy: typeof result.accuracy === 'number' && result.accuracy >= 0 && result.accuracy <= 100 ? result.accuracy : undefined,
+                        level: typeof result.level === 'number' && Number.isInteger(result.level) && result.level >= 0 && result.level <= 3 ? result.level : undefined,
+                        grade: typeof result.rank === 'string' && /^[SABC]$/.test(result.rank) ? result.rank : undefined,
                     }),
                 });
                 const json = await res.json().catch(() => ({}));
-                send({ type: 'ovr:scoreSaved', ok: res.ok, error: res.ok ? undefined : json.error ?? `HTTP ${res.status}` });
+                send({
+                    type: 'ovr:scoreSaved',
+                    ok: res.ok,
+                    place: res.ok && typeof json.place === 'number' ? json.place : undefined,
+                    error: res.ok ? undefined : json.error ?? `HTTP ${res.status}`,
+                });
             } catch {
                 send({ type: 'ovr:scoreSaved', ok: false, error: 'Network error' });
             }

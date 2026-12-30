@@ -374,7 +374,7 @@ function end(){
   $('#ov').style.display='grid';$('#go').before(optsEl);setOff(off);$('#go').onclick=()=>{auto=false;nextPR=null;start()};$('#pa').onclick=()=>{auto=false;nextPR={s:PR.s,r:PR.r};start()};addBack();return}
  const acc=wsum/notes.length*100,r=acc>=95?'S':acc>=85?'A':acc>=70?'B':'C',av=errN?errSum/errN*1000:0,tm=errN?`Average ${Math.abs(Math.round(av))} ms ${av>0?'late':'early'}`+(Math.abs(av)>=15?` <button class="sm" data-d="${Math.round(av)}">Apply ${av>0?'+':''}${Math.round(av)} ms</button>`:' · in sync'):'';
  let gm='';if(!auto){if(acc>=(LVL===0?CFG.gameplay.relaxGraduateAt:CFG.gameplay.graduateAt)&&LVL<3){gm='Graduated! Next up: '+LV[LVL+1].n+'.';$('#dif').value=LVL+1;try{localStorage.setItem('ovr-lv',LVL+1)}catch(e){}}else if(acc>=CFG.gameplay.graduateAt)gm='Top level cleared. You are playing at the highest level.';else if(acc<50&&LVL>0)gm='That was a tough one. A gentler level may feel better.'}
- const RES={score:sc,accuracy:+acc.toFixed(2),stars:Math.min(5,starN(sc)),rank:r,maxCombo:maxc,perfect:cnt.p,great:cnt.g,good:cnt.o,miss:cnt.m,level:LVL,levelName:LV[LVL].n,theme:themeKey,trackId:ytSong()?null:curTrackId,studio:!!studioChart,watch:auto};
+ const RES={score:sc,accuracy:+acc.toFixed(2),stars:Math.min(5,starN(sc)),rank:r,maxCombo:maxc,perfect:cnt.p,great:cnt.g,good:cnt.o,miss:cnt.m,level:LVL,levelName:LV[LVL].n,theme:themeKey,trackId:ytSong()?null:curTrackId,song:songKey(),songTitle:songTitle(),studio:!!studioChart,watch:auto};
  $('#ov').innerHTML=`<div class="card"><h1>Set complete</h1><div class="rank">${r}</div><p class="stars">${starN(sc)>=6?'<span class="gold">★★★★★</span>':starTxt()}</p><p>Accuracy ${acc.toFixed(1)}% · Max combo ${maxc}<br>Score ${sc.toLocaleString()}</p><p>Perfect ${cnt.p} · Great ${cnt.g} · Good ${cnt.o} · Miss ${cnt.m}</p><p>${tm}</p><p>${gm}</p>${postRow(RES)}<button id="go">Run it back</button><br><button id="wt" class="sm">Watch the system play it</button></div>`;
  $('#ov').style.display='grid';
  if(auto)$('#ov').innerHTML=`<div class="card"><h1>Watch complete</h1><p>That was the system playing the ${LV[LVL].n} level. Ready to try it yourself?</p><button id="go">Play this level</button><br><button id="wt" class="sm">Watch again</button></div>`;
@@ -1062,9 +1062,42 @@ function applyConfig(c){
  const list=visibleTracks();if(!CFG.catalog.builtIn&&list.length&&!custom&&!loadSeq)loadTrack(list[0].id)}
 
 /* score posting from the results card (only on the site, never for Watch or Studio charts) */
-function postRow(R){if(!PARENT||ROLE!=='player'||R.watch||R.studio||!R.score)return'';
- return`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`}
-function afterSet(R){post({type:'ovr:result',result:R});addBack();
+function postRow(R){if(ROLE==='admin'||R.watch||R.studio||!R.song)return'';
+ return`${R.score?`<p class="post">Name <input id="pname" maxlength="24" aria-label="Name for the Billboard"> <button class="sm" id="post">Post to Billboard</button><br><small id="postmsg"></small></p>`:''}<div id="board" aria-live="polite"></div>`}
+
+/* ---------- leaderboard (same-origin /api/leaderboard; one board per song) ---------- */
+function songKey(){const k=ytSong()?'yt-'+custom.yt.n:(custom?null:curTrackId);return typeof k==='string'&&/^[a-z0-9-]{1,40}$/.test(k.toLowerCase())?k.toLowerCase():null}
+function songTitle(){if(custom&&custom.name)return String(custom.name).slice(0,80);const t=TRACKS.find(x=>x.id===curTrackId);return t?t.title:''}
+const GUEST_KEY='ovr_guest_id',UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function guestId(){let id=null;try{id=localStorage.getItem(GUEST_KEY)}catch(e){}
+ if(!id||!UUID_RE.test(id)){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));try{localStorage.setItem(GUEST_KEY,id)}catch(e){}}
+ return id}
+let boardSeq=0;
+async function loadBoard(song,title,mine){const box=$('#board');if(!box||!song)return;const seq=++boardSeq;
+ const head=document.createElement('p');head.style.cssText='margin:14px 0 6px;font-weight:700;letter-spacing:.04em';head.textContent='🏆 Top scores'+(title?' · '+title:'');
+ const note=document.createElement('small');note.textContent='Loading…';box.replaceChildren(head,note);
+ try{const r=await fetch('/api/leaderboard?song='+encodeURIComponent(song)+'&limit=10',{cache:'no-store'});const j=await r.json();if(seq!==boardSeq)return;
+  const rows=Array.isArray(j.leaderboard)?j.leaderboard:[];
+  if(!r.ok){note.textContent='The leaderboard is resting. Try again soon.';return}
+  if(!rows.length){note.textContent='No scores yet. Post yours and take the top spot.';return}
+  const ol=document.createElement('ol');ol.style.cssText='list-style:none;margin:0 auto 10px;padding:0;max-width:340px;text-align:left;font-size:15px';
+  for(const e of rows){const li=document.createElement('li');li.style.cssText='display:flex;gap:8px;padding:3px 6px;border-bottom:1px solid rgba(217,178,90,.18)';
+   const me=mine&&mine.place===e.rank&&mine.name===e.display_name;if(me)li.style.background='rgba(217,178,90,.22)';
+   const a=document.createElement('span');a.textContent='#'+e.rank;a.style.cssText='min-width:2.2em;color:#d9b25a';
+   const b=document.createElement('span');b.textContent=String(e.display_name||'Guest').slice(0,24);b.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+   const c=document.createElement('span');c.textContent=Number(e.score||0).toLocaleString()+(e.grade?' '+e.grade:'');c.style.cssText='font-variant-numeric:tabular-nums';
+   li.append(a,b,c);ol.append(li)}
+  box.replaceChildren(head,ol)}catch(e){if(seq===boardSeq)note.textContent='The leaderboard is resting. Try again soon.'}}
+let lastResult=null;
+function scoreSaved(ok,place,error){const pm=$('#postmsg');
+ if(pm)pm.textContent=ok?(typeof place==='number'?`Posted! You're #${place} on this song.`:'Posted to the Billboard.'):'Could not post: '+String(error||'try again').slice(0,100);
+ const pb=$('#post');if(pb)pb.disabled=!!ok;
+ if(ok&&lastResult){let name='Guest';try{name=localStorage.getItem('ovr_display_name')||'Guest'}catch(e){}loadBoard(lastResult.song,lastResult.songTitle,{place,name})}}
+async function submitDirect(R,name){
+ try{const r=await fetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:guestId(),display_name:name,score:R.score|0,combo:R.maxCombo|0,perfect:R.perfect|0,
+   track_id:typeof R.trackId==='string'&&UUID_RE.test(R.trackId)?R.trackId:null,song:R.song,song_title:R.songTitle||undefined,accuracy:R.accuracy,level:R.level,grade:R.rank})});
+  const j=await r.json().catch(()=>({}));scoreSaved(r.ok,j.place,j.error||('HTTP '+r.status))}catch(e){scoreSaved(false,null,'Network error')}}
+function afterSet(R){post({type:'ovr:result',result:R});addBack();lastResult=R;if(R.song&&!R.watch&&!R.studio)loadBoard(R.song,R.songTitle);
  {const g=$('#ov .rank')||$('#go');if(g&&!$('#ytsub')){const l=document.createElement('a');l.id='ytsub';l.href='/r/yt-sub';l.target='_blank';l.rel='noopener';l.textContent='▶ Subscribe on YouTube';l.style.cssText='display:block;margin:8px auto 12px;max-width:260px;padding:11px 18px;border-radius:999px;background:#c4161c;color:#fff;font-weight:700;text-decoration:none';g.after(l)}}
  {const song=(custom&&custom.name)||'Christmas 26';try{localStorage.setItem('ovr-last-result',JSON.stringify({score:R.score,song,rank:R.rank,accuracy:R.accuracy,at:Date.now()}))}catch(e){}
   const g=$('#go');if(g&&!$('#share-score')){const b=document.createElement('button');b.id='share-score';b.textContent='📣 Share my score';b.style.cssText='display:block;margin:0 auto 12px;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer';
@@ -1077,7 +1110,7 @@ function afterSet(R){post({type:'ovr:result',result:R});addBack();
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
    b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;b.textContent='Loading '+nx.title+'…';await loadTrack(nx.id);if(curTrackId===nx.id){auto=false;start()}else{b.disabled=false;b.textContent='Next in the set: '+nx.title}};const sr=$('#songrow');(sr&&sr.parentNode?sr.parentNode.insertBefore(b,sr):g.after(b))}}const pb=$('#post');if(!pb)return;const pn=$('#pname');
  try{pn.value=localStorage.getItem('ovr_display_name')||''}catch(e){}
- pb.onclick=()=>{const name=pn.value.trim().slice(0,24)||'Guest';try{localStorage.setItem('ovr_display_name',name)}catch(e){}pb.disabled=true;$('#postmsg').textContent='Posting…';post({type:'ovr:submitScore',result:R,display_name:name})}}
+ pb.onclick=()=>{const name=pn.value.trim().slice(0,24)||'Guest';try{localStorage.setItem('ovr_display_name',name)}catch(e){}pb.disabled=true;$('#postmsg').textContent='Posting…';if(PARENT)post({type:'ovr:submitScore',result:R,display_name:name});else submitDirect(R,name)}}
 
 /* ---------- Developer panel ---------- */
 const devOK=()=>STAFF&&!APP&&(location.hash==='#developer'||!PARENT);
@@ -1119,7 +1152,7 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
  if(m.type==='ovr:init'){ROLE=m.role==='admin'?'admin':'player';if(Array.isArray(m.tracks))TRACKS=[...SET,...cleanTracks(m.tracks)];applyConfig(m.config);devBtn();if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:config'){applyConfig(m.config);if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:saved')devMsg(m.ok?'Saved to the site. Visitors get it on their next visit.':'Could not save: '+String(m.error||'unknown error').slice(0,120),!m.ok);
- else if(m.type==='ovr:scoreSaved'){const pm=$('#postmsg');if(pm)pm.textContent=m.ok?'Posted to the Billboard.':'Could not post: '+String(m.error||'try again').slice(0,100);const pb=$('#post');if(pb)pb.disabled=!!m.ok}});
+ else if(m.type==='ovr:scoreSaved')scoreSaved(!!m.ok,m.place,m.error)});
 
 /* ---------- song videos (slices of the YouTube parts, listed by /api/concert/videos) ---------- */
 async function loadVideos(){
