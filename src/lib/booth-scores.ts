@@ -30,7 +30,8 @@ export interface BoothScoreInput {
     grade: string | null;
 }
 
-export interface BoothScoreSaved { best: number; place: number; new_best: boolean }
+/** best and place are this week's; all_time_place counts every week. */
+export interface BoothScoreSaved { best: number; place: number; all_time_place: number; new_best: boolean }
 
 export class BoothScoreError extends Error {
     constructor(public kind: 'rate_limited' | 'invalid' | 'failed', message: string) {
@@ -83,14 +84,21 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     return JSON.parse(text) as T;
 }
 
-export async function topBoothScores(song: string | null, limit: number): Promise<BoothScoreRow[]> {
-    const rows = await rpc<BoothScoreRow[]>('booth_top_scores', { p_env: scoreEnv(), p_song: song, p_limit: limit });
+/** Best run per player. since/until limit the board to runs in that span (a leaderboard week). */
+export async function topBoothScores(
+    song: string | null, limit: number, since: Date | null = null, until: Date | null = null,
+): Promise<BoothScoreRow[]> {
+    const rows = await rpc<BoothScoreRow[]>('booth_top_scores', {
+        p_env: scoreEnv(), p_song: song, p_limit: limit,
+        p_since: since ? since.toISOString() : null, p_until: until ? until.toISOString() : null,
+    });
     return Array.isArray(rows) ? rows : [];
 }
 
-export async function submitBoothScore(input: BoothScoreInput): Promise<BoothScoreSaved> {
-    const out = await rpc<{ best: number; place: number; new_best: boolean }>('booth_submit_score', {
+export async function submitBoothScore(input: BoothScoreInput, weekSince: Date): Promise<BoothScoreSaved> {
+    const out = await rpc<{ best: number; place: number; all_time_place: number; new_best: boolean }>('booth_submit_score', {
         p_env: scoreEnv(),
+        p_since: weekSince.toISOString(),
         p_song: input.song,
         p_song_title: input.song_title,
         p_player: input.player_id,
@@ -102,5 +110,5 @@ export async function submitBoothScore(input: BoothScoreInput): Promise<BoothSco
         p_level: input.level,
         p_grade: input.grade,
     });
-    return { best: out.best, place: out.place, new_best: !!out.new_best };
+    return { best: out.best, place: out.place, all_time_place: out.all_time_place ?? out.place, new_best: !!out.new_best };
 }

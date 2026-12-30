@@ -194,7 +194,12 @@ const THEMES={
  obsidian:{name:'Obsidian Gold',opt:'⬡ Obsidian Gold',brand:'⬡ One Vizion Records',title:'The Booth',banner:'ONE VIZION RECORDS',bg:'#05040a',bgBot:'#150b24',gold:'#d9b25a',cyan:'#7df3ff',line:'#3a2f18',
   lanes:['#f5c453','#ff4fa3','#ff5c5c','#52e0ff','#a98bff'],phases:['#c9a24b','#f5c453','#ff4fa3','#7df3ff'],gpuBg:[.02,.018,.035],gpu1:[.85,.7,.35],gpu2:[.62,.31,.87],gpu3:[0,.9,1],mode:0,sleigh:false,
   chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],bass:[110,87.31,130.81,98]}};
-const THEME_KEYS=Object.keys(THEMES);
+/* Subscriber Gold: a booth skin unlocked by the score screen's Subscribe button (honor system: the click unlocks it, YouTube isn't asked) */
+THEMES.vip={name:'Subscriber Gold',opt:'★ Subscriber Gold',brand:'★ One Vizion · Subscriber Booth',title:'Subscriber Booth',banner:'SUBSCRIBER BOOTH · ONE VIZION',bg:'#0a0604',bgBot:'#2a1406',gold:'#ffcf4a',cyan:'#fff4d6',line:'#5c3a10',
+  lanes:['#ffcf4a','#ff2e3a','#fff4d6','#ff8a1f','#ffe58f'],phases:['#ffcf4a','#ff2e3a','#fff4d6','#ff8a1f'],gpuBg:[.04,.02,.01],gpu1:[1,.81,.29],gpu2:[1,.18,.23],gpu3:[1,.96,.84],mode:4,sleigh:false,
+  chords:[[220,261.63,329.63],[174.61,220,261.63],[261.63,329.63,392],[196,246.94,293.66]],bass:[110,87.31,130.81,98]};
+function subbed(){try{return!!localStorage.getItem('ovr-sub')}catch(e){return false}}
+const THEME_KEYS=Object.keys(THEMES).filter(k=>k!=='vip');
 /* ---------- booth config (set from the Developer panel or the site's admin Booth tab) ---------- */
 const FEATS={upload:'Load .mp4',studio:'Chart Studio',watch:'Watch mode',practice:'Practice',exportBeatmap:'Export beatmap',webgpu:'WebGPU background',stats:'FPS and GPU badges'};
 const CFG_DEFAULT={schema:'ovr.booth-config.v1',theme:{mode:'auto',enabled:['christmas','nye','vizion','cyber','obsidian']},branding:{brand:'',banner:'',title:''},defaults:{level:0,speed:'auto',noFail:false},
@@ -220,7 +225,7 @@ let CFG=cleanCfg({});
 /* Dec 1-26 Christmas, Dec 27-Jan 1 New Year's Eve, otherwise the label's own Vizion Crimson */
 function seasonFor(d){const m=d.getMonth(),dy=d.getDate();if((m===11&&dy>=27)||(m===0&&dy<=1))return'nye';if(m===11)return'christmas';return'vizion'}
 const SEASON=seasonFor(new Date());
-let themeKey=SEASON;try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&sv.s===SEASON&&THEMES[sv.k])themeKey=sv.k}catch(e){}
+let themeKey=SEASON;try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&THEMES[sv.k]&&(sv.k==='vip'?subbed():sv.s===SEASON))themeKey=sv.k}catch(e){}
 let T=THEMES[themeKey];
 const ambJ=[],ambB=[];for(let i=0;i<48;i++){ambJ.push({x:Math.random(),y:Math.random(),r:1.5+Math.random()*3,v:.06+Math.random()*.14,w:Math.random()*TAU,c:Math.random()*5|0});ambB.push({x:Math.random(),y:Math.random(),r:1.2+Math.random()*2.4,v:.05+Math.random()*.1,w:Math.random()*TAU,c:Math.random()*5|0})}
 let DT=.016,noteHead=0;const errHist=new Float32Array(12);let errPtr=0,errCount=0;
@@ -560,7 +565,7 @@ addEventListener('keydown',e=>{
 },true);
 
 /* ---------- themes ---------- */
-function applyTheme(k,save){if(!THEMES[k])return;themeKey=k;T=THEMES[k];LC=[...T.lanes];PC=[...T.phases];LRGB=LC.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
+function applyTheme(k,save){if(!THEMES[k]||(k==='vip'&&!subbed()))return;themeKey=k;T=THEMES[k];LC=[...T.lanes];PC=[...T.phases];LRGB=LC.map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
  const r=document.documentElement.style;r.setProperty('--gold',T.gold);r.setProperty('--line',T.line);
  $('#brand').textContent=CFG.branding.brand||T.brand;const ot=$('#ovt');if(ot)ot.textContent=CFG.branding.title||T.title;$('#thm').value=k;
  for(let i=0;i<5;i++)pads.children[i].style.setProperty('--c',LC[i]);Bo.refresh();J.refresh();
@@ -965,9 +970,10 @@ const okUrl=v=>typeof v==='string'&&v.length<2048&&(/^https:\/\//i.test(v)||/^\/
 function cleanTracks(a){return a.filter(t=>t&&typeof t==='object'&&typeof t.id==='string'&&t.id.length<=64&&okUrl(t.audio_url)).slice(0,200).map(t=>({
  id:t.id,title:String(t.title||'Untitled').slice(0,80),artist:String(t.artist||'').slice(0,80),audio_url:t.audio_url,beats:okUrl(t.beats)?t.beats:null,video_url:okUrl(t.video_url)?t.video_url:null,cover_url:okUrl(t.cover_url)?t.cover_url:null}))}
 function fillThemes(){const sel=$('#thm');sel.innerHTML='';for(const k of CFG.theme.enabled){const o=document.createElement('option');o.value=k;o.textContent=THEMES[k].opt+(k===SEASON?' (today)':'');sel.appendChild(o)}
- sel.style.display=CFG.theme.enabled.length>1?'':'none';sel.value=themeKey}
+ {const o=document.createElement('option');o.value='vip';if(subbed())o.textContent=THEMES.vip.opt;else{o.textContent='🔒 Subscriber Gold · subscribe to unlock';o.disabled=true}sel.appendChild(o)}
+ sel.style.display='';sel.value=themeKey}
 function pickTheme(){const en=CFG.theme.enabled;if(CFG.theme.mode!=='auto')return CFG.theme.mode;
- try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&sv.s===SEASON&&en.includes(sv.k))return sv.k}catch(e){}
+ try{const sv=JSON.parse(localStorage.getItem('ovr-theme')||'null');if(sv&&sv.k==='vip'&&subbed())return'vip';if(sv&&sv.s===SEASON&&en.includes(sv.k))return sv.k}catch(e){}
  return en.includes(SEASON)?SEASON:en[0]}
 function visibleTracks(){const ids=CFG.catalog.trackIds,rest=TRACKS.filter(t=>!SET.includes(t));return[...SET,...(ids.length?ids.map(i=>rest.find(t=>t.id===i)).filter(Boolean):rest)]}
 function fillSongs(){const sel=$('#song'),list=visibleTracks(),opts=[];
@@ -1072,39 +1078,95 @@ const GUEST_KEY='ovr_guest_id',UUID_RE=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-
 function guestId(){let id=null;try{id=localStorage.getItem(GUEST_KEY)}catch(e){}
  if(!id||!UUID_RE.test(id)){id=crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));try{localStorage.setItem(GUEST_KEY,id)}catch(e){}}
  return id}
-let boardSeq=0;
-async function loadBoard(song,title,mine){const box=$('#board');if(!box||!song)return;const seq=++boardSeq;
- const head=document.createElement('p');head.style.cssText='margin:14px 0 6px;font-weight:700;letter-spacing:.04em';head.textContent='🏆 Top scores'+(title?' · '+title:'');
- const note=document.createElement('small');note.textContent='Loading…';box.replaceChildren(head,note);
- try{const r=await fetch('/api/leaderboard?song='+encodeURIComponent(song)+'&limit=10',{cache:'no-store'});const j=await r.json();if(seq!==boardSeq)return;
+let boardSeq=0,boardPeriod='week';const champCache={};
+function boardTab(label,p,song,title,mine){const b=document.createElement('button');b.type='button';b.className='sm';b.textContent=label;b.setAttribute('aria-pressed',String(boardPeriod===p));
+ b.style.cssText='margin:0 3px;padding:4px 10px;font-size:12px'+(boardPeriod===p?';background:#d9b25a;color:#1a1206':'');b.onclick=()=>{if(boardPeriod===p)return;boardPeriod=p;loadBoard(song,title,mine)};return b}
+async function lastChamp(song){if(champCache[song]!==undefined)return champCache[song];
+ try{const r=await fetch('/api/leaderboard/winners?song='+encodeURIComponent(song)+'&weeks=1');const j=await r.json();const w=r.ok&&Array.isArray(j.weeks)&&j.weeks[0]&&Array.isArray(j.weeks[0].winners)?j.weeks[0].winners[0]:null;champCache[song]=w||null}catch(e){return null}
+ return champCache[song]}
+async function loadBoard(song,title,mine){const box=$('#board');if(!box||!song)return;const seq=++boardSeq,week=boardPeriod==='week';
+ const head=document.createElement('p');head.style.cssText='margin:14px 0 6px;font-weight:700;letter-spacing:.04em';head.textContent='🏆 '+(week?'This week':'All time')+(title?' · '+title:'');
+ const tabs=document.createElement('div');tabs.style.cssText='margin:0 0 8px';tabs.append(boardTab('This week','week',song,title,mine),boardTab('All time','all',song,title,mine));
+ const foot=document.createElement('small');foot.style.cssText='display:block;opacity:.8;margin:0 0 10px';if(week)foot.textContent='New board every Monday at 12 AM ET.';
+ if(week)lastChamp(song).then(c=>{if(c&&seq===boardSeq)foot.textContent=`Last week's champ: ${String(c.display_name||'Guest').slice(0,24)} · ${Number(c.score||0).toLocaleString()}. New board every Monday at 12 AM ET.`});
+ const note=document.createElement('small');note.textContent='Loading…';box.replaceChildren(head,tabs,note);
+ try{const r=await fetch('/api/leaderboard?song='+encodeURIComponent(song)+'&period='+boardPeriod+'&limit=10',{cache:'no-store'});const j=await r.json();if(seq!==boardSeq)return;
   const rows=Array.isArray(j.leaderboard)?j.leaderboard:[];
   if(!r.ok){note.textContent='The leaderboard is resting. Try again soon.';return}
-  if(!rows.length){note.textContent='No scores yet. Post yours and take the top spot.';return}
-  const ol=document.createElement('ol');ol.style.cssText='list-style:none;margin:0 auto 10px;padding:0;max-width:340px;text-align:left;font-size:15px';
+  if(!rows.length){note.textContent=week?'No scores yet this week. Post yours and take the top spot.':'No scores yet. Post yours and take the top spot.';box.replaceChildren(head,tabs,note,foot);return}
+  const ol=document.createElement('ol');ol.style.cssText='list-style:none;margin:0 auto 6px;padding:0;max-width:340px;text-align:left;font-size:15px';
   for(const e of rows){const li=document.createElement('li');li.style.cssText='display:flex;gap:8px;padding:3px 6px;border-bottom:1px solid rgba(217,178,90,.18)';
-   const me=mine&&mine.place===e.rank&&mine.name===e.display_name;if(me)li.style.background='rgba(217,178,90,.22)';
+   const me=mine&&(week?mine.place:mine.allPlace)===e.rank&&mine.name===e.display_name;if(me)li.style.background='rgba(217,178,90,.22)';
    const a=document.createElement('span');a.textContent='#'+e.rank;a.style.cssText='min-width:2.2em;color:#d9b25a';
    const b=document.createElement('span');b.textContent=String(e.display_name||'Guest').slice(0,24);b.style.cssText='flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
    const c=document.createElement('span');c.textContent=Number(e.score||0).toLocaleString()+(e.grade?' '+e.grade:'');c.style.cssText='font-variant-numeric:tabular-nums';
    li.append(a,b,c);ol.append(li)}
-  box.replaceChildren(head,ol)}catch(e){if(seq===boardSeq)note.textContent='The leaderboard is resting. Try again soon.'}}
-let lastResult=null;
-function scoreSaved(ok,place,error){const pm=$('#postmsg');
- if(pm)pm.textContent=ok?(typeof place==='number'?`Posted! You're #${place} on this song.`:'Posted to the Billboard.'):'Could not post: '+String(error||'try again').slice(0,100);
+  box.replaceChildren(head,tabs,ol,foot)}catch(e){if(seq===boardSeq)note.textContent='The leaderboard is resting. Try again soon.'}}
+let lastResult=null,lastPlace=null;
+function scoreSaved(ok,place,error,allPlace){const pm=$('#postmsg');
+ if(pm)pm.textContent=ok?(typeof place==='number'?`Posted! You're #${place} this week on this song.`:'Posted to the Billboard.'):'Could not post: '+String(error||'try again').slice(0,100);
  const pb=$('#post');if(pb)pb.disabled=!!ok;
- if(ok&&lastResult){let name='Guest';try{name=localStorage.getItem('ovr_display_name')||'Guest'}catch(e){}loadBoard(lastResult.song,lastResult.songTitle,{place,name})}}
+ if(ok&&typeof place==='number'){lastPlace=place;const sb=$('#share-score');if(sb)sb.textContent=`📸 Share my #${place} card`;const sh=$('#share-hint');if(sh)sh.textContent=''}
+ if(ok&&lastResult){let name='Guest';try{name=localStorage.getItem('ovr_display_name')||'Guest'}catch(e){}boardPeriod='week';loadBoard(lastResult.song,lastResult.songTitle,{place,allPlace,name})}}
 async function submitDirect(R,name){
  try{const r=await fetch('/api/leaderboard',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user_id:guestId(),display_name:name,score:R.score|0,combo:R.maxCombo|0,perfect:R.perfect|0,
    track_id:typeof R.trackId==='string'&&UUID_RE.test(R.trackId)?R.trackId:null,song:R.song,song_title:R.songTitle||undefined,accuracy:R.accuracy,level:R.level,grade:R.rank})});
-  const j=await r.json().catch(()=>({}));scoreSaved(r.ok,j.place,j.error||('HTTP '+r.status))}catch(e){scoreSaved(false,null,'Network error')}}
-function afterSet(R){post({type:'ovr:result',result:R});addBack();lastResult=R;if(R.song&&!R.watch&&!R.studio)loadBoard(R.song,R.songTitle);
- {const g=$('#ov .rank')||$('#go');if(g&&!$('#ytsub')){const l=document.createElement('a');l.id='ytsub';l.href='/r/yt-sub';l.target='_blank';l.rel='noopener';l.textContent='▶ Subscribe on YouTube';l.style.cssText='display:block;margin:8px auto 12px;max-width:260px;padding:11px 18px;border-radius:999px;background:#c4161c;color:#fff;font-weight:700;text-decoration:none';g.after(l)}}
+  const j=await r.json().catch(()=>({}));scoreSaved(r.ok,j.place,j.error||('HTTP '+r.status),j.all_time_place)}catch(e){scoreSaved(false,null,'Network error')}}
+/* ---------- score share card: a 1080×1920 picture for Instagram and TikTok stories ---------- */
+const SHARE_SITE='1vizionrcrds.com',SHARE_YT='@1vizionrcrds';
+/* Instagram and TikTok handles for the card. Left empty until the label confirms them; empty ones are left off. */
+const SHARE_SOCIAL={instagram:'',tiktok:''};
+function cardFont(w,px){return`${w} ${px}px system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif`}
+function fitLines(x,text,maxW,maxLines){const words=String(text).split(/\s+/).filter(Boolean),lines=[];let cur='';
+ for(const w of words){const t=cur?cur+' '+w:w;if(x.measureText(t).width<=maxW||!cur)cur=t;else{lines.push(cur);cur=w}}if(cur)lines.push(cur);
+ if(lines.length>maxLines){lines.length=maxLines;let l=lines[maxLines-1];while(l.length>1&&x.measureText(l+'…').width>maxW)l=l.slice(0,-1);lines[maxLines-1]=l+'…'}return lines}
+function drawCard(R,song,place){const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const bg=x.createLinearGradient(0,0,0,H);bg.addColorStop(0,T.bg);bg.addColorStop(1,T.bgBot);x.fillStyle=bg;x.fillRect(0,0,W,H);
+ const glow=x.createRadialGradient(W/2,760,40,W/2,760,720);glow.addColorStop(0,T.gold+'55');glow.addColorStop(1,T.gold+'00');x.fillStyle=glow;x.fillRect(0,0,W,H);
+ x.save();x.globalAlpha=.16;T.lanes.forEach((col,i)=>{x.fillStyle=col;x.beginPath();const bx=-200+i*300;x.moveTo(bx,H);x.lineTo(bx+140,H);x.lineTo(bx+620,0);x.lineTo(bx+480,0);x.fill()});x.restore();
+ x.strokeStyle=T.gold;x.lineWidth=6;x.strokeRect(48,48,W-96,H-96);
+ x.textAlign='center';x.textBaseline='alphabetic';
+ x.fillStyle=T.gold;x.font=cardFont(800,44);x.fillText('ONE VIZION RECORDS',W/2,300);
+ x.fillStyle=T.cyan;x.font=cardFont(700,40);x.fillText(String(CFG.branding.title||T.title).toUpperCase(),W/2,360);
+ let y;
+ if(typeof place==='number'){x.fillStyle=T.gold;x.font=cardFont(900,330);x.fillText('#'+place,W/2,760);
+  x.fillStyle='#ffffff';x.font=cardFont(800,56);x.fillText('THIS WEEK ON',W/2,850);y=940}
+ else{x.fillStyle='#ffffff';x.font=cardFont(800,64);x.fillText('I SCORED',W/2,560);
+  x.fillStyle=T.gold;x.font=cardFont(900,R.score>=1e6?170:200);x.fillText(Number(R.score||0).toLocaleString(),W/2,760);
+  x.fillStyle='#ffffff';x.font=cardFont(800,56);x.fillText('ON',W/2,850);y=940}
+ x.fillStyle=T.cyan;x.font=cardFont(800,72);for(const l of fitLines(x,song,W-200,2)){x.fillText(l,W/2,y);y+=86}
+ y+=20;x.fillStyle='rgba(0,0,0,.35)';x.fillRect(140,y,W-280,240);x.strokeStyle=T.gold+'99';x.lineWidth=3;x.strokeRect(140,y,W-280,240);
+ x.fillStyle='#ffffff';x.font=cardFont(800,58);x.fillText(`${Number(R.score||0).toLocaleString()} · GRADE ${R.rank||'-'}`,W/2,y+100);
+ x.font=cardFont(600,42);x.fillStyle='rgba(255,255,255,.85)';x.fillText(`${Number(R.accuracy||0).toFixed(1)}% accuracy · ${R.maxCombo|0} max combo`,W/2,y+180);
+ y+=340;x.fillStyle=T.gold;x.font=cardFont(900,84);x.fillText('CAN YOU BEAT ME?',W/2,y);
+ x.fillStyle='#ffffff';x.font=cardFont(700,50);x.fillText('Play free at '+SHARE_SITE,W/2,H-350);
+ const handles=['YouTube '+SHARE_YT];if(SHARE_SOCIAL.instagram)handles.push('IG '+SHARE_SOCIAL.instagram);if(SHARE_SOCIAL.tiktok)handles.push('TikTok '+SHARE_SOCIAL.tiktok);
+ x.fillStyle=T.cyan;x.font=cardFont(700,40);x.fillText(handles.join('  ·  '),W/2,H-285);
+ x.fillStyle='rgba(255,255,255,.6)';x.font=cardFont(600,32);x.fillText(String(R.levelName||'').toUpperCase()+' LEVEL',W/2,H-230);
+ return c}
+async function shareCard(R,song,b){b.disabled=true;const place=lastPlace;
+ const text=`${typeof place==='number'?`I'm #${place} this week on ${song}`:`I scored ${Number(R.score||0).toLocaleString()} on ${song}`} in the One Vizion Rhythm Booth 😄 I bet you can't beat me https://${SHARE_SITE}/booth/index.html Play a song and send me your score. Then pass it to someone you think can beat us both.`;
+ try{const c=drawCard(R,song,place);const blob=await new Promise(res=>c.toBlob(res,'image/png'));if(!blob)throw new Error('no image');
+  const file=new File([blob],'one-vizion-score.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text,title:'One Vizion Rhythm Booth'});b.textContent='Shared! 🎉';b.disabled=false;return}catch(e){if(e&&e.name==='AbortError'){b.disabled=false;return}}}
+  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='one-vizion-score.png';document.body.append(a);a.click();a.remove();
+  let copied=false;try{await navigator.clipboard.writeText(text);copied=true}catch(e){}
+  let pv=$('#share-preview');if(!pv){pv=document.createElement('div');pv.id='share-preview';pv.style.cssText='margin:0 auto 12px;max-width:300px';b.after(pv)}
+  const im=document.createElement('img');im.src=url;im.alt='Your score card';im.style.cssText='display:block;width:150px;margin:6px auto;border-radius:8px;border:1px solid #5a4a22';
+  const tip=document.createElement('small');tip.textContent=(copied?'Caption copied. ':'')+'Your card is saved. If it didn\u2019t download, press and hold the picture to save it, then post it to your story.';pv.replaceChildren(im,tip);
+  b.textContent='📸 Card ready';b.disabled=false}
+ catch(e){try{await navigator.clipboard.writeText(text);b.textContent='Copied your score text 📋'}catch(_){b.textContent='Could not make the card'}b.disabled=false}}
+function afterSet(R){post({type:'ovr:result',result:R});addBack();lastResult=R;lastPlace=null;boardPeriod='week';if(R.song&&!R.watch&&!R.studio)loadBoard(R.song,R.songTitle);
+ {const g=$('#ov .rank')||$('#go');if(g&&!$('#ytsub')){const l=document.createElement('a');l.id='ytsub';l.href='/r/yt-sub';l.target='_blank';l.rel='noopener';
+   l.textContent=subbed()?'▶ Subscribe on YouTube':'▶ Subscribe on YouTube · unlock Subscriber Gold';l.style.cssText='display:block;margin:8px auto 12px;max-width:280px;padding:11px 18px;border-radius:999px;background:#c4161c;color:#fff;font-weight:700;text-decoration:none';
+   l.onclick=()=>{if(subbed())return;try{localStorage.setItem('ovr-sub',String(Date.now()))}catch(e){return}fillThemes();l.textContent='▶ Subscribe on YouTube';
+    const u=document.createElement('p');u.id='sub-unlocked';u.style.cssText='margin:0 auto 12px;max-width:300px';u.textContent='🔓 Thanks for subscribing! The Subscriber Gold booth is unlocked. ';
+    const t=document.createElement('button');t.className='sm';t.textContent='Try it now';t.onclick=()=>{applyTheme('vip',true);t.disabled=true;t.textContent='Subscriber Gold is on'};u.append(t);l.after(u)};
+   g.after(l)}}
  {const song=(custom&&custom.name)||'Christmas 26';try{localStorage.setItem('ovr-last-result',JSON.stringify({score:R.score,song,rank:R.rank,accuracy:R.accuracy,at:Date.now()}))}catch(e){}
-  const g=$('#go');if(g&&!$('#share-score')){const b=document.createElement('button');b.id='share-score';b.textContent='📣 Share my score';b.style.cssText='display:block;margin:0 auto 12px;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer';
-   b.onclick=async()=>{const text=`Merry Christmas! I scored ${R.score.toLocaleString()} on ${song} in the Christmas 26 Rhythm Booth 😄 I bet you can't beat me https://1vizionrcrds.com/booth/index.html Play a song and send me your score. Then pass it to someone you think can beat us both.`;
-    try{if(navigator.share){await navigator.share({title:'Christmas 26 Rhythm Booth',text,url:'https://1vizionrcrds.com/booth/index.html'});b.textContent='Shared! 🎄'}else throw 0}
-    catch(e){try{await navigator.clipboard.writeText(text);b.textContent='Copied — paste it anywhere 📋'}catch(_){b.textContent=text}}};
-   g.before(b,document.createElement('br'))}}
+  const g=$('#go');if(g&&!$('#share-score')&&!R.watch){const b=document.createElement('button');b.id='share-score';b.textContent='📸 Share my score card';b.style.cssText='display:block;margin:0 auto 6px;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer';
+   const hint=document.createElement('small');hint.id='share-hint';hint.style.cssText='display:block;margin:0 auto 12px;max-width:300px;opacity:.85';if(postRow(R)&&R.score)hint.textContent='Post your score first to put your rank on the card.';
+   b.onclick=()=>shareCard(R,song,b);g.before(b,hint)}}
  if(ytSong()){const nx=YTS[(YTS.findIndex(x=>x.n===custom.yt.n)+1)%YTS.length],g=$('#go');if(nx&&g){const b=document.createElement('button');b.textContent='Next song: '+nx.title;b.style.marginBottom='12px';b.onclick=async()=>{b.disabled=true;await loadYt(nx.n);showSelect();const i=cards().findIndex(c=>c.dataset.v==='yt-'+nx.n);if(i>=0){markCard(i);scrollToCard(i,false)}};g.before(b,document.createElement('br'));const ab=document.createElement('button');ab.textContent='🎄 All songs — choose another';ab.style.marginBottom='12px';ab.onclick=()=>{showSelect();openPicks()};g.before(ab,document.createElement('br'))}}
  {document.querySelectorAll('#nextset').forEach(x=>x.remove());const si=SET.findIndex(x=>x.id===curTrackId),g=$('#go');
   if(si>=0&&SET.length>1&&g&&!R.studio){const nx=SET[(si+1)%SET.length],b=document.createElement('button');b.id='nextset';b.textContent='Next in the set: '+nx.title;
@@ -1152,7 +1214,7 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
  if(m.type==='ovr:init'){ROLE=m.role==='admin'?'admin':'player';if(Array.isArray(m.tracks))TRACKS=[...SET,...cleanTracks(m.tracks)];applyConfig(m.config);devBtn();if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:config'){applyConfig(m.config);if($('#devov').style.display==='block')fillDev()}
  else if(m.type==='ovr:saved')devMsg(m.ok?'Saved to the site. Visitors get it on their next visit.':'Could not save: '+String(m.error||'unknown error').slice(0,120),!m.ok);
- else if(m.type==='ovr:scoreSaved')scoreSaved(!!m.ok,m.place,m.error)});
+ else if(m.type==='ovr:scoreSaved')scoreSaved(!!m.ok,m.place,m.error,m.allPlace)});
 
 /* ---------- song videos (slices of the YouTube parts, listed by /api/concert/videos) ---------- */
 async function loadVideos(){
