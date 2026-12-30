@@ -2,6 +2,8 @@
 // instance (self-hosted on the Camelot-OS VPS hub).
 // Never import this module from a "use client" component — the API password stays on the server.
 
+import { scoreWeek, weekKey } from '@/lib/week';
+
 export interface Track {
     id: string;
     title: string;
@@ -27,6 +29,8 @@ export interface ScoreRecord {
     song_title?: string | null;
     accuracy?: number | null;
     grade?: string | null;
+    /** Leaderboard week (Monday's date, New York time). Older records have none and use created_at. */
+    week?: string | null;
 }
 
 /** The board a score belongs to: its song key, or its catalog track for older records. */
@@ -242,6 +246,7 @@ async function readScores(): Promise<ScoreRecord[]> {
         song_title: typeof s.song_title === 'string' ? s.song_title : null,
         accuracy: typeof s.accuracy === 'number' ? s.accuracy : null,
         grade: typeof s.grade === 'string' ? s.grade : null,
+        week: scoreWeek({ week: typeof s.week === 'string' ? s.week : null, created_at: s.created_at }),
     }));
 }
 
@@ -368,7 +373,7 @@ export async function getScores(): Promise<ScoreRecord[]> {
     return readScores();
 }
 
-export async function submitScore(input: Omit<ScoreRecord, 'created_at'>): Promise<ScoreRecord> {
+export async function submitScore(input: Omit<ScoreRecord, 'created_at' | 'week'>): Promise<ScoreRecord> {
     return withDataLock(async () => {
         if (input.track_id) {
             const tracks = await readTracks();
@@ -376,9 +381,12 @@ export async function submitScore(input: Omit<ScoreRecord, 'created_at'>): Promi
         }
 
         const scores = await readScores();
-        const record: ScoreRecord = { ...input, created_at: new Date().toISOString() };
-        // One record per player per song; a lower run never replaces a higher one.
-        const idx = scores.findIndex(s => s.user_id === record.user_id && scoreSong(s) === scoreSong(record));
+        const now = new Date();
+        const record: ScoreRecord = { ...input, created_at: now.toISOString(), week: weekKey(now) };
+        // One record per player per song per week, so boards reset every Monday and past weeks stay for shout-outs.
+        // Within a week, a lower run never replaces a higher one.
+        const idx = scores.findIndex(s => s.user_id === record.user_id && scoreSong(s) === scoreSong(record)
+            && scoreWeek(s) === record.week);
         if (idx >= 0 && scores[idx].score > record.score) return scores[idx];
         if (idx >= 0) scores[idx] = record;
         else scores.push(record);

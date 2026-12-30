@@ -104,6 +104,7 @@ export default function BoothFrame({ role = 'player', title = 'One Vizion rhythm
                     type: 'ovr:scoreSaved',
                     ok: res.ok,
                     place: res.ok && typeof json.place === 'number' ? json.place : undefined,
+                    allPlace: res.ok && typeof json.all_time_place === 'number' ? json.all_time_place : undefined,
                     error: res.ok ? undefined : json.error ?? `HTTP ${res.status}`,
                 });
             } catch {
@@ -131,7 +132,7 @@ export default function BoothFrame({ role = 'player', title = 'One Vizion rhythm
             ref={frame}
             src={role === 'admin' ? '/booth/index.html#developer' : '/booth/index.html'}
             title={title}
-            allow="autoplay; fullscreen"
+            allow="autoplay; fullscreen; web-share; clipboard-write"
             onLoad={sendInit}
             style={{ border: 0, width: '100%', height: '100%', display: 'block', background: '#050507' }}
         />

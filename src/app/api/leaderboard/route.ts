@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getScores, isNotebookConfigured, scoreSong, submitScore, TrackNotFoundError } from '@/lib/notebook';
+import { placeOf, songBoard, type Period } from '@/lib/boards';
+import { scoreWeek, shiftWeek, weekKey, weekStart } from '@/lib/week';
 import { getClientIp, rateLimit } from '@/lib/rate-limit';
 import { intInRange, isUuid, numberInRange, readJson } from '@/lib/validation';
 import {
@@ -21,6 +23,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 
 // Scores are stored in Supabase when SUPABASE_URL and SUPABASE_ANON_KEY are set, otherwise in Open Notebook.
 // ?song=yt-3 reads one song's board (best run per player); without it, the overall board.
+// ?period=week reads this week's board (it resets Monday 12 AM New York time); without it, all time.
 export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const requested = Number(searchParams.get('limit') ?? 50);
@@ -29,10 +32,17 @@ export async function GET(req: NextRequest) {
     if (song !== null && !SONG_KEY.test(song)) {
         return NextResponse.json({ error: 'Invalid song' }, { status: 400 });
     }
+    const periodParam = searchParams.get('period');
+    if (periodParam !== null && periodParam !== 'week' && periodParam !== 'all') {
+        return NextResponse.json({ error: 'Invalid period' }, { status: 400 });
+    }
+    const period: Period = periodParam === 'week' ? 'week' : 'all';
+    const week = weekKey();
+    const meta = { song, period, week, resets_at: weekStart(shiftWeek(week, 1)).toISOString() };
 
     if (isBoothScoresConfigured()) {
         try {
-            const rows = await topBoothScores(song, limit);
+            const rows = await topBoothScores(song, limit, period === 'week' ? weekStart(week) : null);
             const leaderboard = rows.map(row => ({
                 rank: row.place,
                 user_id: row.player_tag,
@@ -49,19 +59,21 @@ export async function GET(req: NextRequest) {
                 track_id: isUuid(row.song) ? row.song : null,
                 created_at: row.created_at,
             }));
-            return NextResponse.json({ leaderboard, total: leaderboard.length, song }, { headers: NO_STORE });
+            return NextResponse.json({ leaderboard, total: leaderboard.length, ...meta }, { headers: NO_STORE });
         } catch (err) {
             console.error('[api/leaderboard] booth read failed:', err instanceof Error ? err.message : err);
             return NextResponse.json({ error: 'Could not load leaderboard' }, { status: 500 });
         }
     }
 
-    if (!isNotebookConfigured()) return NextResponse.json({ leaderboard: [], total: 0, song });
+    if (!isNotebookConfigured()) return NextResponse.json({ leaderboard: [], total: 0, ...meta });
 
     try {
         const scores = await getScores();
-        const rows = scores
-            .filter(row => song === null || scoreSong(row) === song)
+        const picked = song === null
+            ? scores.filter(row => period === 'all' || scoreWeek(row) === week)
+            : songBoard(scores, song, period, week);
+        const rows = picked
             .map(row => ({
                 rank: 0,
                 user_id: row.user_id,
@@ -78,12 +90,11 @@ export async function GET(req: NextRequest) {
                 track_id: row.track_id,
                 created_at: row.created_at,
             }));
-        // A song's board ranks by score; the overall board keeps the weighted order.
+        // A song's board is already ranked by score; the overall board keeps the weighted order.
         if (song === null) rows.sort((a, b) => b.weighted_score - a.weighted_score);
-        else rows.sort((a, b) => b.score - a.score || a.created_at.localeCompare(b.created_at));
         const leaderboard = rows.slice(0, limit).map((row, idx) => ({ ...row, rank: idx + 1 }));
 
-        return NextResponse.json({ leaderboard, total: leaderboard.length, song }, { headers: NO_STORE });
+        return NextResponse.json({ leaderboard, total: leaderboard.length, ...meta }, { headers: NO_STORE });
     } catch (err) {
         console.error('[api/leaderboard] read failed:', err instanceof Error ? err.message : err);
         return NextResponse.json({ error: 'Could not load leaderboard' }, { status: 500 });
@@ -154,10 +165,12 @@ export async function POST(req: NextRequest) {
                 perfect: cleanPerfect,
                 level,
                 grade,
-            });
+            }, weekStart(weekKey()));
             return NextResponse.json({
                 ok: true,
                 place: saved.place,
+                all_time_place: saved.all_time_place,
+                week: weekKey(),
                 best: saved.best,
                 new_best: saved.new_best,
                 weighted_score: computeWeightedScore({
@@ -190,12 +203,17 @@ export async function POST(req: NextRequest) {
             accuracy: roundedAccuracy,
             grade,
         });
+        // place is this week's place on the song's board; all_time_place counts every week.
         const board = scoreSong(stored);
-        const place = 1 + (await getScores())
-            .filter(s => scoreSong(s) === board && s.user_id !== stored.user_id && s.score > stored.score).length;
+        const week = stored.week ?? weekKey();
+        const all = await getScores();
+        const place = board ? placeOf(all, board, stored.user_id, 'week', week) : null;
+        const allTimePlace = board ? placeOf(all, board, stored.user_id, 'all', week) : null;
         return NextResponse.json({
             ok: true,
             place,
+            all_time_place: allTimePlace,
+            week,
             best: stored.score,
             new_best: stored.score === cleanScore,
             weighted_score: computeWeightedScore({
