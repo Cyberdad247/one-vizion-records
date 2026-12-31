@@ -198,7 +198,9 @@
    "artist": "Vizion Wealth",
    "part": 5,
    "start": 532,
-   "end": 807
+   "end": 807,
+   "id": "WU70DRgZRtI",
+   "secs": 276
   },
   {
    "n": 21,
@@ -206,7 +208,9 @@
    "artist": "Vizion Wealth & Resonance",
    "part": 5,
    "start": 807,
-   "end": 1054
+   "end": 1054,
+   "id": "ulvbJLPHi28",
+   "secs": 247
   },
   {
    "n": 22,
@@ -214,7 +218,9 @@
    "artist": "Sir Julián Sol",
    "part": 6,
    "start": 0,
-   "end": 249
+   "end": 249,
+   "id": "ahkCzPRFJoM",
+   "secs": 249
   },
   {
    "n": 23,
@@ -222,7 +228,9 @@
    "artist": "Resonance & Vizion Wealth",
    "part": 6,
    "start": 249,
-   "end": 482
+   "end": 482,
+   "id": "xSJdLcKpUho",
+   "secs": 233
   },
   {
    "n": 24,
@@ -230,7 +238,9 @@
    "artist": "London Frost",
    "part": 6,
    "start": 482,
-   "end": 756
+   "end": 756,
+   "id": "GnL4RWb0D1U",
+   "secs": 274
   }
  ],
  "sections": [
