@@ -6,6 +6,7 @@ import SpotlightSearch from './SpotlightSearch';
 
 const NAV_LINKS = [
     { href: '/', label: 'Venue' },
+    { href: '/no-nicki', label: 'No-Nicki' },
     { href: '/christmas26', label: 'Christmas 26' },
     { href: '/artists', label: 'Artists' },
     { href: '/catalog', label: 'Catalog' },

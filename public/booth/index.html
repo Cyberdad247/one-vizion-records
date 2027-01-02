@@ -111,7 +111,7 @@ body:not(.staff) #pick,.staff-only{display:none}body.staff .staff-only{display:i
 @media (min-width:860px){#select{top:0;left:53.5%}}
 #car{display:flex;flex:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 11%;scrollbar-width:none;-webkit-overflow-scrolling:touch}#car::-webkit-scrollbar{display:none}
 .scard{flex:0 0 100%;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px;border:1px solid #3a2f18;border-radius:18px;background:linear-gradient(160deg,#1d1530,#120d1e);opacity:.45;transition:opacity .2s}
-.scard.on{opacity:1;border-color:#d9b25a}.scard i{font-style:normal;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d9b25a}.scard strong{font-size:21px;line-height:1.2}.scard span{color:#b9ad8b;font-size:14px}
+.scard.on{opacity:1;border-color:#d9b25a}.scard.new{background:linear-gradient(160deg,#4a1020,#1d1530 60%,#3a2708)}.scard.new i{color:#ffd166}.scard i{font-style:normal;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#d9b25a}.scard strong{font-size:21px;line-height:1.2}.scard span{color:#b9ad8b;font-size:14px}
 .scard button{margin-top:6px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #d9b25a;background:transparent;color:#f5dc8e;font:700 14px Georgia,serif;cursor:pointer}
 #snav{display:flex;align-items:center;justify-content:center;gap:16px;font-size:13px;color:#9a8f73}#snav button,#slinks button,#slv button{border:1px solid #5a4a22;background:transparent;color:#d9b25a;border-radius:999px;min-height:38px;min-width:44px;padding:0 14px;font:700 13px Georgia,serif;cursor:pointer}
 #slv,#slinks{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#slv button[aria-pressed=true]{background:#d9b25a;color:#0a0810}#sdrop{align-self:center}#sdrop:disabled{opacity:.5}#smsg{font-size:12px;color:#9a8f73;min-height:15px;padding:0 12px}
@@ -132,9 +132,9 @@ body:not(.staff) #pick,.staff-only{display:none}body.staff .staff-only{display:i
 <div id="hud"><div><small>SCORE</small><b id="sc">0</b><small id="st">☆☆☆☆☆</small></div><div id="ph"><small id="pn">Triangle</small><i><u id="pm"></u></i></div><div id="cm"><small>COMBO <span id="mx">×1</span></small><b id="cmb">0</b></div></div>
 <button id="pz" aria-label="Pause">❚❚</button><button id="sg"><i id="sgf"></i><span>SURGE</span></button><div id="pads"></div>
 </section>
-<div id="select" role="region" aria-label="Choose a song"><div style="padding:4px 12px 0"><small style="letter-spacing:.3em;color:#d9b25a">1VIZION RCRDS · CHRISTMAS 26</small><h1 style="margin:2px 0;font-size:28px;color:#f5dc8e">Choose your song</h1><p style="margin:0;color:#cdbf98">Pick one song to play — swipe or tap All songs</p></div><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle · play full song</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
+<div id="select" role="region" aria-label="Choose a song"><div style="padding:4px 12px 0"><small style="letter-spacing:.3em;color:#d9b25a">1VIZION RCRDS · RHYTHM BOOTH</small><h1 style="margin:2px 0;font-size:28px;color:#f5dc8e">Choose your song</h1><p style="margin:0;color:#cdbf98">Pick one song to play — swipe or tap All songs</p></div><div id="car"></div><div id="snav"><button type="button" id="sprev" aria-label="Previous song">‹</button><span id="scount"></span><button type="button" id="snext" aria-label="Next song">›</button></div><div id="slv" role="group" aria-label="Level"></div><div id="smsg" role="status"></div><button type="button" id="sdrop">Drop the needle · play full song</button><div id="slinks"><button type="button" id="sall">All songs</button><button type="button" id="swatch">Watch it play</button><button type="button" id="sopt">Options</button></div></div>
 <div id="ov"><div class="card"><h1 id="ovt">The Booth</h1><p>Hit each note as it reaches the ring. Every clean streak of 8 evolves the tunnel: triangle, square, pentagon, hexagon. Stay on beat and the screen behind the DJ follows.</p><p id="keyhint">Keys A S D F J, or tap the pads. Space: Surge · P: pause · T: big screen · M: theme · E: Chart Studio.</p><div id="opts"><p id="songrow" style="display:none"><select id="song" aria-label="Song"></select><button type="button" id="pickbtn" aria-haspopup="dialog"><span id="pickname">Built-in beat</span><em>All songs ▸</em></button></p><p><button class="sm" id="pick">🎞 Load an .mp4</button><button class="sm" id="ov-ed">🎛 Chart Studio</button> <button class="sm" id="exp">Export beatmap</button><input id="mp4" type="file" accept="video/mp4,video/*" hidden><br><small id="mst"><span class="staff-only">Optional: the video plays behind the DJ and the notes follow its beat.</span></small></p><p>Level <select id="dif"><option value="0" selected>Relax</option><option value="1">Chill</option><option value="2">Normal</option><option value="3">Hard</option></select> Speed <select id="spd"><option value="0" selected>Auto</option><option value="2.8">Slow</option><option value="2.1">Medium</option><option value="1.6">Fast</option></select><br><small id="lvd"></small></p><p>Timing offset <button class="sm" data-d="-10">−</button> <b id="ofv">0</b> ms <button class="sm" data-d="10">+</button><br><small>Notes arrive before the sound? Raise it. After? Lower it.</small><br><button class="sm" id="cal">Calibrate by tapping</button></p><p id="pracrow"><small>Practice a section:</small><br><select id="psec"></select> <select id="pspd"><option value=".5">50%</option><option value=".7">70%</option><option value=".85">85%</option></select> <button class="sm" id="prac">Practice</button></p><p><label><input type="checkbox" id="nf"> No fail on Normal and Hard</label></p></div><button id="go">Drop the needle</button><br><button id="wt" class="sm">Watch the system play it</button> <button id="vids" class="sm" hidden>🎬 Song videos</button></div></div>
-<div id="home" style="display:none"><small>1VIZION RCRDS presents</small><h1>Christmas 26</h1><p>Choose your song · 24 original songs, one at a time</p><button type="button" id="hstart">Choose a song</button></div>
+<div id="home" style="display:none"><small>1VIZION RCRDS presents</small><h1>Rhythm Booth</h1><p>Choose your song · original songs, one at a time</p><button type="button" id="hstart">Choose a song</button></div>
 <div id="pk" role="dialog" aria-modal="true" aria-label="Pick a song"><div class="bar"><input id="pk-q" type="search" placeholder="Search songs or artists" aria-label="Search songs or artists"><button class="hbtn" id="pk-x" type="button">Close</button></div><div id="pk-list"></div></div>
 <div id="vidov" role="dialog" aria-modal="true" aria-label="Christmas 26 song videos"><div class="studio"><div class="st-bar"><h2>Christmas 26 · Song videos</h2><button class="hbtn" id="vid-x" type="button">Close</button></div><div id="vid-frame"></div><ol id="vid-list"></ol></div></div>
 <div id="pov" style="display:none"><div class="card"><h1>Paused</h1><button id="rs">Resume</button><br><button id="qt" class="sm">Quit set</button></div></div><div id="cd"></div><div id="install" role="dialog" aria-label="Install the app"><span id="install-msg"></span><button id="install-go" type="button">Install</button><button class="x" id="install-x" type="button" aria-label="Close">✕</button></div>
@@ -279,7 +279,8 @@ function themeAt(t){if(!playing||!secs.length)return(Math.floor(t/7)%6+6)%6;cons
 let YTS=[],YTIDS=[],yp={v:0,at:0},ytP=null,ytApi=null,ytMaking=null,ytT0=0,ytHint=false;
 const ytSong=()=>custom&&custom.yt, ytOn=()=>!!(playing&&ytSong()&&ytP);
 /* a song with its own upload plays that video from 0; the rest still slice their concert part */
-const ytOf=song=>song.id?{id:song.id,start:0,end:song.secs||song.end-song.start}:{id:YTIDS[song.part-1],start:song.start,end:song.end};
+/* `lead` is how many seconds the upload runs before the song itself begins */
+const ytOf=song=>song.id?{id:song.id,start:song.lead||0,end:(song.lead||0)+(song.secs||song.end-song.start)}:{id:YTIDS[song.part-1],start:song.start,end:song.end};
 function ytPos(){
  const now=performance.now();
  if(!ytP.getPlayerState||ytP.getPlayerState()!==1){yp.at=now;return yp.v}
@@ -979,7 +980,7 @@ function visibleTracks(){const ids=CFG.catalog.trackIds,rest=TRACKS.filter(t=>!S
 function fillSongs(){const sel=$('#song'),list=visibleTracks(),opts=[];
  if(CFG.catalog.builtIn||!list.length)opts.push(['','Built-in beat']);
  for(const t of list){const si=SET.indexOf(t);opts.push([t.id,(si>=0?(si+1)+'. ':'')+t.title+(t.artist?' · '+t.artist:'')])}
- for(const y of YTS)opts.push(['yt-'+y.n,'🎄 '+y.n+'. '+y.title+' · '+y.artist]);
+ for(const y of YTS)opts.push(['yt-'+y.n,(y.shelf?'🔔 ':'🎄 ')+y.n+'. '+y.title+' · '+y.artist]);
  if(custom&&!curTrackId)opts.push(['file','Your file: '+custom.name.slice(0,28)]);
  sel.innerHTML='';for(const[v,l]of opts){const o=document.createElement('option');o.value=v;o.textContent=l;sel.appendChild(o)}
  sel.value=curTrackId||(custom?'file':'');pickLabel();buildCards();
@@ -996,7 +997,7 @@ function drawPicks(){const q=$('#pk-q').value.trim().toLowerCase(),box=$('#pk-li
   n.textContent=num;m.textContent=title;sm.textContent=sub;m.append(sm);t.textContent=len;b.append(n,m,t);
   b.onclick=()=>{closePicks();if(v!==sel.value||(v&&v!==curTrackId)){sel.value=v;sel.onchange({target:sel})}};return b};
  const add=(g,...a)=>{const b=row(...a);if(b){head(g);box.append(b)}};
- for(const y of YTS)add('Christmas 26 · choose one song','yt-'+y.n,y.n,y.title,y.artist,mmss(y.end-y.start));
+ for(const y of[...YTS.filter(y=>y.shelf),...YTS.filter(y=>!y.shelf)])add(y.shelf||'Christmas 26 · choose one song','yt-'+y.n,y.n,y.title,y.artist,mmss(y.secs||y.end-y.start));
  for(const o of sel.options)if(!o.value.startsWith('yt-'))add('More',o.value,'♪',o.textContent,'','');
  if(!box.children.length){const p=document.createElement('p');p.textContent='No song matches that.';box.append(p)}}
 function openPicks(){$('#pk-q').value='';drawPicks();$('#pk').style.display='flex';const c=$('#pk-list [aria-current]');$('#pk-list').scrollTop=0;if(c&&c.dataset.v.startsWith('yt-'))c.scrollIntoView({block:'center'});$('#pk-x').focus({preventScroll:true})}
@@ -1007,11 +1008,17 @@ addEventListener('keydown',e=>{if($('#pk').style.display==='flex'){e.stopImmedia
 let sig='',settle=0,sampling=false,sampleT=0,dropping=false;
 const car=$('#car'),cards=()=>[...car.children],isOpen=()=>$('#select').style.display==='flex';
 const songOf=v=>YTS.find(y=>'yt-'+y.n===v);
+/* ?song=no-nicki (or ?song=25) opens the booth on that song; the same link goes out with shared scores */
+const slugOf=y=>y.title.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const WANT=(new URLSearchParams(location.search).get('song')||'').toLowerCase().slice(0,60);
+const wanted=()=>WANT&&YTS.find(y=>slugOf(y)===WANT||String(y.n)===WANT||'yt-'+y.n===WANT);
+const songLink=y=>`https://${SHARE_SITE}/`+(y?'booth/index.html?song='+slugOf(y):'booth/index.html');
+const watchUrl=y=>'https://www.youtube.com/watch?v='+encodeURIComponent(y.id||YTIDS[y.part-1]);
 function buildCards(){
- let opts=[...$('#song').options].map(o=>[o.value,o.textContent]);if(YTS.length)opts=opts.filter(o=>o[0].startsWith('yt-'));opts.sort((a,b)=>(songOf(a[0])?.n||0)-(songOf(b[0])?.n||0));
+ let opts=[...$('#song').options].map(o=>[o.value,o.textContent]);if(YTS.length)opts=opts.filter(o=>o[0].startsWith('yt-'));const rank=v=>{const y=songOf(v);return y?(y.shelf?-1000:0)+y.n:0};opts.sort((a,b)=>rank(a[0])-rank(b[0]));
  const next=JSON.stringify(opts);if(next!==sig){sig=next;car.textContent='';
-  for(const[v,label]of opts){const y=songOf(v),c=document.createElement('article');c.className='scard';c.dataset.v=v;
-   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?'Song '+y.n+' of '+YTS.length:'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.secs||y.end-y.start):'';c.append(a,t,w);
+  for(const[v,label]of opts){const y=songOf(v),c=document.createElement('article');c.className='scard'+(y?.shelf?' new':'');c.dataset.v=v;
+   const a=document.createElement('i'),t=document.createElement('strong'),w=document.createElement('span');a.textContent=y?(y.shelf?'🔔 '+y.shelf:'Song '+y.n+' of '+YTS.length):'More';t.textContent=y?y.title:label;w.textContent=y?y.artist+' · '+mmss(y.secs||y.end-y.start):'';c.append(a,t,w);
    if(y){const b=document.createElement('button');b.type='button';b.textContent='▶ Hear a sample';b.onclick=()=>{if(sampling&&c.classList.contains('on'))return stopSample();sampling=true;goCard(cards().indexOf(c));playSample()};c.append(b)}
    car.append(c)}}
  markCard();if(isOpen())showCurrent(false)}
@@ -1145,7 +1152,7 @@ function drawCard(R,song,place){const W=1080,H=1920,c=document.createElement('ca
  x.fillStyle='rgba(255,255,255,.6)';x.font=cardFont(600,32);x.fillText(String(R.levelName||'').toUpperCase()+' LEVEL',W/2,H-230);
  return c}
 async function shareCard(R,song,b){b.disabled=true;const place=lastPlace;
- const text=`${typeof place==='number'?`I'm #${place} this week on ${song}`:`I scored ${Number(R.score||0).toLocaleString()} on ${song}`} in the One Vizion Rhythm Booth 😄 I bet you can't beat me https://${SHARE_SITE}/booth/index.html Play a song and send me your score. Then pass it to someone you think can beat us both.`;
+ const text=`${typeof place==='number'?`I'm #${place} this week on ${song}`:`I scored ${Number(R.score||0).toLocaleString()} on ${song}`} in the One Vizion Rhythm Booth 😄 I bet you can't beat me ${songLink(ytSong()?songOf('yt-'+custom.yt.n):null)} Play a song and send me your score. Then pass it to someone you think can beat us both.`;
  try{const c=drawCard(R,song,place);const blob=await new Promise(res=>c.toBlob(res,'image/png'));if(!blob)throw new Error('no image');
   const file=new File([blob],'one-vizion-score.png',{type:'image/png'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text,title:'One Vizion Rhythm Booth'});b.textContent='Shared! 🎉';b.disabled=false;return}catch(e){if(e&&e.name==='AbortError'){b.disabled=false;return}}}
@@ -1162,7 +1169,12 @@ function afterSet(R){post({type:'ovr:result',result:R});addBack();lastResult=R;l
    l.onclick=()=>{if(subbed())return;try{localStorage.setItem('ovr-sub',String(Date.now()))}catch(e){return}fillThemes();l.textContent='▶ Subscribe on YouTube';
     const u=document.createElement('p');u.id='sub-unlocked';u.style.cssText='margin:0 auto 12px;max-width:300px';u.textContent='🔓 Thanks for subscribing! The Subscriber Gold booth is unlocked. ';
     const t=document.createElement('button');t.className='sm';t.textContent='Try it now';t.onclick=()=>{applyTheme('vip',true);t.disabled=true;t.textContent='Subscriber Gold is on'};u.append(t);l.after(u)};
-   g.after(l)}}
+   g.after(l);const y=ytSong()?songOf('yt-'+custom.yt.n):null;
+   if(y&&!R.watch&&R.score){const c=document.createElement('a');c.id='ytcomment';c.href=watchUrl(y);c.target='_blank';c.rel='noopener';c.textContent='💬 Comment your score on the video';
+    c.style.cssText='display:block;margin:0 auto 12px;max-width:280px;padding:11px 18px;border-radius:999px;border:1px solid var(--gold);color:var(--gold);font-weight:700;text-decoration:none';
+    const h=document.createElement('small');h.style.cssText='display:block;margin:-6px auto 12px;max-width:300px;opacity:.85';h.setAttribute('role','status');
+    c.onclick=()=>{const tx=`${Number(R.score).toLocaleString()} on ${y.title}, grade ${R.rank}, ${R.levelName} level. Who can beat it?`;try{navigator.clipboard.writeText(tx).then(()=>{h.textContent='Your score is copied. Paste it in the comments.'},()=>{})}catch(e){}};
+    l.after(c,h)}}}
  {const song=(custom&&custom.name)||'Christmas 26';try{localStorage.setItem('ovr-last-result',JSON.stringify({score:R.score,song,rank:R.rank,accuracy:R.accuracy,at:Date.now()}))}catch(e){}
   const g=$('#go');if(g&&!$('#share-score')&&!R.watch){const b=document.createElement('button');b.id='share-score';b.textContent='📸 Share my score card';b.style.cssText='display:block;margin:0 auto 6px;padding:11px 18px;border-radius:999px;font-weight:700;cursor:pointer';
    const hint=document.createElement('small');hint.id='share-hint';hint.style.cssText='display:block;margin:0 auto 12px;max-width:300px;opacity:.85';if(postRow(R)&&R.score)hint.textContent='Post your score first to put your rank on the card.';
@@ -1220,7 +1232,7 @@ addEventListener('message',e=>{if(!PARENT||e.source!==window.parent||e.origin!==
 async function loadVideos(){
  try{const j=await(await fetch(new URL('/api/concert/videos',location.href),{cache:'no-store'})).json();
   const list=j.songs.filter(s=>/^[\w-]{11}$/.test(s.id||j.parts[s.part-1]||''));if(!list.length)return;
-  YTS=list;YTIDS=j.parts;fillSongs();if(!playing){showSelect();if(!curTrackId){markCard(0);scrollToCard(0,false);choose()}}
+  YTS=list;YTIDS=j.parts;fillSongs();if(!playing){showSelect();if(!curTrackId){const w=wanted(),i=w?Math.max(0,cards().findIndex(c=>c.dataset.v==='yt-'+w.n)):0;markCard(i);scrollToCard(i,false);choose()}}
   const ov=$('#vidov'),frame=$('#vid-frame'),ol=$('#vid-list'),open=$('#vids');
   const close=()=>{ov.style.display='none';frame.textContent='';open.focus()};
   for(const s of list){const li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=s.n+'. '+s.title+' — '+s.artist;
