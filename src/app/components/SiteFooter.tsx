@@ -15,6 +15,7 @@ export default function SiteFooter() {
             <nav aria-label="Label channels" className="flex flex-wrap justify-center gap-x-8 gap-y-3 mb-5">
                 <a href={LABEL_LINKS.youtube} target="_blank" rel="noopener noreferrer" className={link} style={{ color: '#B89A5A' }}>YouTube ↗</a>
                 <a href={LABEL_LINKS.suno} target="_blank" rel="noopener noreferrer" className={link} style={{ color: '#B89A5A' }}>Suno ↗</a>
+                <Link href="/no-nicki" className={link} style={{ color: '#F6DC8A' }}>No-Nicki</Link>
                 <Link href="/christmas26" className={link} style={{ color: '#F6DC8A' }}>Christmas 26</Link>
                 <Link href="/members" className={link} style={{ color: '#F6DC8A' }}>Members</Link>
                 <a href="/app" className={link} style={{ color: '#F6DC8A' }}>Get the app</a>

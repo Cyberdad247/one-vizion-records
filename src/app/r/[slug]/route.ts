@@ -1,7 +1,11 @@
 import { appendFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { NextRequest, NextResponse } from 'next/server';
+import { featuredSong, watchUrl } from '@/data/concert-videos';
 import { LABEL_LINKS } from '@/lib/label-links';
+
+const nicki = featuredSong('no-nicki');
+const nickiVideo = nicki ? watchUrl(nicki.id) : LABEL_LINKS.youtube;
 
 const SHORTLINKS: Record<string, string> = {
     'yt-sub': `${LABEL_LINKS.youtube}?sub_confirmation=1&utm_source=1vizionrcrds_pwa&utm_medium=cta&utm_campaign=channel_sub`,
@@ -10,6 +14,9 @@ const SHORTLINKS: Record<string, string> = {
     'yt-shorts': `${LABEL_LINKS.youtube}/shorts?utm_source=1vizionrcrds_pwa&utm_medium=shorts_funnel&utm_campaign=channel_growth`,
     'yt-christmas26': `${LABEL_LINKS.youtube}/search?query=Christmas%2026&utm_source=1vizionrcrds_pwa&utm_medium=catalog&utm_campaign=christmas_26`,
     'yt-bloodline': `${LABEL_LINKS.youtube}/search?query=BLOODLINE&utm_source=1vizionrcrds_pwa&utm_medium=catalog&utm_campaign=bloodline`,
+    'no-nicki': '/no-nicki?utm_source=youtube&utm_medium=shorts&utm_campaign=no_nicki_jan1',
+    'no-nicki-play': '/booth/index.html?song=no-nicki&utm_source=youtube&utm_medium=video&utm_campaign=no_nicki_jan1',
+    'no-nicki-watch': nickiVideo,
     suno: `${LABEL_LINKS.suno}?utm_source=1vizionrcrds_pwa&utm_medium=footer&utm_campaign=audio_catalog`,
 };
 
@@ -52,7 +59,7 @@ export async function GET(
     const referrerHost = extractReferrerHost(req.headers.get('referer'));
     await logClick(normalized, referrerHost);
 
-    return NextResponse.redirect(target, {
+    return NextResponse.redirect(new URL(target, req.url), {
         status: 302,
         headers: { 'Cache-Control': 'no-store' },
     });
